@@ -35,7 +35,9 @@ export function TheArchive({
 
   // Brand and style chips keep one fixed order (biggest first), like Category.
   const brands = useMemo(() => brandFilters(items), [items])
-  const styles = useMemo(() => styleFilters(items), [items])
+  // With a brand picked, the style row only shows ALL.
+  const allStyles = useMemo(() => styleFilters(items), [items])
+  const styles = brand === 'ALL' ? allStyles : ['ALL']
   const categories = useMemo(() => categoryFilters(items), [items])
   const brandCounts = useMemo(() => countBy(items, 'brand'), [items])
   const styleCounts = useMemo(() => countBy(items, 'style'), [items])
@@ -62,14 +64,10 @@ export function TheArchive({
     )
   }, [items, category, brand, style, query])
 
-  // Brand and style are either/or: picking one puts the other back on ALL.
+  // Picking a brand shows all of its items: Style goes back to ALL.
   const pickBrand = useCallback((value: string) => {
     setBrand(value)
     setStyle('ALL')
-  }, [])
-  const pickStyle = useCallback((value: string) => {
-    setStyle(value)
-    setBrand('ALL')
   }, [])
 
   const handleSearch = useCallback((value: string) => setQuery(value), [])
@@ -105,7 +103,7 @@ export function TheArchive({
               label={t.common.style}
               options={styles}
               active={style}
-              onChange={pickStyle}
+              onChange={setStyle}
               accent="secondary"
               formatOption={withCount(styleCounts)}
             />
@@ -137,7 +135,7 @@ export function TheArchive({
                 label: t.common.style,
                 options: styles,
                 active: style,
-                onChange: pickStyle,
+                onChange: setStyle,
                 formatOption: withCount(styleCounts),
               },
             ]}

@@ -33,18 +33,12 @@ export function TheArchive({
   const t = useT()
   const catLabel = (c: string) => categoryLabel(t, c)
 
-  // Brand chips keep one fixed order (biggest first), like Category. The short
-  // style row only offers the styles that the picked brand has.
-  const stylePool = useMemo(() => (brand === 'ALL' ? items : items.filter((i) => i.brand === brand)), [items, brand])
+  // Brand and style chips keep one fixed order (biggest first), like Category.
   const brands = useMemo(() => brandFilters(items), [items])
-  const styles = useMemo(() => {
-    const list = styleFilters(stylePool)
-    // Keep a picked style visible even if the new brand has none of it.
-    return style === 'ALL' || list.includes(style) ? list : [...list, style]
-  }, [stylePool, style])
+  const styles = useMemo(() => styleFilters(items), [items])
   const categories = useMemo(() => categoryFilters(items), [items])
   const brandCounts = useMemo(() => countBy(items, 'brand'), [items])
-  const styleCounts = useMemo(() => countBy(stylePool, 'style'), [stylePool])
+  const styleCounts = useMemo(() => countBy(items, 'style'), [items])
   // "RICK OWENS 128": the count helps people spot the big brands.
   const withCount = (counts: Map<string, number>) => (o: string) =>
     o === 'ALL' ? t.common.all : `${o} ${counts.get(o) ?? ''}`.trim()
@@ -67,6 +61,12 @@ export function TheArchive({
         (style === 'ALL' || i.style === style),
     )
   }, [items, category, brand, style, query])
+
+  // Picking a brand shows all of its items, whatever style was picked before.
+  const pickBrand = useCallback((value: string) => {
+    setBrand(value)
+    setStyle('ALL')
+  }, [])
 
   const handleSearch = useCallback((value: string) => setQuery(value), [])
 
@@ -93,7 +93,7 @@ export function TheArchive({
               label={t.common.brand}
               options={brands}
               active={brand}
-              onChange={setBrand}
+              onChange={pickBrand}
               accent="secondary"
               formatOption={withCount(brandCounts)}
             />
@@ -123,7 +123,7 @@ export function TheArchive({
                 label: t.common.brand,
                 options: brands,
                 active: brand,
-                onChange: setBrand,
+                onChange: pickBrand,
                 searchable: true,
                 searchPlaceholder: t.filters.findBrand,
                 formatOption: withCount(brandCounts),

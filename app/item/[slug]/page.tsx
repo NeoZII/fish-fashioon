@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ItemView } from '@/components/item-view'
+import { JsonLd } from '@/components/json-ld'
 import { itemPath, itemSlug } from '@/lib/item-key'
 import { findItemBySlug } from '@/lib/item-lookup'
 import { getRates } from '@/lib/fx'
 import { parsePrice } from '@/lib/price'
 import { similarItems } from '@/lib/similar'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { productJsonLd } from '@/lib/structured-data'
 
 // Item pages are generated on first visit, cached at the edge and refreshed
 // every 5 minutes (same rhythm as the sheet).
@@ -48,11 +50,14 @@ export default async function ItemPage({ params }: Props) {
   if (decodeURIComponent(slug) !== itemSlug(item)) permanentRedirect(itemPath(item))
 
   return (
-    <ItemView
-      item={item}
-      similar={similarItems(items, item)}
-      shareUrl={`${SITE_URL}${itemPath(item)}`}
-      rates={rates}
-    />
+    <>
+      <JsonLd data={productJsonLd(item)} />
+      <ItemView
+        item={item}
+        similar={similarItems(items, item)}
+        shareUrl={`${SITE_URL}${itemPath(item)}`}
+        rates={rates}
+      />
+    </>
   )
 }

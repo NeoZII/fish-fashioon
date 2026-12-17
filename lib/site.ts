@@ -5,10 +5,11 @@
  * Production is pinned to the public domain on purpose: Vercel's own
  * "production URL" variable picks the project's shortest domain, which could
  * be a catalyst-*.vercel.app alias instead of the address people share.
- * Set NEXT_PUBLIC_SITE_URL in Vercel when moving to a custom domain.
+ * NEXT_PUBLIC_SITE_URL in Vercel overrides it (it must not point at a
+ * *.vercel.app address, or Google indexes that instead of the real domain).
  * Preview deployments point at themselves so their previews can be checked.
  */
-const PRODUCTION_URL = 'https://v0-fashionsea.vercel.app'
+const PRODUCTION_URL = 'https://www.fashionsea.online'
 
 function resolveSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) {

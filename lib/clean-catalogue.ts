@@ -43,11 +43,6 @@ const CATEGORY_ALIASES: Record<string, string> = {
   BACKPACK: 'BACKPACKS',
 }
 
-/** Brand duplicates that should be merged under one name. */
-const BRAND_ALIASES: Record<string, string> = {
-  MARGIELA: 'MAISON MARGIELA',
-}
-
 /** Collapse runs of whitespace (incl. line breaks) into single spaces. */
 function squash(value: unknown): string {
   return String(value ?? '')
@@ -58,11 +53,6 @@ function squash(value: unknown): string {
 export function cleanCategory(raw: unknown): string {
   const value = squash(raw).toUpperCase()
   return CATEGORY_ALIASES[value] ?? value
-}
-
-export function cleanBrand(raw: unknown): string {
-  const value = squash(raw).toUpperCase()
-  return BRAND_ALIASES[value] ?? value
 }
 
 /** Spreadsheet formula errors (#VALUE!, #N/A, #REF!...) become an empty price. */
@@ -114,7 +104,9 @@ export function cleanProduct(row: unknown, index: number): Product | null {
     link,
     image: squash(r.image),
     category: cleanCategory(r.category),
-    brand: cleanBrand(r.brand),
+    // Already split into real brand + style on the server (lib/brands.ts).
+    brand: squash(r.brand).toUpperCase(),
+    style: squash(r.style).toUpperCase(),
     price: cleanPrice(r.price),
     seller: squash(r.seller).toUpperCase(),
     date_added: squash(r.date_added),

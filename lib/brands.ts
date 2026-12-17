@@ -1,0 +1,343 @@
+/**
+ * Real brand + style for every catalogue item.
+ *
+ * Column F of the sheet mixes two different things: real brands ("DIOR",
+ * "RO") and style groups ("ARCHIVE", "JAPANESE", "ASIAN BRANDS"). On the site
+ * they become two separate filters:
+ *
+ *   - Style = column F when it is one of the STYLE_GROUPS below.
+ *   - Brand = the first of:
+ *       1. column J "real_brand", typed by hand in the sheet (always wins),
+ *       2. column F when it is a real brand (not a style group),
+ *       3. a brand found in the item title (BRANDS dictionary below).
+ *
+ * To fix a wrong or missing brand, type it in column J. To teach the site a
+ * new brand for every item at once, add a line to BRANDS.
+ */
+
+/** Column F values that are style groups, not brands. Value = label shown. */
+const STYLE_GROUPS: Record<string, string> = {
+  'ASIAN BRANDS': 'ASIAN BRANDS',
+  ARCHIVE: 'ARCHIVE',
+  JAPANESE: 'JAPANESE',
+  'IG BRANDS': 'IG BRANDS',
+  LUXURY: 'LUXURY',
+  MERCH: 'MERCH',
+  'ANIME MERCH': 'ANIME MERCH',
+  'FOOTBALL MERCH': 'FOOTBALL MERCH',
+  'ROOM DECOR': 'ROOM DECOR',
+  TCG: 'TCG',
+  // Catch-alls: no style chip for these, the item just has no style.
+  OTHER: '',
+  OT: '',
+}
+
+/**
+ * Brand name shown on the site, then the ways it is written in titles or in
+ * column F (lowercase, accents optional). Matching is whole-word and
+ * case-insensitive, so "dior" never matches inside "diorama".
+ */
+const BRANDS: [string, ...string[]][] = [
+  // Archive / designer
+  ['RICK OWENS', 'rick owens', 'rickowens', 'drkshdw', 'ro', 'rick'],
+  ['BALENCIAGA', 'balenciaga', 'balenci'],
+  ['NUMBER (N)INE', 'number (n)ine', 'number nine', 'numbernine', 'number 9', 'n(n)'],
+  ['DIOR', 'dior homme', 'christian dior', 'dior'],
+  ['UNDERCOVER', 'undercover', 'undercoverism', 'ucov'],
+  ['MAISON MARGIELA', 'maison margiela', 'margiela', 'mm6'],
+  ['CHROME HEARTS', 'chrome hearts', 'chromehearts', 'chrome'],
+  ['ERD', 'enfants riches deprimes', 'enfants riches', 'erd'],
+  ['CHRISTIAN LOUBOUTIN', 'christian louboutin', 'louboutin'],
+  ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'd&g'],
+  ['RAF SIMONS', 'raf simons', 'raf'],
+  ['JUNYA WATANABE', 'junya watanabe', 'junya'],
+  ['COMME DES GARCONS', 'comme des garcons', 'comme des garçons', 'cdg'],
+  ['YOHJI YAMAMOTO', 'yohji yamamoto', 'yohji'],
+  ['ISSEY MIYAKE', 'issey miyake', 'homme plisse', 'pleats please'],
+  ['HYSTERIC GLAMOUR', 'hysteric glamour', 'hysteric'],
+  ['VIVIENNE WESTWOOD', 'vivienne westwood', 'westwood'],
+  ['JEREMY SCOTT', 'jeremy scott'],
+  ['JEAN PAUL GAULTIER', 'jean paul gaultier', 'gaultier', 'jpg'],
+  ['HELMUT LANG', 'helmut lang'],
+  ['IF SIX WAS NINE', 'if six was nine', 'ifsixwasnine'],
+  ['14TH ADDICTION', '14th addiction'],
+  ['LGB', 'le grande bleu', 'l.g.b.', 'l.g.b', 'lgb'],
+  ['KAPITAL', 'kapital'],
+  ['VETEMENTS', 'vetements'],
+  ['GUCCI', 'gucci'],
+  ['PRADA', 'prada'],
+  ['LOUIS VUITTON', 'louis vuitton', 'vuitton', 'lv'],
+  ['SAINT LAURENT', 'saint laurent', 'ysl'],
+  ['CELINE', 'celine'],
+  ['GIVENCHY', 'givenchy'],
+  ['BURBERRY', 'burberry'],
+  ['MONCLER', 'moncler'],
+  ['CANADA GOOSE', 'canada goose'],
+  ['MIU MIU', 'miu miu'],
+  ['BOTTEGA VENETA', 'bottega veneta', 'bottega'],
+  ['LOEWE', 'loewe'],
+  ['VERSACE', 'versace'],
+  ['FENDI', 'fendi'],
+  ['HERMES', 'hermes', 'hermès'],
+  ['CHANEL', 'chanel'],
+  ['ALEXANDER MCQUEEN', 'alexander mcqueen', 'mcqueen'],
+  ['GOYARD', 'goyard'],
+  ['MOSCHINO', 'moschino'],
+  ['THOM BROWNE', 'thom browne'],
+  ['ACNE STUDIOS', 'acne studios'],
+  ['OFF-WHITE', 'off-white', 'off white', 'offwhite'],
+  ['AMIRI', 'amiri'],
+  ['GALLERY DEPT', 'gallery dept', 'gallery department'],
+  ['ALYX', '1017 alyx 9sm', 'alyx'],
+  ['MIHARA YASUHIRO', 'mihara yasuhiro', 'maison mihara'],
+  ['THE SOLOIST', 'takahiromiyashita', 'the soloist', 'soloist'],
+  ['GOSHA RUBCHINSKIY', 'gosha rubchinskiy', 'gosha'],
+  ['MARTINE ROSE', 'martine rose', 'martin rose'],
+  ['JULIUS', 'julius'],
+  ['CAROL CHRISTIAN POELL', 'carol christian poell', 'ccp'],
+  ['BORIS BIDJAN SABERI', 'boris bidjan saberi', 'bbs'],
+  ['GUIDI', 'guidi'],
+  ['ANN DEMEULEMEESTER', 'ann demeulemeester'],
+  ['JADED LONDON', 'jaded london'],
+  ['ED HARDY', 'ed hardy'],
+  ['TRUE RELIGION', 'true religion'],
+  ['VON DUTCH', 'von dutch'],
+  ['EVISU', 'evisu'],
+  ['DIESEL', 'diesel'],
+  ['RALPH LAUREN', 'polo ralph lauren', 'ralph lauren'],
+  ["LEVI'S", "levi's", 'levis', 'levi'],
+  // Streetwear
+  ['SUPREME', 'supreme'],
+  ['BAPE', 'a bathing ape', 'bape'],
+  ['STUSSY', 'stussy', 'stüssy'],
+  ['PALACE', 'palace skateboards'],
+  ['CORTEIZ', 'corteiz', 'crtz'],
+  ['TRAPSTAR', 'trapstar'],
+  ['HELLSTAR', 'hellstar'],
+  ['SP5DER', 'sp5der', 'spider worldwide'],
+  ['DENIM TEARS', 'denim tears'],
+  ['FEAR OF GOD', 'fear of god', 'fog essentials'],
+  ['STONE ISLAND', 'stone island'],
+  ['CP COMPANY', 'c.p. company', 'cp company'],
+  ["ARC'TERYX", "arc'teryx", 'arcteryx'],
+  ['THE NORTH FACE', 'the north face', 'north face', 'tnf'],
+  ['CARHARTT', 'carhartt'],
+  ['HUMAN MADE', 'human made'],
+  ['WACKO MARIA', 'wacko maria'],
+  ['NEIGHBORHOOD', 'neighborhood'],
+  ['WTAPS', 'wtaps'],
+  ['KITH', 'kith'],
+  ['VLONE', 'vlone'],
+  ['BROKEN PLANET', 'broken planet'],
+  ['MINUS TWO', 'minus two'],
+  ['REPRESENT', 'represent clo'],
+  ['GRAILZ', 'grailz'],
+  ['THUG CLUB', 'thug club'],
+  ['ERL', 'erl'],
+  ['CAV EMPT', 'cav empt', 'c.e'],
+  // Sneakers / sportswear
+  ['NIKE', 'nike', 'air force', 'airforce', 'air max', 'dunk', 'shox'],
+  ['JORDAN', 'air jordan', 'jordan'],
+  ['ADIDAS', 'adidas', 'yeezy', 'samba'],
+  ['NEW BALANCE', 'new balance'],
+  ['ASICS', 'asics'],
+  ['SALOMON', 'salomon'],
+  ['CONVERSE', 'converse'],
+  ['VANS', 'vans'],
+  ['TIMBERLAND', 'timberland'],
+  ['DR. MARTENS', 'dr. martens', 'dr martens', 'doc martens'],
+  ['UGG', 'ugg'],
+  ['SAUCONY', 'saucony'],
+  ['OAKLEY', 'oakley'],
+  ['PUMA', 'puma'],
+  // Asian / IG labels
+  ['ARTIEMASTER', 'artiemaster'],
+  ['KLICK CLAK', 'klick clak', 'klickclak'],
+  ['FYREDWRLD', 'fyredwrld'],
+  ['PEACE IN WAR', 'peace in war'],
+  ['PAIKI', 'paiki'],
+  ['JCAESAR', 'jcaesar'],
+  ['NO E MOSEN', 'no e mosen', 'no emosen', 'emosen'],
+  ['CFIERCE', 'cfierce'],
+  ['IHF', 'ihf'],
+  ['WANNA LAB', 'wanna lab', 'wannalab'],
+  ['SHIBU', 'shibu'],
+  ['NO FAITH STUDIOS', 'no faith studios'],
+  ['STAREXCEEDEND', 'starexceedend', 'starexceedened'],
+  ['VRROCK', 'vrrock', 'vrk'],
+  ['VINKID', 'vinkid'],
+  ['99CLUB', '99club', '99 club'],
+  ['RYE CHASIN', 'rye chasin'],
+  ['SOLVA', 'solva'],
+  ['WINFARLAB', 'winfarlab'],
+  ['SANSLAWS', 'sanslaws'],
+  ['WEBBAR', 'webbar'],
+  ['NUMBASIA', 'numbasia'],
+  ['AKNIFE', 'aknife', 'a knife'],
+  ['FROMTHEISLAND', 'fromtheisland', 'from the island'],
+  ['IHATESTARS', 'ihatestars'],
+  ['DETW', 'detw'],
+  ['VESCARTES', 'vescartes'],
+  ['SMALL TOWN KID', 'small town kid'],
+  ['FEELINGLESS', 'feelingless'],
+  ['CSONLINE', 'csonline'],
+  ['COMPLETE99', 'complete99'],
+  ['STAWJN', 'stawjn'],
+  ['HYOMA', 'hyoma'],
+  ['TRYTHM CLUB', 'trythm club', 'trythmclub'],
+  ['ALICE AUAA', 'alice auaa'],
+  ['SMOKEDOPE2016', 'smokedope2016'],
+  ['SUNINWAVE', 'suninwave'],
+  ['HELIPORT', 'heliport'],
+  ['FIVEKOH', 'fivekoh'],
+  ['WHOOWAP', 'whoowap'],
+  ['H1C', 'h1c'],
+  ['TYPE 2', 'type 2', 'type2'],
+  ['BLACK PEACE NOW', 'black peace now'],
+  ['1C34', '1c34'],
+  ['ETHERIA', 'etheria'],
+  ['PCCVISION', 'pccvision'],
+  ['SICK IT RAIN', 'sick it rain'],
+  ['UCANTBELIKEME', 'ucantbelikeme'],
+  ['SECONART', 'seconart'],
+  ['20471120', '20471120'],
+  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast'],
+  ['CHAI', 'chai'],
+  ['VAMHRT', 'vamhrt'],
+  ['DUALPERSONALITY', 'dualpersonality'],
+  ['NFS', 'nfs'],
+  ['LCE', 'lce'],
+  ['4AM', '4am'],
+  ['424', '424', 'fourtwofour'],
+  ['YOUNGCAKEMOD', 'youngcakemod'],
+  ['FROM THE STREET', 'from the street'],
+  ['HUMAN VOICES', 'human voices'],
+  ['HUMAN REGISTER', 'human register'],
+  ['CUTSOME', 'cutsome'],
+  ['CINDER VEIN', 'cinder vein'],
+  ['INFRINGEMENTS', 'infringements'],
+  ['KARMANISTIC', 'karmanistic'],
+  ['FAKEMINK', 'fakemink'],
+  ['BLEOOD', 'bleood'],
+  ['DRAGONUNION', 'dragonunion'],
+  ['SMILEANDSAD', 'smileandsad'],
+  ['ARGUE CULTURE', 'argue culture'],
+  ['CARTOON BOX', 'cartoon box', 'cartoonbox'],
+  ['YOUWILLKNOW', 'youwillknow'],
+  ['INTOWANG', 'intowang'],
+  ['DEADENDKIDS', 'deadendkids'],
+  ['KMRII', 'kmrii'],
+  ['GOJOYINN', 'gojoyinn'],
+  ['REBEL WAVE', 'rebel wave'],
+  ['DROLAND MILLER', 'droland miller'],
+  ['HISIDEA', 'hisidea'],
+  ['HOOD BY AIR', 'hood by air', 'hba'],
+  // Music merch (the artist is the label people shop by)
+  ['DRAIN GANG', 'drain gang', 'draingang', 'bladee', 'ecco2k', 'thaiboy digital'],
+  ['YUNG LEAN', 'yung lean', 'sad boys', 'sadboys'],
+  ['NETTSPEND', 'nettspend'],
+  ['TRAVIS SCOTT', 'travis scott', 'cactus jack'],
+  ['THE WEEKND', 'the weeknd', 'weeknd'],
+  ['PLAYBOI CARTI', 'playboi carti', 'carti', 'opium'],
+  ['KANYE WEST', 'kanye west', 'kanye', 'donda'],
+  ['HAUNTED MOUND', 'haunted mound', 'sematary'],
+  ['SALEM', 'salem'],
+  ['CRYSTAL CASTLES', 'crystal castles'],
+  ['OSAMASON', 'osamason'],
+  ['XAVIERSOBASED', 'xaviersobased'],
+  ['GOTH MONEY', 'goth money'],
+  ['RAMONES', 'ramones'],
+  ['CHE', 'che'],
+  ['KEN CARSON', 'ken carson'],
+  ['DESTROY LONELY', 'destroy lonely'],
+  ['YEAT', 'yeat'],
+  ['2HOLLIS', '2hollis'],
+  ['SNOW STRIPPERS', 'snow strippers'],
+  // Anime / collectibles
+  ['POKEMON', 'pokemon', 'pokémon', 'pok mon'],
+  ['POP MART', 'pop mart', 'popmart'],
+  ['CHAINSAW MAN', 'chainsaw man'],
+  ['DRAGON BALL', 'dragon ball', 'dragonball'],
+  ['BERSERK', 'berserk'],
+  ['YU-GI-OH', 'yu-gi-oh', 'yugioh'],
+  ['HATSUNE MIKU', 'hatsune miku', 'miku'],
+  ['JOJO', "jojo's bizarre adventure", 'jojo'],
+]
+
+export type BrandStyle = { brand: string; style: string }
+
+/** Lowercase, accents removed, curly quotes straightened. */
+function fold(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2018\u2019\u00b4`]/g, "'")
+    .toLowerCase()
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const ALIAS_TO_BRAND = new Map<string, string>()
+for (const [name, ...aliases] of BRANDS) {
+  for (const alias of [name, ...aliases]) ALIAS_TO_BRAND.set(fold(alias), name)
+}
+
+/** Aliases too short or common to trust inside a title (only whole cells). */
+const CELL_ONLY = new Set(['ro', 'rick', 'chrome', 'che', 'jpg', 'c.e', 'dunk', 'samba'])
+
+// One regex for every alias, longest first so "dior homme" wins over "dior".
+// The leftmost match in the title wins ("Nike x Stussy" -> NIKE).
+const TITLE_RE = new RegExp(
+  `(?<![a-z0-9])(${Array.from(ALIAS_TO_BRAND.keys())
+    .filter((a) => !CELL_ONLY.has(a))
+    .sort((a, b) => b.length - a.length)
+    .map(escape)
+    .join('|')})(?![a-z0-9])`,
+)
+
+/** A brand typed in a sheet cell, merged with its known spelling. */
+function brandFromCell(cell: string): string {
+  const value = cell.replace(/\s+/g, ' ').trim()
+  if (!value) return ''
+  return ALIAS_TO_BRAND.get(fold(value)) ?? value.toUpperCase()
+}
+
+// Those short aliases still count when the title starts with them ("CHE REST IN BASS MERCH").
+const START_RE = new RegExp(`^(${Array.from(CELL_ONLY).map(escape).join('|')})(?![a-z0-9])`)
+
+/** The first known brand named in a title, or ''. */
+export function brandFromTitle(title: string): string {
+  const folded = fold(title).trim()
+  const match = TITLE_RE.exec(folded) ?? START_RE.exec(folded)
+  return match ? (ALIAS_TO_BRAND.get(match[1]) ?? '') : ''
+}
+
+/** Work out the brand and style of one sheet row. */
+export function brandAndStyle(title: string, columnF: string, realBrand: string): BrandStyle {
+  const f = columnF.replace(/\s+/g, ' ').trim().toUpperCase()
+  const isStyle = f === '' || f in STYLE_GROUPS
+  const style = isStyle ? (STYLE_GROUPS[f] ?? '') : ''
+  const brand = brandFromCell(realBrand) || (isStyle ? '' : brandFromCell(f)) || brandFromTitle(title)
+  return { brand, style }
+}
+
+/**
+ * Server-side step before cleanCatalogue: give every raw sheet row its final
+ * brand and style, so the browser never needs this dictionary.
+ */
+export function applyBrands(raw: unknown): unknown {
+  if (!Array.isArray(raw)) return raw
+  const text = (v: unknown) =>
+    String(v ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  return raw.map((row) => {
+    const r = (row ?? {}) as Record<string, unknown>
+    const { brand, style } = brandAndStyle(
+      text(r.title),
+      text(r.brand),
+      text(r.real_brand ?? r.realBrand ?? r['real brand']),
+    )
+    return { ...r, brand, style }
+  })
+}

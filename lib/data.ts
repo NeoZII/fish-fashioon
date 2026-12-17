@@ -111,7 +111,7 @@ export const MENU_ITEMS: MenuItem[] = [
 /**
  * The shape of a single row coming out of the Google Sheet / Apps Script feed.
  * Sheet columns (in order): A id, B title, C link, D image, E category,
- * F brand, G price, H seller, I date_added.
+ * F brand or style group, G price, H seller, I date_added, J real_brand.
  */
 export type Product = {
   id: string
@@ -119,7 +119,10 @@ export type Product = {
   link: string
   image: string
   category: string
+  /** Real brand (column J, else column F if it's a brand, else found in the title). '' if unknown. */
   brand: string
+  /** Style group from column F (ARCHIVE, JAPANESE, ASIAN BRANDS…). '' if none. */
+  style: string
   price: string
   seller: string
   date_added: string
@@ -183,12 +186,31 @@ export function sellerFilters(items: Product[]): string[] {
   return ['ALL', ...unique]
 }
 
-/** Derive a filter list of unique brands (column F), always led by "ALL". */
+/** How many items carry each value of a field ('' not counted). */
+export function countBy(items: Product[], field: 'brand' | 'style'): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const item of items) {
+    const value = item[field]
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+  return counts
+}
+
+/** Chips for a field: "ALL", then the values with the most items first. */
+function filtersBy(items: Product[], field: 'brand' | 'style'): string[] {
+  const counts = countBy(items, field)
+  const sorted = Array.from(counts.keys()).sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))
+  return ['ALL', ...sorted]
+}
+
+/** Brand chips, biggest brands first. */
 export function brandFilters(items: Product[]): string[] {
-  const unique = Array.from(new Set(items.map((i) => i.brand).filter(Boolean))).sort((a, b) =>
-    a.localeCompare(b),
-  )
-  return ['ALL', ...unique]
+  return filtersBy(items, 'brand')
+}
+
+/** Style chips (column F groups), biggest first. */
+export function styleFilters(items: Product[]): string[] {
+  return filtersBy(items, 'style')
 }
 
 export type Social = {
@@ -201,9 +223,27 @@ export type Social = {
 }
 
 export const SOCIALS: Social[] = [
-  { id: 's1', label: 'TIKTOK', handle: '@bikinibottomsfashion', meta: '', href: 'https://www.tiktok.com/@bikinibottomsfashion' },
-  { id: 's2', label: 'INSTAGRAM', handle: '@bikinibottomsfashion', meta: '', href: 'https://www.instagram.com/bikinibottomsfashion?igsh=MWFteDVwZDl5MG5scg%3D%3D&utm_source=qr' },
-  { id: 's3', label: 'DISCORD', handle: 'discord.gg/q2EJG25Ebc', meta: '', href: 'https://discord.gg/q2EJG25Ebc' },
+  {
+    id: 's1',
+    label: 'TIKTOK',
+    handle: '@bikinibottomsfashion',
+    meta: '',
+    href: 'https://www.tiktok.com/@bikinibottomsfashion',
+  },
+  {
+    id: 's2',
+    label: 'INSTAGRAM',
+    handle: '@bikinibottomsfashion',
+    meta: '',
+    href: 'https://www.instagram.com/bikinibottomsfashion?igsh=MWFteDVwZDl5MG5scg%3D%3D&utm_source=qr',
+  },
+  {
+    id: 's3',
+    label: 'DISCORD',
+    handle: 'discord.gg/q2EJG25Ebc',
+    meta: '',
+    href: 'https://discord.gg/q2EJG25Ebc',
+  },
   // Reddit: add it back here once the community is live, e.g.
   // { id: 's4', label: 'REDDIT', handle: 'r/...', meta: '', href: 'https://www.reddit.com/r/...' },
 ]

@@ -21,7 +21,14 @@ import { Trending } from '@/components/views/trending'
 import { NavContext } from '@/components/nav-context'
 import { useT } from '@/lib/prefs'
 
-export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
+export function Experience({
+  initialView = 'menu',
+  initialBrand,
+}: {
+  initialView?: ViewId
+  /** Brand pre-selected in All Items (brand pages). */
+  initialBrand?: string
+}) {
   const { globalItems, loading } = useGlobalItems()
   const t = useT()
   // When this component remounts after a client-side navigation (e.g. Back
@@ -29,6 +36,7 @@ export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
   const [view, setView] = useState<ViewId>(() =>
     typeof window === 'undefined' ? initialView : (viewFromPath(window.location.pathname) ?? initialView),
   )
+  const [archiveBrand, setArchiveBrand] = useState(initialBrand ?? 'ALL')
   const [curtain, setCurtain] = useState(false)
   const lock = useRef(false)
   const viewRef = useRef(view)
@@ -63,7 +71,12 @@ export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
   // visitor's language. Next.js writes the (English) metadata title into
   // <head> after the page starts, so re-apply ours whenever it gets replaced.
   useEffect(() => {
-    const title = view === 'menu' ? 'Fashion Sea' : `${t.tab[view]} · Fashion Sea`
+    const title =
+      view === 'menu'
+        ? 'Fashion Sea'
+        : view === 'archive' && archiveBrand !== 'ALL'
+          ? `${archiveBrand} · Fashion Sea`
+          : `${t.tab[view]} · Fashion Sea`
     const apply = () => {
       if (document.title !== title) document.title = title
     }
@@ -71,7 +84,7 @@ export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
     const observer = new MutationObserver(apply)
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => observer.disconnect()
-  }, [view, t])
+  }, [view, t, archiveBrand])
 
   // Browser Back/Forward between sections plays the same curtain transition.
   useEffect(() => {
@@ -138,7 +151,9 @@ export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
         )}
         {view === 'drops' && (loading ? <LoadingScreen /> : <LatestDrops items={globalItems} onBack={back} />)}
         {view === 'trending' && <Trending items={globalItems} loading={loading} onBack={back} />}
-        {view === 'archive' && (loading ? <LoadingScreen /> : <TheArchive items={globalItems} onBack={back} />)}
+        {view === 'archive' && (loading ? <LoadingScreen /> : (
+          <TheArchive items={globalItems} onBack={back} initialBrand={initialBrand} onBrandChange={setArchiveBrand} />
+        ))}
         {view === 'sellers' && (loading ? <LoadingScreen /> : <Sellers items={globalItems} onBack={back} />)}
         {view === 'manifesto' && <Manifesto onBack={back} />}
         {view === 'socials' && <Socials onBack={back} />}

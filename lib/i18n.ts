@@ -81,6 +81,7 @@ export type Messages = {
     all: string
     category: string
     brand: string
+    style: string
     seller: string
     loading: string
     loadingSr: string
@@ -317,6 +318,7 @@ const en: Messages = {
     all: 'ALL',
     category: 'CATEGORY',
     brand: 'BRAND',
+    style: 'STYLE',
     seller: 'SELLER',
     loading: 'LOADING',
     loadingSr: 'the catalogue',
@@ -571,6 +573,7 @@ const fr: Messages = {
     all: 'TOUS',
     category: 'CATÉGORIE',
     brand: 'MARQUE',
+    style: 'STYLE',
     seller: 'VENDEUR',
     loading: 'CHARGEMENT',
     loadingSr: 'du catalogue',
@@ -865,6 +868,7 @@ const ru: Messages = {
     all: 'ВСЕ',
     category: 'КАТЕГОРИЯ',
     brand: 'БРЕНД',
+    style: 'СТИЛЬ',
     seller: 'ПРОДАВЕЦ',
     loading: 'ЗАГРУЗКА',
     loadingSr: 'каталога',
@@ -1157,6 +1161,7 @@ const pl: Messages = {
     all: 'WSZYSTKO',
     category: 'KATEGORIA',
     brand: 'MARKA',
+    style: 'STYL',
     seller: 'SPRZEDAWCA',
     loading: 'ŁADOWANIE',
     loadingSr: 'katalogu',

@@ -33,17 +33,17 @@ export function TheArchive({
   const t = useT()
   const catLabel = (c: string) => categoryLabel(t, c)
 
-  // Brand and style narrow each other: with RICK OWENS picked, the style row
-  // only offers styles that have Rick Owens items (with their counts).
-  const brandPool = useMemo(() => (style === 'ALL' ? items : items.filter((i) => i.style === style)), [items, style])
+  // Brand chips keep one fixed order (biggest first), like Category. The short
+  // style row only offers the styles that the picked brand has.
   const stylePool = useMemo(() => (brand === 'ALL' ? items : items.filter((i) => i.brand === brand)), [items, brand])
-  // The picked chip moves next to ALL so it stays in view after narrowing.
-  const pickedFirst = (list: string[], picked: string) =>
-    picked === 'ALL' ? list : ['ALL', picked, ...list.filter((o) => o !== 'ALL' && o !== picked)]
-  const brands = useMemo(() => pickedFirst(brandFilters(brandPool), brand), [brandPool, brand])
-  const styles = useMemo(() => pickedFirst(styleFilters(stylePool), style), [stylePool, style])
+  const brands = useMemo(() => brandFilters(items), [items])
+  const styles = useMemo(() => {
+    const list = styleFilters(stylePool)
+    // Keep a picked style visible even if the new brand has none of it.
+    return style === 'ALL' || list.includes(style) ? list : [...list, style]
+  }, [stylePool, style])
   const categories = useMemo(() => categoryFilters(items), [items])
-  const brandCounts = useMemo(() => countBy(brandPool, 'brand'), [brandPool])
+  const brandCounts = useMemo(() => countBy(items, 'brand'), [items])
   const styleCounts = useMemo(() => countBy(stylePool, 'style'), [stylePool])
   // "RICK OWENS 128": the count helps people spot the big brands.
   const withCount = (counts: Map<string, number>) => (o: string) =>
@@ -97,16 +97,14 @@ export function TheArchive({
               accent="secondary"
               formatOption={withCount(brandCounts)}
             />
-            {styles.length > 1 && (
-              <FilterBar
-                label={t.common.style}
-                options={styles}
-                active={style}
-                onChange={setStyle}
-                accent="secondary"
-                formatOption={withCount(styleCounts)}
-              />
-            )}
+            <FilterBar
+              label={t.common.style}
+              options={styles}
+              active={style}
+              onChange={setStyle}
+              accent="secondary"
+              formatOption={withCount(styleCounts)}
+            />
           </div>
           <MobileFilters
             accent="secondary"

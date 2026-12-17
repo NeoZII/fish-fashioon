@@ -84,7 +84,7 @@ const BRANDS: [string, ...string[]][] = [
   ['GOYARD', 'goyard'],
   ['MOSCHINO', 'moschino'],
   ['THOM BROWNE', 'thom browne'],
-  ['ACNE STUDIOS', 'acne studios'],
+  ['ACNE STUDIOS', 'acne studios', 'acne'],
   ['OFF-WHITE', 'off-white', 'off white', 'offwhite'],
   ['AMIRI', 'amiri'],
   ['GALLERY DEPT', 'gallery dept', 'gallery department'],
@@ -104,7 +104,7 @@ const BRANDS: [string, ...string[]][] = [
   ['VON DUTCH', 'von dutch'],
   ['EVISU', 'evisu'],
   ['DIESEL', 'diesel'],
-  ['RALPH LAUREN', 'polo ralph lauren', 'ralph lauren'],
+  ['RALPH LAUREN', 'polo ralph lauren', 'ralph lauren', 'rl'],
   ["LEVI'S", "levi's", 'levis', 'levi'],
   // Streetwear
   ['SUPREME', 'supreme'],
@@ -131,7 +131,7 @@ const BRANDS: [string, ...string[]][] = [
   ['BROKEN PLANET', 'broken planet'],
   ['MINUS TWO', 'minus two'],
   ['REPRESENT', 'represent clo'],
-  ['GRAILZ', 'grailz'],
+  ['GRAILZ', 'grailz', 'project grails'],
   ['THUG CLUB', 'thug club'],
   ['ERL', 'erl'],
   ['CAV EMPT', 'cav empt', 'c.e'],
@@ -150,12 +150,49 @@ const BRANDS: [string, ...string[]][] = [
   ['SAUCONY', 'saucony'],
   ['OAKLEY', 'oakley'],
   ['PUMA', 'puma'],
-  // Asian / IG labels
-  ['ARTIEMASTER', 'artiemaster'],
+  ['BALMAIN', 'balmain'],
+  ['LEMAIRE', 'lemaire'],
+  ['MARNI', 'marni'],
+  ['OUR LEGACY', 'our legacy'],
+  ['GOLDEN GOOSE', 'golden goose'],
+  ['MAGLIANO', 'magliano'],
+  ['MASTERMIND JAPAN', 'mastermind japan', 'mastermind world'],
+  ['HELIOT EMIL', 'heliot emil'],
+  ['BRAVEST STUDIOS', 'bravest studios'],
+  ['STERLING RUBY', 'sterling ruby'],
+  ['ARTE ANTWERP', 'arte antwerp'],
+  ['SHARE SPIRIT', 'share spirit'],
+  ['WHO DECIDES WAR', 'who decides war'],
+  ['MSCHF', 'mschf'],
+  ['NE-NET', 'ne-net', 'ne net'],
+  ['BLACKMEANS', 'blackmeans', 'black means'],
+  ['H.NAOTO', 'h.naoto', 'h naoto'],
+  ['REVENGE', 'revenge'],
+  ['DEMONIA', 'demonia'],
+  ['HOKA', 'hoka'],
+  ['ON RUNNING', 'on running', 'cloudmonster', 'cloudtilt', 'cloudnova', 'cloudsurfer'],
+  // Anime / collectibles
+  ['POKEMON', 'pokemon', 'pokémon', 'pok mon'],
+  ['POP MART', 'pop mart', 'popmart'],
+  ['CHAINSAW MAN', 'chainsaw man'],
+  ['DRAGON BALL', 'dragon ball', 'dragonball'],
+  ['BERSERK', 'berserk'],
+  ['YU-GI-OH', 'yu-gi-oh', 'yugioh'],
+  ['HATSUNE MIKU', 'hatsune miku', 'miku'],
+  ['JOJO', "jojo's bizarre adventure", 'jojo'],
+]
+
+/**
+ * Small labels that sell from their own Taobao / Weidian shop. An item with
+ * no brand in its title gets the label of the shop it comes from (read from
+ * its photo link) when that shop only sells this one label.
+ */
+const LABELS: [string, ...string[]][] = [
+  ['ARTIEMASTER', 'artiemaster', 'artie'],
   ['KLICK CLAK', 'klick clak', 'klickclak'],
   ['FYREDWRLD', 'fyredwrld'],
-  ['PEACE IN WAR', 'peace in war'],
-  ['PAIKI', 'paiki'],
+  ['PEACE IN WAR', 'peace in war', 'peaceinwar'],
+  ['PAIKI', 'paiki', 'paki cyrus'],
   ['JCAESAR', 'jcaesar'],
   ['NO E MOSEN', 'no e mosen', 'no emosen', 'emosen'],
   ['CFIERCE', 'cfierce'],
@@ -163,7 +200,7 @@ const BRANDS: [string, ...string[]][] = [
   ['WANNA LAB', 'wanna lab', 'wannalab'],
   ['SHIBU', 'shibu'],
   ['NO FAITH STUDIOS', 'no faith studios'],
-  ['STAREXCEEDEND', 'starexceedend', 'starexceedened'],
+  ['STAREXCEEDEND', 'starexceedend', 'starexceedened', 'startexceedend'],
   ['VRROCK', 'vrrock', 'vrk'],
   ['VINKID', 'vinkid'],
   ['99CLUB', '99club', '99 club'],
@@ -178,7 +215,7 @@ const BRANDS: [string, ...string[]][] = [
   ['IHATESTARS', 'ihatestars'],
   ['DETW', 'detw'],
   ['VESCARTES', 'vescartes'],
-  ['SMALL TOWN KID', 'small town kid'],
+  ['SMALL TOWN KID', 'small town kid', 'smalltownkid'],
   ['FEELINGLESS', 'feelingless'],
   ['CSONLINE', 'csonline'],
   ['COMPLETE99', 'complete99'],
@@ -189,7 +226,7 @@ const BRANDS: [string, ...string[]][] = [
   ['SMOKEDOPE2016', 'smokedope2016'],
   ['SUNINWAVE', 'suninwave'],
   ['HELIPORT', 'heliport'],
-  ['FIVEKOH', 'fivekoh'],
+  ['FIVEKOH', 'fivekoh', 'fivek0h'],
   ['WHOOWAP', 'whoowap'],
   ['H1C', 'h1c'],
   ['TYPE 2', 'type 2', 'type2'],
@@ -214,7 +251,7 @@ const BRANDS: [string, ...string[]][] = [
   ['HUMAN VOICES', 'human voices'],
   ['HUMAN REGISTER', 'human register'],
   ['CUTSOME', 'cutsome'],
-  ['CINDER VEIN', 'cinder vein'],
+  ['CINDER VEIN', 'cinder vein', 'cindervein'],
   ['INFRINGEMENTS', 'infringements'],
   ['KARMANISTIC', 'karmanistic'],
   ['FAKEMINK', 'fakemink'],
@@ -227,41 +264,45 @@ const BRANDS: [string, ...string[]][] = [
   ['INTOWANG', 'intowang'],
   ['DEADENDKIDS', 'deadendkids'],
   ['KMRII', 'kmrii'],
-  ['GOJOYINN', 'gojoyinn'],
+  ['GOJOYINN', 'gojoyinn', 'gojoyjinni'],
   ['REBEL WAVE', 'rebel wave'],
   ['DROLAND MILLER', 'droland miller'],
   ['HISIDEA', 'hisidea'],
   ['HOOD BY AIR', 'hood by air', 'hba'],
-  // Music merch (the artist is the label people shop by)
-  ['DRAIN GANG', 'drain gang', 'draingang', 'bladee', 'ecco2k', 'thaiboy digital'],
-  ['YUNG LEAN', 'yung lean', 'sad boys', 'sadboys'],
-  ['NETTSPEND', 'nettspend'],
-  ['TRAVIS SCOTT', 'travis scott', 'cactus jack'],
-  ['THE WEEKND', 'the weeknd', 'weeknd'],
-  ['PLAYBOI CARTI', 'playboi carti', 'carti', 'opium'],
-  ['KANYE WEST', 'kanye west', 'kanye', 'donda'],
-  ['HAUNTED MOUND', 'haunted mound', 'sematary'],
-  ['SALEM', 'salem'],
-  ['CRYSTAL CASTLES', 'crystal castles'],
-  ['OSAMASON', 'osamason'],
-  ['XAVIERSOBASED', 'xaviersobased'],
-  ['GOTH MONEY', 'goth money'],
-  ['RAMONES', 'ramones'],
-  ['CHE', 'che'],
-  ['KEN CARSON', 'ken carson'],
-  ['DESTROY LONELY', 'destroy lonely'],
-  ['YEAT', 'yeat'],
-  ['2HOLLIS', '2hollis'],
-  ['SNOW STRIPPERS', 'snow strippers'],
-  // Anime / collectibles
-  ['POKEMON', 'pokemon', 'pokémon', 'pok mon'],
-  ['POP MART', 'pop mart', 'popmart'],
-  ['CHAINSAW MAN', 'chainsaw man'],
-  ['DRAGON BALL', 'dragon ball', 'dragonball'],
-  ['BERSERK', 'berserk'],
-  ['YU-GI-OH', 'yu-gi-oh', 'yugioh'],
-  ['HATSUNE MIKU', 'hatsune miku', 'miku'],
-  ['JOJO', "jojo's bizarre adventure", 'jojo'],
+  ['BIZZCUT', 'bizzcut'],
+  ['VAKA', 'vaka'],
+  ['RECOMBINATION', 'recombination'],
+  ['ANONYM', 'anonym'],
+  ['KANKAN', 'kankan'],
+  ['CHEROMANI', 'cheromani'],
+  ['EODUP', 'eodup'],
+  ['FVVKSASNSS', 'fvvksasnss'],
+  ['ROARINGWILD', 'roaringwild', 'roaring wild'],
+  ['COVERNAT', 'covernat'],
+  ['CHAUNK', 'chaunk'],
+  ['NOXVEIN', 'noxvein'],
+  ['FLYERRER', 'flyerrer'],
+  ['AUTUMNWIND', 'autumnwind', 'autumn wind'],
+  ['ABCBUFUT', 'abcbufut'],
+  ['TRIANGLE PROJECT', 'triangle project'],
+  ['FRKM', 'frkm'],
+  ['ASTT', 'astt'],
+  ['NUTO', 'nuto'],
+  ['DKNT', 'dknt'],
+  ['7SEVEN1', '7seven1'],
+  ['4UREYEZ', '4ureyez'],
+  ['HCW', 'hcw'],
+  ['FEAR4FREE', 'fear4free'],
+  ['XREPEAT', 'xrepeat'],
+  ['TAILANG', 'tailang'],
+  ['SHARKCOLOR', 'sharkcolor'],
+  ['GUNDA', 'gunda'],
+  ['SERAPH', 'seraph'],
+  ['FOURTH3EX', 'fourth3ex'],
+  ['FORGETRAVEN', 'forgetraven'],
+  ['MOOPIE', 'moopie'],
+  ['NIGHT LAB', 'night lab'],
+  ['SNAPLOOK', 'snaplook'],
 ]
 
 export type BrandStyle = { brand: string; style: string }
@@ -278,12 +319,13 @@ function fold(value: string): string {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const ALIAS_TO_BRAND = new Map<string, string>()
-for (const [name, ...aliases] of BRANDS) {
+const LABEL_NAMES = new Set(LABELS.map(([name]) => name))
+for (const [name, ...aliases] of [...BRANDS, ...LABELS]) {
   for (const alias of [name, ...aliases]) ALIAS_TO_BRAND.set(fold(alias), name)
 }
 
 /** Aliases too short or common to trust inside a title (only whole cells). */
-const CELL_ONLY = new Set(['ro', 'rick', 'chrome', 'che', 'jpg', 'c.e', 'dunk', 'samba'])
+const CELL_ONLY = new Set(['ro', 'rick', 'chrome', 'rl', 'revenge', 'jpg', 'c.e', 'dunk', 'samba'])
 
 // One regex for every alias, longest first so "dior homme" wins over "dior".
 // The leftmost match in the title wins ("Nike x Stussy" -> NIKE).
@@ -321,23 +363,41 @@ export function brandAndStyle(title: string, columnF: string, realBrand: string)
   return { brand, style }
 }
 
+/** The Taobao / Weidian shop an item comes from, read from its photo link. */
+function shopOf(image: string): string {
+  const match = /wdseller(\d+)/.exec(image) ?? /alicdn\.com\/(?:bao\/uploaded\/)?i\d\/(\d+)\//.exec(image)
+  return match ? match[1] : ''
+}
+
 /**
  * Server-side step before cleanCatalogue: give every raw sheet row its final
  * brand and style, so the browser never needs this dictionary.
  */
 export function applyBrands(raw: unknown): unknown {
   if (!Array.isArray(raw)) return raw
-  const text = (v: unknown) =>
-    String(v ?? '')
-      .replace(/\s+/g, ' ')
-      .trim()
-  return raw.map((row) => {
+  const text = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim()
+  const rows = raw.map((row): Record<string, unknown> & BrandStyle => {
     const r = (row ?? {}) as Record<string, unknown>
-    const { brand, style } = brandAndStyle(
-      text(r.title),
-      text(r.brand),
-      text(r.real_brand ?? r.realBrand ?? r['real brand']),
-    )
-    return { ...r, brand, style }
+    const realBrand = text(r.real_brand ?? r.realBrand ?? r['real brand'])
+    return { ...r, ...brandAndStyle(text(r.title), text(r.brand), realBrand) }
   })
+
+  // Shop of origin: a shop whose known items are all one small label (2+),
+  // gives that label to its items whose title names no brand.
+  const shopBrands = new Map<string, Map<string, number>>()
+  for (const r of rows) {
+    const shop = shopOf(text(r.image))
+    if (!shop || !r.brand) continue
+    const counts = shopBrands.get(shop) ?? new Map<string, number>()
+    counts.set(r.brand, (counts.get(r.brand) ?? 0) + 1)
+    shopBrands.set(shop, counts)
+  }
+  for (const r of rows) {
+    if (r.brand) continue
+    const counts = shopBrands.get(shopOf(text(r.image)))
+    if (!counts || counts.size !== 1) continue
+    const [[brand, n]] = Array.from(counts)
+    if (n >= 2 && LABEL_NAMES.has(brand)) r.brand = brand
+  }
+  return rows
 }

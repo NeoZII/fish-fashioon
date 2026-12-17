@@ -22,9 +22,6 @@ const STYLE_GROUPS: Record<string, string> = {
   JAPANESE: 'JAPANESE',
   'IG BRANDS': 'IG BRANDS',
   LUXURY: 'LUXURY',
-  MERCH: 'MERCH',
-  'ANIME MERCH': 'ANIME MERCH',
-  'FOOTBALL MERCH': 'FOOTBALL MERCH',
   'ROOM DECOR': 'ROOM DECOR',
   TCG: 'TCG',
   // Catch-alls: no style chip for these, the item just has no style.
@@ -355,8 +352,15 @@ export function brandFromTitle(title: string): string {
 }
 
 /** Work out the brand and style of one sheet row. */
+/**
+ * Column F groups shown as a brand chip, not a style: every item in them is
+ * filed under that name in the Brand row (column J still wins).
+ */
+const BRAND_GROUPS = new Set(['MERCH', 'ANIME MERCH', 'FOOTBALL MERCH'])
+
 export function brandAndStyle(title: string, columnF: string, realBrand: string): BrandStyle {
   const f = columnF.replace(/\s+/g, ' ').trim().toUpperCase()
+  if (BRAND_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || f, style: '' }
   const isStyle = f === '' || f in STYLE_GROUPS
   const style = isStyle ? (STYLE_GROUPS[f] ?? '') : ''
   const brand = brandFromCell(realBrand) || (isStyle ? '' : brandFromCell(f)) || brandFromTitle(title)

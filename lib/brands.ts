@@ -6,6 +6,7 @@
  * they become two separate filters:
  *
  *   - Style = column F when it is one of the STYLE_GROUPS below.
+ *   - Category = column F instead of E when F is ROOM DECOR or TCG.
  *   - Brand = the first of:
  *       1. column J "real_brand", typed by hand in the sheet (always wins),
  *       2. column F when it is a real brand (not a style group),
@@ -22,8 +23,6 @@ const STYLE_GROUPS: Record<string, string> = {
   JAPANESE: 'JAPANESE',
   'IG BRANDS': 'IG BRANDS',
   LUXURY: 'LUXURY',
-  'ROOM DECOR': 'ROOM DECOR',
-  TCG: 'TCG',
   // Catch-alls: no style chip for these, the item just has no style.
   OTHER: '',
   OT: '',
@@ -302,7 +301,7 @@ const LABELS: [string, ...string[]][] = [
   ['SNAPLOOK', 'snaplook'],
 ]
 
-export type BrandStyle = { brand: string; style: string }
+export type BrandStyle = { brand: string; style: string; category?: string }
 
 /** Lowercase, accents removed, curly quotes straightened. */
 function fold(value: string): string {
@@ -358,9 +357,16 @@ export function brandFromTitle(title: string): string {
  */
 const BRAND_GROUPS = new Set(['MERCH', 'ANIME MERCH', 'FOOTBALL MERCH'])
 
+/**
+ * Column F groups that are really a kind of product: the item goes in that
+ * Category chip (instead of column E) and gets no style.
+ */
+const CATEGORY_GROUPS = new Set(['ROOM DECOR', 'TCG'])
+
 export function brandAndStyle(title: string, columnF: string, realBrand: string): BrandStyle {
   const f = columnF.replace(/\s+/g, ' ').trim().toUpperCase()
   if (BRAND_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || f, style: '' }
+  if (CATEGORY_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || brandFromTitle(title), style: '', category: f }
   const isStyle = f === '' || f in STYLE_GROUPS
   const style = isStyle ? (STYLE_GROUPS[f] ?? '') : ''
   const brand = brandFromCell(realBrand) || (isStyle ? '' : brandFromCell(f)) || brandFromTitle(title)

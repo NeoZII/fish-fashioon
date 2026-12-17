@@ -825,6 +825,7 @@ const fr: Messages = {
     JEWELLERY: 'BIJOUX',
     TECH: 'TECH',
     FIGURINES: 'FIGURINES',
+    'ROOM DECOR': 'DÉCO',
     BOXERS: 'BOXERS',
   },
 }
@@ -1118,6 +1119,7 @@ const ru: Messages = {
     JEWELLERY: 'УКРАШЕНИЯ',
     TECH: 'TECH',
     FIGURINES: 'ФИГУРКИ',
+    'ROOM DECOR': 'ДЕКОР',
     BOXERS: 'БОКСЕРЫ',
   },
 }
@@ -1411,6 +1413,7 @@ const pl: Messages = {
     JEWELLERY: 'BIŻUTERIA',
     TECH: 'TECH',
     FIGURINES: 'FIGURKI',
+    'ROOM DECOR': 'DEKORACJE',
     BOXERS: 'BOKSERKI',
   },
 }

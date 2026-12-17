@@ -162,6 +162,8 @@ export const CATEGORIES = [
   'JEWELLERY',
   'TECH',
   'FIGURINES',
+  'ROOM DECOR',
+  'TCG',
 ] as const
 
 /**

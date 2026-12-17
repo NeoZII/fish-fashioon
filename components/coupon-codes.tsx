@@ -3,6 +3,7 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '@/lib/prefs'
+import { cn } from '@/lib/utils'
 
 /** Kakobuy codes that work with Fashion Sea. The codes are typed exactly like this on Kakobuy. */
 export const COUPON_CODES = [
@@ -26,7 +27,7 @@ async function copyText(text: string) {
 }
 
 /** Two tap-to-copy coupon chips plus where to enter them on Kakobuy. */
-export function CouponCodes() {
+export function CouponCodes({ className = '' }: { className?: string }) {
   const t = useT()
   const [copied, setCopied] = useState<string | null>(null)
 
@@ -37,7 +38,7 @@ export function CouponCodes() {
   }
 
   return (
-    <section className="mx-auto mt-8 w-full max-w-[340px] border border-border bg-card/60 p-4">
+    <section className={cn('mx-auto mt-8 w-full max-w-[340px] border border-border bg-card/60 p-4', className)}>
       <h2 className="font-mono text-xs font-bold tracking-[0.25em] text-foreground">{t.codes.title}</h2>
       <div className="mt-3 flex flex-col gap-2">
         {COUPON_CODES.map(({ code, key, tone }) => {

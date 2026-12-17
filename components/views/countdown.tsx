@@ -2,15 +2,16 @@
 
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { CouponCodes } from '@/components/coupon-codes'
 import { ViewShell } from '@/components/view-shell'
+import { onSignupClick, SIGNUP_URL } from '@/lib/buy-gate'
 import { useT } from '@/lib/prefs'
 
-// ---- Edit the drop here ----------------------------------------------------
+// ---- Edit the page here ----------------------------------------------------
+// The red banner on the home menu opens this page (/burberry). Its title and
+// texts are section.countdown and countdown.* in lib/i18n.ts.
 const DROP = {
-  // Friday 16 Oct 2026, 20:00 Brussels time (CEST = UTC+2)
-  dropAt: '2026-10-16T20:00:00+02:00',
-  dateLabel: 'FRIDAY 16 OCT · 20:00',
   // Upload your photo to /public/drops/countdown.jpg (falls back to a placeholder)
   image: '/drops/countdown.png',
   // `colour` picks the translated label (see countdown.* in lib/i18n.ts).
@@ -22,62 +23,40 @@ const DROP = {
 }
 // ---------------------------------------------------------------------------
 
-type Unit = 'days' | 'hrs' | 'min' | 'sec'
-
-function timeLeft(target: number) {
-  const ms = Math.max(0, target - Date.now())
-  return {
-    done: ms === 0,
-    parts: [
-      ['days', Math.floor(ms / 86_400_000)],
-      ['hrs', Math.floor((ms / 3_600_000) % 24)],
-      ['min', Math.floor((ms / 60_000) % 60)],
-      ['sec', Math.floor((ms / 1000) % 60)],
-    ] as [Unit, number][],
-  }
-}
-
 export function Countdown({ onBack }: { onBack: () => void }) {
-  const target = new Date(DROP.dropAt).getTime()
-  const [t, setT] = useState<ReturnType<typeof timeLeft> | null>(null)
   const [img, setImg] = useState(DROP.image)
   const m = useT()
 
-  useEffect(() => {
-    setT(timeLeft(target))
-    const id = window.setInterval(() => setT(timeLeft(target)), 1000)
-    return () => window.clearInterval(id)
-  }, [target])
-
   return (
     <ViewShell title={m.section.countdown} accent="primary" onBack={onBack}>
-      {/* oversized release timer */}
-      <div className="mb-12 min-h-[150px]">
-        {t?.done ? (
-          <p className="p3-menu-glow font-display text-7xl italic text-destructive md:text-9xl">{m.countdown.live}</p>
-        ) : t ? (
-          <div className="flex flex-wrap gap-3 md:gap-4" role="timer">
-            {t.parts.map(([label, value], i) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 + i * 0.06 }}
-                className="flex min-w-[78px] flex-1 flex-col items-center border-2 border-destructive/70 bg-destructive/5 px-2 py-4 shadow-[0_0_28px_-12px_var(--color-destructive)] md:min-w-0 md:py-6"
-              >
-                <span className="font-display text-6xl italic leading-none tabular-nums text-destructive md:text-8xl lg:text-9xl">
-                  {String(value).padStart(2, '0')}
-                </span>
-                <span className="mt-3 font-mono text-[10px] font-bold tracking-[0.25em] text-destructive md:text-xs">
-                  {m.countdown[label]}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        ) : null}
+      {/* Christmas offer: sign-up link (same as How to Buy) + shipping codes. */}
+      <div className="mb-12 grid gap-6 md:grid-cols-2 md:items-start">
+        <div className="flex flex-col gap-5">
+          <p className="max-w-xl text-pretty font-mono text-sm leading-relaxed text-muted-foreground">{m.countdown.intro}</p>
+          <motion.a
+            href={SIGNUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onSignupClick('christmas')}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="flex min-h-[64px] items-center justify-between gap-4 border-2 border-destructive bg-destructive px-6 py-4 text-destructive-foreground shadow-[0_0_32px_-8px_var(--color-destructive)] transition-colors hover:bg-foreground hover:text-background"
+          >
+            <span className="flex flex-col gap-1 text-left">
+              <span className="font-mono text-sm font-bold uppercase tracking-[0.2em]">{m.countdown.signup}</span>
+              <span className="font-mono text-[11px] font-medium tracking-[0.08em] opacity-90">{m.countdown.signupSub}</span>
+            </span>
+            <ArrowUpRight className="size-5 shrink-0" />
+          </motion.a>
+        </div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
+          <CouponCodes className="mt-0 max-w-none md:mx-0" />
+        </motion.div>
       </div>
 
-      {/* Product links sit directly beneath the countdown. */}
+      <h2 className="mb-4 font-mono text-xs font-bold tracking-[0.25em] text-foreground">{m.countdown.caption}</h2>
+      {/* Burberry puffer links */}
       <div className="mb-8 grid gap-3 md:grid-cols-3">
         {DROP.links.map((link, i) => (
           <motion.a

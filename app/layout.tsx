@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { preconnect } from 'react-dom'
 import { Anton, Geist, Geist_Mono, Oswald } from 'next/font/google'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { LandingTracker } from '@/components/landing-tracker'
@@ -56,6 +57,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Most product photos come from these two CDNs (about 75% of the catalogue).
+  // Opening the connections early lets the first photos start downloading as
+  // soon as the catalogue arrives, instead of waiting on DNS + TLS first.
+  preconnect('https://img.alicdn.com')
+  preconnect('https://si.geilicdn.com')
   return (
     <html
       lang="en"

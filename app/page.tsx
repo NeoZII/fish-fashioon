@@ -1,6 +1,9 @@
 import { preload } from 'react-dom'
 import { Experience } from '@/components/experience'
+import { JsonLd } from '@/components/json-ld'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
+import { SITE_NAME } from '@/lib/site'
+import { siteJsonLd } from '@/lib/structured-data'
 
 // The page itself is now a small static shell served from the CDN edge; it no
 // longer embeds the ~1.7 MB catalogue. The catalogue streams in from
@@ -15,5 +18,13 @@ export default function Page() {
   // Start downloading the catalogue in parallel with the JS bundle instead of
   // after hydration. The client fetch in useGlobalItems reuses this request.
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
-  return <Experience />
+  return (
+    <>
+      {/* The menu is all imagery and animation, so give search engines and
+          screen readers a real page heading without changing the design. */}
+      <h1 className="sr-only">{SITE_NAME}: luxury and underground fashion finds with Kakobuy links</h1>
+      <JsonLd data={siteJsonLd()} />
+      <Experience />
+    </>
+  )
 }

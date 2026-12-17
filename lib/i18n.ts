@@ -8,6 +8,13 @@
 
 import { localeFor } from './money'
 
+/**
+ * Value of the Kakobuy sign-up coupons, in US dollars. Used by the promo
+ * pop-up, How to Buy, the buy prompt and the Christmas page in every language,
+ * so the number only has to change here.
+ */
+export const COUPON_VALUE = 450
+
 export const LANGS = ['en', 'fr', 'ru', 'pl'] as const
 export type Lang = (typeof LANGS)[number]
 
@@ -281,7 +288,7 @@ const en: Messages = {
     sellers: 'SELLERS',
     manifesto: 'HOW TO BUY',
     socials: 'SOCIALS',
-    countdown: '$450+ CHRISTMAS DISCOUNT',
+    countdown: `$${COUPON_VALUE}+ CHRISTMAS DISCOUNT`,
     favourites: 'MY FAVOURITES',
   },
   tab: {
@@ -291,14 +298,14 @@ const en: Messages = {
     sellers: 'Sellers',
     manifesto: 'How to Buy',
     socials: 'Socials',
-    countdown: '$450+ Christmas Discount',
+    countdown: `$${COUPON_VALUE}+ Christmas Discount`,
     favourites: 'My Favourites',
   },
   menu: {
     newBadge: (n) => `${n} NEW`,
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
-    burberryAria: 'Open the $450+ Christmas discount',
+    burberryAria: `Open the $${COUPON_VALUE}+ Christmas discount`,
     navigate: 'NAVIGATE',
     confirm: 'CONFIRM',
     mainMenu: 'Main menu',
@@ -401,7 +408,7 @@ const en: Messages = {
   manifesto: {
     intro: 'Eight steps from account to doorstep. Follow them in order — start with the account link so your coupons lock in.',
     cta: 'Create your account',
-    ctaSub: '+ unlock $400+ in free coupons',
+    ctaSub: `+ unlock $${COUPON_VALUE}+ in free coupons`,
     steps: [
       { title: 'CREATE AN ACCOUNT', body: 'Sign up on Kakobuy using the link below. Important — use this link so your coupons apply.' },
       { title: 'FIND YOUR ITEM', body: 'Search directly on the website for the piece you want.' },
@@ -416,15 +423,15 @@ const en: Messages = {
   socials: { intro: 'Find me everywhere.', comingSoon: 'COMING SOON', footer: 'FashionSea — © 2026 ALL SIGNALS RESERVED' },
   countdown: {
     signup: 'Create your Kakobuy account',
-    signupSub: 'Sign up with this link to unlock $450+ in Christmas coupons',
-    intro: 'Sign up through the link below to get $450+ in Christmas coupons, then use these codes when you pay for shipping.',
+    signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in Christmas coupons`,
+    intro: `Sign up through the link below to get $${COUPON_VALUE}+ in Christmas coupons, then use these codes when you pay for shipping.`,
   },
   promo: {
     headline: '-20% Off Shipping',
     tapToCopy: 'tap to copy',
     copied: 'copied!',
     bodyBefore: 'Unlock ',
-    highlight: '$400+ in exclusive coupons',
+    highlight: `$${COUPON_VALUE}+ in exclusive coupons`,
     bodyAfter: ' — limited time only. Don’t miss the drop.',
     claim: 'Claim Coupons',
     noThanks: 'No thanks',
@@ -489,9 +496,9 @@ const en: Messages = {
   gate: {
     kicker: 'BEFORE YOU BUY',
     title: 'FIRST TIME ON KAKOBUY?',
-    body: 'Kakobuy buys the item in China and ships it to you. Create your account with our link first: new accounts get $400+ in coupons.',
+    body: `Kakobuy buys the item in China and ships it to you. Create your account with our link first: new accounts get $${COUPON_VALUE}+ in coupons.`,
     newHere: 'I’M NEW · CREATE MY ACCOUNT',
-    newHereSub: '+ $400+ in coupons, then come back here',
+    newHereSub: `+ $${COUPON_VALUE}+ in coupons, then come back here`,
     haveAccount: 'I ALREADY HAVE AN ACCOUNT',
     howItWorks: 'HOW IT WORKS (VIDEO)',
     kickerDone: 'NEXT STEP',
@@ -535,7 +542,7 @@ const fr: Messages = {
     sellers: 'VENDEURS',
     manifesto: 'COMMENT ACHETER',
     socials: 'RÉSEAUX',
-    countdown: 'NOËL : PLUS DE 450 $ DE RÉDUCTIONS',
+    countdown: `NOËL : PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
     favourites: 'MES FAVORIS',
   },
   tab: {
@@ -545,7 +552,7 @@ const fr: Messages = {
     sellers: 'Vendeurs',
     manifesto: 'Comment acheter',
     socials: 'Réseaux',
-    countdown: 'Noël : plus de 450 $ de réductions',
+    countdown: `Noël : plus de ${COUPON_VALUE} $ de réductions`,
     favourites: 'Mes favoris',
   },
   menu: {
@@ -661,7 +668,7 @@ const fr: Messages = {
   manifesto: {
     intro: 'Huit étapes, de l’inscription jusqu’à ta porte. Suis-les dans l’ordre, en commençant par le lien d’inscription pour que tes coupons s’activent.',
     cta: 'Crée ton compte',
-    ctaSub: '+ débloque plus de 400 $ de coupons offerts',
+    ctaSub: `+ débloque plus de ${COUPON_VALUE} $ de coupons offerts`,
     steps: [
       { title: 'CRÉE UN COMPTE', body: 'Inscris-toi sur Kakobuy avec le lien ci-dessous. Important : utilise bien ce lien pour que tes coupons s’appliquent.' },
       { title: 'TROUVE TON ARTICLE', body: 'Cherche directement sur le site la pièce que tu veux.' },
@@ -676,15 +683,15 @@ const fr: Messages = {
   socials: { intro: 'Retrouve-moi partout.', comingSoon: 'BIENTÔT', footer: 'FashionSea — © 2026 TOUS SIGNAUX RÉSERVÉS' },
   countdown: {
     signup: 'Crée ton compte Kakobuy',
-    signupSub: 'Inscris-toi avec ce lien pour débloquer plus de 450 $ de coupons de Noël',
-    intro: 'Inscris-toi avec le lien ci-dessous pour recevoir plus de 450 $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.',
+    signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons de Noël`,
+    intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.`,
   },
   promo: {
     headline: '-20 % sur la livraison',
     tapToCopy: 'touche pour copier',
     copied: 'copié !',
     bodyBefore: 'Débloque ',
-    highlight: 'plus de 400 $ de coupons exclusifs',
+    highlight: `plus de ${COUPON_VALUE} $ de coupons exclusifs`,
     bodyAfter: ', pour une durée limitée. Ne rate pas le drop.',
     claim: 'Récupérer les coupons',
     noThanks: 'Non merci',
@@ -749,9 +756,9 @@ const fr: Messages = {
   gate: {
     kicker: 'AVANT D’ACHETER',
     title: 'PREMIÈRE FOIS SUR KAKOBUY ?',
-    body: 'Kakobuy achète l’article en Chine et te l’envoie. Crée d’abord ton compte avec notre lien : les nouveaux comptes reçoivent plus de 400 $ de coupons.',
+    body: `Kakobuy achète l’article en Chine et te l’envoie. Crée d’abord ton compte avec notre lien : les nouveaux comptes reçoivent plus de ${COUPON_VALUE} $ de coupons.`,
     newHere: 'JE SUIS NOUVEAU · CRÉER MON COMPTE',
-    newHereSub: '+ 400 $ de coupons, puis reviens ici',
+    newHereSub: `+ ${COUPON_VALUE} $ de coupons, puis reviens ici`,
     haveAccount: 'J’AI DÉJÀ UN COMPTE',
     howItWorks: 'COMMENT ÇA MARCHE (VIDÉO)',
     kickerDone: 'ÉTAPE SUIVANTE',
@@ -829,7 +836,7 @@ const ru: Messages = {
     sellers: 'ПРОДАВЦЫ',
     manifesto: 'КАК КУПИТЬ',
     socials: 'СОЦСЕТИ',
-    countdown: 'РОЖДЕСТВЕНСКИЕ СКИДКИ НА $450+',
+    countdown: `РОЖДЕСТВЕНСКИЕ СКИДКИ НА $${COUPON_VALUE}+`,
     favourites: 'ИЗБРАННОЕ',
   },
   tab: {
@@ -839,7 +846,7 @@ const ru: Messages = {
     sellers: 'Продавцы',
     manifesto: 'Как купить',
     socials: 'Соцсети',
-    countdown: 'Рождественские скидки на $450+',
+    countdown: `Рождественские скидки на $${COUPON_VALUE}+`,
     favourites: 'Избранное',
   },
   menu: {
@@ -953,7 +960,7 @@ const ru: Messages = {
   manifesto: {
     intro: 'Восемь шагов от регистрации до посылки у двери. Делай всё по порядку и начни со ссылки на регистрацию, чтобы купоны закрепились за тобой.',
     cta: 'Создай аккаунт',
-    ctaSub: '+ получи купоны на $400+',
+    ctaSub: `+ получи купоны на $${COUPON_VALUE}+`,
     steps: [
       { title: 'СОЗДАЙ АККАУНТ', body: 'Зарегистрируйся на Kakobuy по ссылке ниже. Важно: используй именно эту ссылку, чтобы купоны применились.' },
       { title: 'НАЙДИ ТОВАР', body: 'Найди нужную вещь прямо через поиск на сайте.' },
@@ -968,15 +975,15 @@ const ru: Messages = {
   socials: { intro: 'Ищи меня везде.', comingSoon: 'СКОРО', footer: 'FashionSea — © 2026 ВСЕ СИГНАЛЫ ЗАЩИЩЕНЫ' },
   countdown: {
     signup: 'Создай аккаунт Kakobuy',
-    signupSub: 'Регистрируйся по этой ссылке и получи рождественские купоны на $450+',
-    intro: 'Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $450+, а при оплате доставки введи эти коды.',
+    signupSub: `Регистрируйся по этой ссылке и получи рождественские купоны на $${COUPON_VALUE}+`,
+    intro: `Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
   },
   promo: {
     headline: '−20% на доставку',
     tapToCopy: 'нажми, чтобы скопировать',
     copied: 'скопировано!',
     bodyBefore: 'Получи ',
-    highlight: 'эксклюзивные купоны на $400+',
+    highlight: `эксклюзивные купоны на $${COUPON_VALUE}+`,
     bodyAfter: ' — только ограниченное время. Не пропусти дроп.',
     claim: 'Забрать купоны',
     noThanks: 'Нет, спасибо',
@@ -1041,9 +1048,9 @@ const ru: Messages = {
   gate: {
     kicker: 'ПЕРЕД ПОКУПКОЙ',
     title: 'ВПЕРВЫЕ НА KAKOBUY?',
-    body: 'Kakobuy выкупает товар в Китае и отправляет его тебе. Сначала создай аккаунт по нашей ссылке: новые аккаунты получают купоны на $400+.',
+    body: `Kakobuy выкупает товар в Китае и отправляет его тебе. Сначала создай аккаунт по нашей ссылке: новые аккаунты получают купоны на $${COUPON_VALUE}+.`,
     newHere: 'Я НОВИЧОК · СОЗДАТЬ АККАУНТ',
-    newHereSub: '+ купоны на $400+, потом вернись сюда',
+    newHereSub: `+ купоны на $${COUPON_VALUE}+, потом вернись сюда`,
     haveAccount: 'У МЕНЯ УЖЕ ЕСТЬ АККАУНТ',
     howItWorks: 'КАК ЭТО РАБОТАЕТ (ВИДЕО)',
     kickerDone: 'СЛЕДУЮЩИЙ ШАГ',
@@ -1121,7 +1128,7 @@ const pl: Messages = {
     sellers: 'SPRZEDAWCY',
     manifesto: 'JAK KUPIĆ',
     socials: 'SOCIALE',
-    countdown: 'ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $450+',
+    countdown: `ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
     favourites: 'ULUBIONE',
   },
   tab: {
@@ -1131,7 +1138,7 @@ const pl: Messages = {
     sellers: 'Sprzedawcy',
     manifesto: 'Jak kupić',
     socials: 'Sociale',
-    countdown: 'Świąteczne zniżki o wartości $450+',
+    countdown: `Świąteczne zniżki o wartości $${COUPON_VALUE}+`,
     favourites: 'Ulubione',
   },
   menu: {
@@ -1245,7 +1252,7 @@ const pl: Messages = {
   manifesto: {
     intro: 'Osiem kroków od założenia konta do paczki pod drzwiami. Rób je po kolei i zacznij od linku do rejestracji, żeby kupony się aktywowały.',
     cta: 'Załóż konto',
-    ctaSub: '+ odbierz kupony o wartości $400+',
+    ctaSub: `+ odbierz kupony o wartości $${COUPON_VALUE}+`,
     steps: [
       { title: 'ZAŁÓŻ KONTO', body: 'Zarejestruj się na Kakobuy przez link poniżej. Ważne: użyj właśnie tego linku, żeby kupony zadziałały.' },
       { title: 'ZNAJDŹ PRODUKT', body: 'Wyszukaj na stronie rzecz, którą chcesz kupić.' },
@@ -1260,15 +1267,15 @@ const pl: Messages = {
   socials: { intro: 'Znajdziesz mnie wszędzie.', comingSoon: 'WKRÓTCE', footer: 'FashionSea — © 2026 WSZELKIE SYGNAŁY ZASTRZEŻONE' },
   countdown: {
     signup: 'Załóż konto Kakobuy',
-    signupSub: 'Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $450+',
-    intro: 'Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $450+, a przy płaceniu za wysyłkę użyj tych kodów.',
+    signupSub: `Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $${COUPON_VALUE}+`,
+    intro: `Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
   },
   promo: {
     headline: '-20% na wysyłkę',
     tapToCopy: 'dotknij, aby skopiować',
     copied: 'skopiowano!',
     bodyBefore: 'Odbierz ',
-    highlight: 'ekskluzywne kupony o wartości $400+',
+    highlight: `ekskluzywne kupony o wartości $${COUPON_VALUE}+`,
     bodyAfter: ' — tylko przez ograniczony czas. Nie przegap dropu.',
     claim: 'Odbierz kupony',
     noThanks: 'Nie, dzięki',
@@ -1333,9 +1340,9 @@ const pl: Messages = {
   gate: {
     kicker: 'ZANIM KUPISZ',
     title: 'PIERWSZY RAZ NA KAKOBUY?',
-    body: 'Kakobuy kupuje produkt w Chinach i wysyła go do ciebie. Najpierw załóż konto przez nasz link: nowe konta dostają kupony o wartości $400+.',
+    body: `Kakobuy kupuje produkt w Chinach i wysyła go do ciebie. Najpierw załóż konto przez nasz link: nowe konta dostają kupony o wartości $${COUPON_VALUE}+.`,
     newHere: 'JESTEM NOWY · ZAŁÓŻ KONTO',
-    newHereSub: '+ kupony o wartości $400+, potem wróć tutaj',
+    newHereSub: `+ kupony o wartości $${COUPON_VALUE}+, potem wróć tutaj`,
     haveAccount: 'MAM JUŻ KONTO',
     howItWorks: 'JAK TO DZIAŁA (WIDEO)',
     kickerDone: 'NASTĘPNY KROK',

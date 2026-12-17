@@ -129,7 +129,7 @@ export function Experience({ initialView = 'menu' }: { initialView?: ViewId }) {
   return (
     <NavContext.Provider value={navigate}>
     <div className="relative min-h-dvh bg-background">
-      <PromoModal />
+      <PromoModal view={view} />
       <WhatsNew open={guideOpen} initialTab={guideTab} onClose={closeGuide} onOpen={openFromGuide} />
       <TransitionCurtain show={curtain} />
       <div key={view}>

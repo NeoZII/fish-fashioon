@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { categoryFilters, brandFilters, countBy, styleFilters, type Product } from '@/lib/data'
+import { categoryFilters, brandFilters, styleFilters, type Product } from '@/lib/data'
 import { brandPath } from '@/lib/brand-path'
 import { VIEW_PATHS } from '@/lib/sections'
 import { ViewShell } from '@/components/view-shell'
@@ -39,11 +39,7 @@ export function TheArchive({
   const allStyles = useMemo(() => styleFilters(items), [items])
   const styles = brand === 'ALL' ? allStyles : ['ALL']
   const categories = useMemo(() => categoryFilters(items), [items])
-  const brandCounts = useMemo(() => countBy(items, 'brand'), [items])
-  const styleCounts = useMemo(() => countBy(items, 'style'), [items])
-  // "RICK OWENS 128": the count helps people spot the big brands.
-  const withCount = (counts: Map<string, number>) => (o: string) =>
-    o === 'ALL' ? t.common.all : `${o} ${counts.get(o) ?? ''}`.trim()
+  const plainLabel = (o: string) => (o === 'ALL' ? t.common.all : o)
 
   // The address bar follows the brand, so a filtered view can be shared or
   // bookmarked (/brand/rick-owens), and goes back to /all when cleared.
@@ -97,7 +93,7 @@ export function TheArchive({
               active={brand}
               onChange={pickBrand}
               accent="secondary"
-              formatOption={withCount(brandCounts)}
+              formatOption={plainLabel}
             />
             <FilterBar
               label={t.common.style}
@@ -105,7 +101,7 @@ export function TheArchive({
               active={style}
               onChange={setStyle}
               accent="secondary"
-              formatOption={withCount(styleCounts)}
+              formatOption={plainLabel}
             />
           </div>
           <MobileFilters
@@ -128,7 +124,7 @@ export function TheArchive({
                 onChange: pickBrand,
                 searchable: true,
                 searchPlaceholder: t.filters.findBrand,
-                formatOption: withCount(brandCounts),
+                formatOption: plainLabel,
               },
               {
                 id: 'style',
@@ -136,7 +132,7 @@ export function TheArchive({
                 options: styles,
                 active: style,
                 onChange: setStyle,
-                formatOption: withCount(styleCounts),
+                formatOption: plainLabel,
               },
             ]}
           />

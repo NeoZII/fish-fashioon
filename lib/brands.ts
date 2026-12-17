@@ -16,6 +16,8 @@
  * new brand for every item at once, add a line to BRANDS.
  */
 
+import { fixCategory } from './fix-category'
+
 /** Column F values that are style groups, not brands. Value = label shown. */
 const STYLE_GROUPS: Record<string, string> = {
   'ASIAN BRANDS': 'ASIAN BRANDS',
@@ -366,7 +368,8 @@ const CATEGORY_GROUPS = new Set(['ROOM DECOR', 'TCG'])
 export function brandAndStyle(title: string, columnF: string, realBrand: string): BrandStyle {
   const f = columnF.replace(/\s+/g, ' ').trim().toUpperCase()
   if (BRAND_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || f, style: '' }
-  if (CATEGORY_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || brandFromTitle(title), style: '', category: f }
+  if (CATEGORY_GROUPS.has(f))
+    return { brand: brandFromCell(realBrand) || brandFromTitle(title), style: '', category: f }
   const isStyle = f === '' || f in STYLE_GROUPS
   const style = isStyle ? (STYLE_GROUPS[f] ?? '') : ''
   const brand = brandFromCell(realBrand) || (isStyle ? '' : brandFromCell(f)) || brandFromTitle(title)
@@ -446,11 +449,18 @@ function shopOf(image: string): string {
  */
 export function applyBrands(raw: unknown): unknown {
   if (!Array.isArray(raw)) return raw
-  const text = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim()
+  const text = (v: unknown) =>
+    String(v ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
   const rows = raw.map((row): Record<string, unknown> & BrandStyle => {
     const r = (row ?? {}) as Record<string, unknown>
     const realBrand = text(r.real_brand ?? r.realBrand ?? r['real brand'])
-    return { ...r, ...brandAndStyle(text(r.title), text(r.brand), realBrand) }
+    return {
+      ...r,
+      category: fixCategory(text(r.title), text(r.category)),
+      ...brandAndStyle(text(r.title), text(r.brand), realBrand),
+    }
   })
 
   // Shop of origin: a shop whose known items are all one small label (2+),
@@ -491,8 +501,7 @@ export function applyBrands(raw: unknown): unknown {
   for (const r of rows) {
     if (r.style) continue
     r.style =
-      (r.brand &&
-        (BRAND_STYLE[r.brand] || mostlyOne(r.brand) || (LABEL_NAMES.has(r.brand) ? 'ASIAN BRANDS' : ''))) ||
+      (r.brand && (BRAND_STYLE[r.brand] || mostlyOne(r.brand) || (LABEL_NAMES.has(r.brand) ? 'ASIAN BRANDS' : ''))) ||
       OTHER_STYLE
   }
   return rows

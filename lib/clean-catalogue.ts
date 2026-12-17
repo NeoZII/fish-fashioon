@@ -41,6 +41,12 @@ const CATEGORY_ALIASES: Record<string, string> = {
   BELT: 'BELTS',
   BAG: 'BAGS',
   BACKPACK: 'BACKPACKS',
+  // Same thing under two names in the sheet.
+  FIGURES: 'FIGURINES',
+  FIGURE: 'FIGURINES',
+  ELECTRONICS: 'TECH',
+  POKEMON: 'TCG',
+  'POKÉMON': 'TCG',
 }
 
 /** Collapse runs of whitespace (incl. line breaks) into single spaces. */

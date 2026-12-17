@@ -53,12 +53,12 @@ export function CouponCodes({ className = '' }: { className?: string }) {
               aria-label={t.codes.copyAria(code)}
               className={`flex min-h-[52px] items-center justify-between gap-3 border-2 border-dashed px-4 text-left transition-colors ${ring}`}
             >
-              <span className="flex flex-col">
+              <span className="flex min-w-0 flex-col">
                 <span className="font-mono text-base font-bold tracking-[0.05em] text-foreground">{code}</span>
                 <span className={`font-mono text-[11px] font-bold tracking-[0.15em] ${accent}`}>{t.codes[key]}</span>
               </span>
-              <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.15em] text-muted-foreground">
-                {done ? <Check className={`size-4 ${accent}`} aria-hidden /> : <Copy className="size-4" aria-hidden />}
+              <span className="flex min-w-0 items-center justify-end gap-1.5 text-right font-mono text-[10px] font-bold tracking-[0.15em] text-muted-foreground">
+                {done ? <Check className={`size-4 shrink-0 ${accent}`} aria-hidden /> : <Copy className="size-4 shrink-0" aria-hidden />}
                 {done ? t.codes.copied : t.codes.tapToCopy}
               </span>
             </button>

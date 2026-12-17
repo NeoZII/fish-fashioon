@@ -243,3 +243,31 @@ html:lang(pl) .font-sans {
     animation: none;
   }
 }
+
+/* Christmas banner + sign-up button: candy-cane stripe along the bottom edge
+   and a light dusting of snow. Pure CSS, no images. */
+.xmas-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #fff 0 8px, oklch(0.55 0.14 150) 8px 16px);
+  pointer-events: none;
+}
+.xmas-snow {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.55) 1px, transparent 1.5px),
+    radial-gradient(circle, rgb(255 255 255 / 0.35) 1px, transparent 1.5px);
+  background-size: 28px 28px, 19px 19px;
+  background-position: 0 0, 9px 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-snow {
+    animation: xmas-snowfall 6s linear infinite;
+  }
+}
+@keyframes xmas-snowfall {
+  to {
+    background-position: 0 28px, 9px 30px;
+  }
+}

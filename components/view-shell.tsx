@@ -7,9 +7,11 @@ import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
+import { cn } from '@/lib/utils'
 
 export function ViewShell({
   title,
+  titleClassName,
   accent = 'primary',
   onBack,
   toolbar,
@@ -22,6 +24,8 @@ export function ViewShell({
   /** Menu position (e.g. "02"); accepted for compatibility, not rendered. */
   index?: string
   title: string
+  /** Extra classes for the big title (e.g. a smaller size for long titles). */
+  titleClassName?: string
   /** Menu sub-label (e.g. "THE GALLERY"); accepted for compatibility, not rendered. */
   subtitle?: string
   accent?: 'primary' | 'secondary' | 'fav'
@@ -78,7 +82,10 @@ export function ViewShell({
           initial={{ opacity: 0, x: -60, skewX: -8 }}
           animate={{ opacity: 1, x: 0, skewX: -6 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display text-[15vw] italic leading-[0.8] tracking-tight text-foreground text-balance [overflow-wrap:anywhere] md:text-[9vw]"
+          className={cn(
+            'font-display text-[15vw] italic leading-[0.8] tracking-tight text-foreground text-balance [overflow-wrap:anywhere] md:text-[9vw]',
+            titleClassName,
+          )}
         >
           {title}
         </motion.h1>

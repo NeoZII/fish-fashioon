@@ -52,7 +52,7 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; desc
   },
   countdown: {
     title: '$450+ Christmas Discount',
-    description: 'Fashion Sea Christmas offer: $450+ in Kakobuy coupons, shipping codes Fashionsea (−20%) and seafinds (−$15), plus the Burberry puffer links.',
+    description: 'Fashion Sea Christmas offer: $450+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).',
   },
   favourites: {
     title: 'My Favourites',

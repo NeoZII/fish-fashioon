@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Flame, Heart, Sparkles } from 'lucide-react'
+import { Flame, Gift, Heart, Snowflake, Sparkles } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 import { MENU_ITEMS, recentItems, type MenuItem, type Product } from '@/lib/data'
 import { ProductSlideshow } from '@/components/product-slideshow'
@@ -74,7 +74,7 @@ export function P3Menu({
       {/* desktop-only auto-rotating product slideshow */}
       <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />
 
-      {/* featured countdown release — premium launch banner */}
+      {/* Christmas discount banner (opens /burberry) */}
       <div className="pointer-events-none absolute inset-x-0 top-4 z-30 flex justify-center px-4 md:top-6">
         <motion.button
           type="button"
@@ -83,14 +83,14 @@ export function P3Menu({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
           aria-label={t.menu.burberryAria}
-          className="group pointer-events-auto relative flex min-h-12 w-full max-w-[min(92vw,38rem)] items-center justify-center gap-3 overflow-hidden bg-destructive px-5 py-3 font-mono text-[10px] font-bold tracking-[0.18em] text-destructive-foreground shadow-[0_0_32px_-8px_var(--color-destructive)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_42px_-6px_var(--color-destructive)] active:scale-[0.98] md:min-h-14 md:px-8 md:text-sm md:tracking-[0.28em]"
+          className="xmas-ribbon group pointer-events-auto relative flex min-h-12 w-full max-w-[min(92vw,38rem)] items-center justify-center gap-3 overflow-hidden bg-destructive px-5 py-3 text-destructive-foreground shadow-[0_0_32px_-8px_var(--color-destructive)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_42px_-6px_var(--color-destructive)] active:scale-[0.98] md:min-h-14 md:px-8"
           style={{ clipPath: 'polygon(3% 0, 100% 0, 97% 100%, 0 100%)' }}
         >
+          <span className="xmas-snow pointer-events-none absolute inset-0" aria-hidden />
           <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-          <span className="relative flex size-2.5 shrink-0 items-center justify-center rounded-full bg-current" aria-hidden>
-            <span className="size-1 rounded-full bg-destructive-foreground" />
-          </span>
-          <span className="relative">{t.section.countdown}</span>
+          <Snowflake className="relative size-4 shrink-0 motion-safe:animate-[spin_8s_linear_infinite] md:size-5" aria-hidden />
+          <span className="relative text-balance font-display text-sm italic leading-tight tracking-wide md:text-xl">{t.section.countdown}</span>
+          <Gift className="relative size-4 shrink-0 md:size-5" aria-hidden />
         </motion.button>
       </div>
 

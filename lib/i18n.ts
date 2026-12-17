@@ -172,16 +172,7 @@ export type Messages = {
   }
   socials: { intro: string; comingSoon: string; footer: string }
   countdown: {
-    days: string
-    hrs: string
-    min: string
-    sec: string
-    live: string
-    black: string
-    white: string
-    purple: string
-    caption: string
-    /** Christmas offer: sign-up button text, its subline, and the intro above the codes. */
+    /** Christmas offer page (/burberry): sign-up button text, its subline, and the intro above it. */
     signup: string
     signupSub: string
     intro: string
@@ -424,18 +415,9 @@ const en: Messages = {
   },
   socials: { intro: 'Find me everywhere.', comingSoon: 'COMING SOON', footer: 'FashionSea — © 2026 ALL SIGNALS RESERVED' },
   countdown: {
-    days: 'DAYS',
-    hrs: 'HRS',
-    min: 'MIN',
-    sec: 'SEC',
-    live: 'LIVE NOW',
-    black: 'BURBERRY PUFFER IN BLACK',
-    white: 'BURBERRY PUFFER IN WHITE',
-    purple: 'BURBERRY PUFFER IN PURPLE',
-    caption: 'BURBERRY PUFFER',
     signup: 'Create your Kakobuy account',
-    signupSub: 'Use this link so your $450+ in Christmas coupons apply',
-    intro: 'Sign up with the link below, then use these codes when you pay for shipping.',
+    signupSub: 'Sign up with this link to unlock $450+ in Christmas coupons',
+    intro: 'Sign up through the link below to get $450+ in Christmas coupons, then use these codes when you pay for shipping.',
   },
   promo: {
     headline: '-20% Off Shipping',
@@ -553,7 +535,7 @@ const fr: Messages = {
     sellers: 'VENDEURS',
     manifesto: 'COMMENT ACHETER',
     socials: 'RÉSEAUX',
-    countdown: '−450 $+ DE RÉDUCTIONS DE NOËL',
+    countdown: 'NOËL : PLUS DE 450 $ DE RÉDUCTIONS',
     favourites: 'MES FAVORIS',
   },
   tab: {
@@ -563,14 +545,14 @@ const fr: Messages = {
     sellers: 'Vendeurs',
     manifesto: 'Comment acheter',
     socials: 'Réseaux',
-    countdown: '450 $+ de réductions de Noël',
+    countdown: 'Noël : plus de 450 $ de réductions',
     favourites: 'Mes favoris',
   },
   menu: {
     newBadge: (n) => `${n} ${n > 1 ? 'NOUVEAUX' : 'NOUVEAU'}`,
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
-    burberryAria: 'Ouvrir les réductions de Noël de 450 $+',
+    burberryAria: 'Ouvrir les réductions de Noël',
     navigate: 'NAVIGUER',
     confirm: 'VALIDER',
     mainMenu: 'Menu principal',
@@ -693,18 +675,9 @@ const fr: Messages = {
   },
   socials: { intro: 'Retrouve-moi partout.', comingSoon: 'BIENTÔT', footer: 'FashionSea — © 2026 TOUS SIGNAUX RÉSERVÉS' },
   countdown: {
-    days: 'JOURS',
-    hrs: 'HEURES',
-    min: 'MIN',
-    sec: 'SEC',
-    live: 'C’EST EN LIGNE',
-    black: 'DOUDOUNE BURBERRY NOIRE',
-    white: 'DOUDOUNE BURBERRY BLANCHE',
-    purple: 'DOUDOUNE BURBERRY VIOLETTE',
-    caption: 'DOUDOUNE BURBERRY',
     signup: 'Crée ton compte Kakobuy',
-    signupSub: 'Passe par ce lien pour profiter de 450 $+ de coupons de Noël',
-    intro: 'Inscris-toi avec le lien ci-dessous, puis utilise ces codes au moment de payer la livraison.',
+    signupSub: 'Inscris-toi avec ce lien pour débloquer plus de 450 $ de coupons de Noël',
+    intro: 'Inscris-toi avec le lien ci-dessous pour recevoir plus de 450 $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.',
   },
   promo: {
     headline: '-20 % sur la livraison',
@@ -856,7 +829,7 @@ const ru: Messages = {
     sellers: 'ПРОДАВЦЫ',
     manifesto: 'КАК КУПИТЬ',
     socials: 'СОЦСЕТИ',
-    countdown: 'РОЖДЕСТВЕНСКИЕ СКИДКИ $450+',
+    countdown: 'РОЖДЕСТВЕНСКИЕ СКИДКИ НА $450+',
     favourites: 'ИЗБРАННОЕ',
   },
   tab: {
@@ -866,14 +839,14 @@ const ru: Messages = {
     sellers: 'Продавцы',
     manifesto: 'Как купить',
     socials: 'Соцсети',
-    countdown: 'Рождественские скидки $450+',
+    countdown: 'Рождественские скидки на $450+',
     favourites: 'Избранное',
   },
   menu: {
     newBadge: (n) => `${n} ${plural('ru', n, ruForms('НОВЫЙ', 'НОВЫХ', 'НОВЫХ'))}`,
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
-    burberryAria: 'Открыть рождественские скидки $450+',
+    burberryAria: 'Открыть рождественские скидки',
     navigate: 'НАВИГАЦИЯ',
     confirm: 'ВЫБРАТЬ',
     mainMenu: 'Главное меню',
@@ -994,18 +967,9 @@ const ru: Messages = {
   },
   socials: { intro: 'Ищи меня везде.', comingSoon: 'СКОРО', footer: 'FashionSea — © 2026 ВСЕ СИГНАЛЫ ЗАЩИЩЕНЫ' },
   countdown: {
-    days: 'ДНЕЙ',
-    hrs: 'ЧАСОВ',
-    min: 'МИН',
-    sec: 'СЕК',
-    live: 'УЖЕ В ПРОДАЖЕ',
-    black: 'ПУХОВИК BURBERRY ЧЁРНЫЙ',
-    white: 'ПУХОВИК BURBERRY БЕЛЫЙ',
-    purple: 'ПУХОВИК BURBERRY ФИОЛЕТОВЫЙ',
-    caption: 'ПУХОВИК BURBERRY',
     signup: 'Создай аккаунт Kakobuy',
-    signupSub: 'Регистрируйся по этой ссылке, чтобы получить рождественские купоны на $450+',
-    intro: 'Зарегистрируйся по ссылке ниже, а потом используй эти коды при оплате доставки.',
+    signupSub: 'Регистрируйся по этой ссылке и получи рождественские купоны на $450+',
+    intro: 'Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $450+, а при оплате доставки введи эти коды.',
   },
   promo: {
     headline: '−20% на доставку',
@@ -1157,7 +1121,7 @@ const pl: Messages = {
     sellers: 'SPRZEDAWCY',
     manifesto: 'JAK KUPIĆ',
     socials: 'SOCIALE',
-    countdown: 'ŚWIĄTECZNE ZNIŻKI $450+',
+    countdown: 'ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $450+',
     favourites: 'ULUBIONE',
   },
   tab: {
@@ -1167,14 +1131,14 @@ const pl: Messages = {
     sellers: 'Sprzedawcy',
     manifesto: 'Jak kupić',
     socials: 'Sociale',
-    countdown: 'Świąteczne zniżki $450+',
+    countdown: 'Świąteczne zniżki o wartości $450+',
     favourites: 'Ulubione',
   },
   menu: {
     newBadge: (n) => `${n} ${plural('pl', n, plForms('NOWY', 'NOWE', 'NOWYCH'))}`,
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
-    burberryAria: 'Otwórz świąteczne zniżki $450+',
+    burberryAria: 'Otwórz świąteczne zniżki',
     navigate: 'NAWIGACJA',
     confirm: 'WYBIERZ',
     mainMenu: 'Menu główne',
@@ -1295,18 +1259,9 @@ const pl: Messages = {
   },
   socials: { intro: 'Znajdziesz mnie wszędzie.', comingSoon: 'WKRÓTCE', footer: 'FashionSea — © 2026 WSZELKIE SYGNAŁY ZASTRZEŻONE' },
   countdown: {
-    days: 'DNI',
-    hrs: 'GODZ',
-    min: 'MIN',
-    sec: 'SEK',
-    live: 'JUŻ DOSTĘPNE',
-    black: 'PUCHÓWKA BURBERRY CZARNA',
-    white: 'PUCHÓWKA BURBERRY BIAŁA',
-    purple: 'PUCHÓWKA BURBERRY FIOLETOWA',
-    caption: 'PUCHÓWKA BURBERRY',
     signup: 'Załóż konto Kakobuy',
-    signupSub: 'Użyj tego linku, aby odebrać świąteczne kupony o wartości $450+',
-    intro: 'Zarejestruj się przez link poniżej, a potem użyj tych kodów przy płaceniu za wysyłkę.',
+    signupSub: 'Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $450+',
+    intro: 'Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $450+, a przy płaceniu za wysyłkę użyj tych kodów.',
   },
   promo: {
     headline: '-20% na wysyłkę',

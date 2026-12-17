@@ -42,8 +42,8 @@ const CATEGORY_ALIASES: Record<string, string> = {
   BAG: 'BAGS',
   BACKPACK: 'BACKPACKS',
   // Same thing under two names in the sheet.
-  FIGURES: 'FIGURINES',
-  FIGURE: 'FIGURINES',
+  FIGURINES: 'FIGURES',
+  FIGURE: 'FIGURES',
   ELECTRONICS: 'TECH',
   POKEMON: 'TCG',
   'POKÉMON': 'TCG',

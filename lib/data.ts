@@ -161,7 +161,7 @@ export const CATEGORIES = [
   'BACKPACKS',
   'JEWELLERY',
   'TECH',
-  'FIGURINES',
+  'FIGURES',
   'ROOM DECOR',
   'TCG',
 ] as const

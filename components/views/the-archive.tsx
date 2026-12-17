@@ -62,10 +62,14 @@ export function TheArchive({
     )
   }, [items, category, brand, style, query])
 
-  // Picking a brand shows all of its items, whatever style was picked before.
+  // Brand and style are either/or: picking one puts the other back on ALL.
   const pickBrand = useCallback((value: string) => {
     setBrand(value)
     setStyle('ALL')
+  }, [])
+  const pickStyle = useCallback((value: string) => {
+    setStyle(value)
+    setBrand('ALL')
   }, [])
 
   const handleSearch = useCallback((value: string) => setQuery(value), [])
@@ -101,7 +105,7 @@ export function TheArchive({
               label={t.common.style}
               options={styles}
               active={style}
-              onChange={setStyle}
+              onChange={pickStyle}
               accent="secondary"
               formatOption={withCount(styleCounts)}
             />
@@ -133,7 +137,7 @@ export function TheArchive({
                 label: t.common.style,
                 options: styles,
                 active: style,
-                onChange: setStyle,
+                onChange: pickStyle,
                 formatOption: withCount(styleCounts),
               },
             ]}

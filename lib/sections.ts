@@ -1,4 +1,5 @@
 import type { ViewId } from './data'
+import { COUPON_VALUE } from './i18n'
 
 /** Public URL of each view. The menu lives at the site root. */
 export const VIEW_PATHS: Record<ViewId, string> = {
@@ -51,8 +52,8 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; desc
     description: 'Fashion Sea on TikTok, Instagram and Discord.',
   },
   countdown: {
-    title: '$450+ Christmas Discount',
-    description: 'Fashion Sea Christmas offer: $450+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).',
+    title: `$${COUPON_VALUE}+ Christmas Discount`,
+    description: `Fashion Sea Christmas offer: $${COUPON_VALUE}+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).`,
   },
   favourites: {
     title: 'My Favourites',

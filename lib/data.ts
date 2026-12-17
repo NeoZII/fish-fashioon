@@ -204,7 +204,8 @@ export const SOCIALS: Social[] = [
   { id: 's1', label: 'TIKTOK', handle: '@bikinibottomsfashion', meta: '', href: 'https://www.tiktok.com/@bikinibottomsfashion' },
   { id: 's2', label: 'INSTAGRAM', handle: '@bikinibottomsfashion', meta: '', href: 'https://www.instagram.com/bikinibottomsfashion?igsh=MWFteDVwZDl5MG5scg%3D%3D&utm_source=qr' },
   { id: 's3', label: 'DISCORD', handle: 'discord.gg/q2EJG25Ebc', meta: '', href: 'https://discord.gg/q2EJG25Ebc' },
-  { id: 's4', label: 'REDDIT', handle: '', meta: 'COMING SOON', href: '#', comingSoon: true },
+  // Reddit: add it back here once the community is live, e.g.
+  // { id: 's4', label: 'REDDIT', handle: 'r/...', meta: '', href: 'https://www.reddit.com/r/...' },
 ]
 
 /** Dates on or before this are sheet placeholders, not real "added" dates. */

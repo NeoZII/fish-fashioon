@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/prefs'
 import { PROMO_CLOSED_EVENT } from '@/lib/whats-new'
 import { onSignupClick, SIGNUP_URL } from '@/lib/buy-gate'
@@ -23,20 +23,52 @@ export function promoWillShow(): boolean {
 }
 
 /**
- * One-time promotional modal. Appears ~1.2s after first load, then records a
- * timestamp so it won't reappear for the same visitor within 24h. Uses
- * localStorage so it survives navigation and page reloads.
+ * Promotional modal, at most once per 24h per visitor (localStorage).
+ *
+ * It doesn't greet people the moment they land: it waits until they show
+ * interest, so it never covers the page someone came to see. It opens on the
+ * first of:
+ *  - a second section (they moved on from the one they landed on),
+ *  - scrolling past about one screen on the landing section,
+ *  - 25 seconds on the site.
+ * Item pages don't render it at all.
  */
-export function PromoModal() {
+const IDLE_MS = 25_000
+const AFTER_NAV_MS = 1200 // lets the section transition finish first
+
+export function PromoModal({ view }: { view: string }) {
+  const [eligible, setEligible] = useState(false)
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const landingView = useRef(view)
   const t = useT()
 
   useEffect(() => {
-    if (!promoWillShow()) return
-    const timer = window.setTimeout(() => setOpen(true), 1200)
-    return () => window.clearTimeout(timer)
+    setEligible(promoWillShow())
   }, [])
+
+  useEffect(() => {
+    if (!eligible || open) return
+    let timer: number | undefined
+    const show = (delay: number) => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setOpen(true), delay)
+    }
+    if (view !== landingView.current) {
+      show(AFTER_NAV_MS)
+      return () => window.clearTimeout(timer)
+    }
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.9) show(300)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    const idle = window.setTimeout(() => setOpen(true), IDLE_MS)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.clearTimeout(idle)
+      window.clearTimeout(timer)
+    }
+  }, [eligible, open, view])
 
   // Lock body scroll while open + allow Escape to close.
   useEffect(() => {
@@ -56,6 +88,7 @@ export function PromoModal() {
 
   function close() {
     setOpen(false)
+    setEligible(false)
     try {
       window.localStorage.setItem(STORAGE_KEY, String(Date.now()))
     } catch {

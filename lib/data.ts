@@ -210,9 +210,10 @@ export function brandFilters(items: Product[]): string[] {
   return filtersBy(items, 'brand')
 }
 
-/** Style chips (column F groups), biggest first. */
+/** Style chips (column F groups), biggest first, OTHER always last. */
 export function styleFilters(items: Product[]): string[] {
-  return filtersBy(items, 'style')
+  const styles = filtersBy(items, 'style')
+  return styles.includes('OTHER') ? [...styles.filter((s) => s !== 'OTHER'), 'OTHER'] : styles
 }
 
 export type Social = {

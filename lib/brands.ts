@@ -373,6 +373,67 @@ export function brandAndStyle(title: string, columnF: string, realBrand: string)
   return { brand, style }
 }
 
+/**
+ * Style for an item whose column F has no style group: the brand's usual
+ * style. Column F always wins; this only fills the gaps.
+ */
+const BRAND_STYLE: Record<string, string> = {
+  // Archive / avant-garde designers
+  'RICK OWENS': 'ARCHIVE',
+  'MAISON MARGIELA': 'ARCHIVE',
+  'CHROME HEARTS': 'ARCHIVE',
+  BALENCIAGA: 'ARCHIVE',
+  DIOR: 'ARCHIVE',
+  GUCCI: 'ARCHIVE',
+  VETEMENTS: 'ARCHIVE',
+  'RAF SIMONS': 'ARCHIVE',
+  UNDERCOVER: 'ARCHIVE',
+  'COMME DES GARCONS': 'ARCHIVE',
+  'JUNYA WATANABE': 'ARCHIVE',
+  'HELMUT LANG': 'ARCHIVE',
+  GIVENCHY: 'ARCHIVE',
+  'SAINT LAURENT': 'ARCHIVE',
+  CELINE: 'ARCHIVE',
+  AMIRI: 'ARCHIVE',
+  '424': 'ARCHIVE',
+  'HOOD BY AIR': 'ARCHIVE',
+  'CAROL CHRISTIAN POELL': 'ARCHIVE',
+  ALYX: 'ARCHIVE',
+  DIESEL: 'ARCHIVE',
+  'HELIOT EMIL': 'ARCHIVE',
+  MAGLIANO: 'ARCHIVE',
+  'ARTE ANTWERP': 'ARCHIVE',
+  // Luxury
+  ERD: 'LUXURY',
+  PRADA: 'LUXURY',
+  'LOUIS VUITTON': 'LUXURY',
+  MONCLER: 'LUXURY',
+  'CANADA GOOSE': 'LUXURY',
+  'RALPH LAUREN': 'LUXURY',
+  'MARTINE ROSE': 'LUXURY',
+  'OUR LEGACY': 'LUXURY',
+  LEMAIRE: 'LUXURY',
+  MARNI: 'LUXURY',
+  EVISU: 'LUXURY',
+  // Japanese
+  'VIVIENNE WESTWOOD': 'JAPANESE',
+  BAPE: 'JAPANESE',
+  'HUMAN MADE': 'JAPANESE',
+  'MASTERMIND JAPAN': 'JAPANESE',
+  'MIHARA YASUHIRO': 'JAPANESE',
+  'BLACK PEACE NOW': 'JAPANESE',
+  LGB: 'JAPANESE',
+  // Asian labels sold outside Taobao / Weidian
+  'THUG CLUB': 'ASIAN BRANDS',
+  // IG brands
+  FYREDWRLD: 'IG BRANDS',
+  GRAILZ: 'IG BRANDS',
+  'NO FAITH STUDIOS': 'IG BRANDS',
+}
+
+/** Style chip for items that end up with no style at all. */
+export const OTHER_STYLE = 'OTHER'
+
 /** The Taobao / Weidian shop an item comes from, read from its photo link. */
 function shopOf(image: string): string {
   const match = /wdseller(\d+)/.exec(image) ?? /alicdn\.com\/(?:bao\/uploaded\/)?i\d\/(\d+)\//.exec(image)
@@ -408,6 +469,31 @@ export function applyBrands(raw: unknown): unknown {
     if (!counts || counts.size !== 1) continue
     const [[brand, n]] = Array.from(counts)
     if (n >= 2 && LABEL_NAMES.has(brand)) r.brand = brand
+  }
+
+  // Style gaps: the brand's usual style (BRAND_STYLE), else the style most of
+  // that brand's own items have in column F, else ASIAN BRANDS for a small
+  // Taobao / Weidian label, else OTHER, so every item has a style chip.
+  const usual = new Map<string, Map<string, number>>()
+  for (const r of rows) {
+    if (!r.brand || !r.style) continue
+    const counts = usual.get(r.brand) ?? new Map<string, number>()
+    counts.set(r.style, (counts.get(r.style) ?? 0) + 1)
+    usual.set(r.brand, counts)
+  }
+  const mostlyOne = (brand: string): string => {
+    const counts = usual.get(brand)
+    if (!counts) return ''
+    const total = Array.from(counts.values()).reduce((a, b) => a + b, 0)
+    const [style, n] = Array.from(counts).sort((a, b) => b[1] - a[1])[0]
+    return n >= 2 && n / total >= 0.75 ? style : ''
+  }
+  for (const r of rows) {
+    if (r.style) continue
+    r.style =
+      (r.brand &&
+        (BRAND_STYLE[r.brand] || mostlyOne(r.brand) || (LABEL_NAMES.has(r.brand) ? 'ASIAN BRANDS' : ''))) ||
+      OTHER_STYLE
   }
   return rows
 }

@@ -51,8 +51,8 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; desc
     description: 'Fashion Sea on TikTok, Instagram and Discord.',
   },
   countdown: {
-    title: 'Burberry Puffer Links',
-    description: 'Burberry puffer links in black, white and purple.',
+    title: '$450+ Christmas Discount',
+    description: 'Fashion Sea Christmas offer: $450+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).',
   },
   favourites: {
     title: 'My Favourites',

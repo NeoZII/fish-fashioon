@@ -5,7 +5,7 @@
  * sendBeacon survives the page being left (e.g. right after tapping BUY).
  */
 type Event = { t: 'buy'; k: string } | { t: 'visit'; s: string } | { t: 'signup'; p: SignupPlace }
-export type SignupPlace = 'gate' | 'howtobuy' | 'promo' | 'guide'
+export type SignupPlace = 'gate' | 'howtobuy' | 'promo' | 'guide' | 'christmas'
 
 export function track(event: Event) {
   try {

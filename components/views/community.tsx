@@ -3,10 +3,10 @@
 import { motion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Sparkles, Vote } from 'lucide-react'
 import { ViewShell } from '@/components/view-shell'
-import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
 
-const DISCORD_URL = SOCIALS.find((s) => s.label === 'DISCORD')?.href ?? 'https://discord.gg/q2EJG25Ebc'
+/** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
+const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
 const IC_ANCHOR = 'interest-checks'
 
 /**
@@ -67,7 +67,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
         <p className="mb-8 max-w-xl text-pretty font-mono text-sm leading-relaxed text-muted-foreground">{c.icIntro}</p>
 
         <a
-          href={DISCORD_URL}
+          href={IC_INVITE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"

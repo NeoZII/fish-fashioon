@@ -8,11 +8,13 @@
  *   - Style = column F when it is one of the STYLE_GROUPS below.
  *   - Category = column F instead of E when F is ROOM DECOR or TCG.
  *   - Brand = the first of:
- *       1. column J "real_brand", typed by hand in the sheet (always wins),
+ *       1. a "real_brand" field, if the Apps Script ever sends one (it does
+ *          not today: sheet column J is the link checker's status),
  *       2. column F when it is a real brand (not a style group),
  *       3. a brand found in the item title (BRANDS dictionary below).
  *
- * To fix a wrong or missing brand, type it in column J. To teach the site a
+ * To fix a wrong or missing brand, put it in column F (when the row has no
+ * style group there) or in the title. To teach the site a
  * new brand for every item at once, add a line to BRANDS.
  */
 
@@ -355,7 +357,7 @@ export function brandFromTitle(title: string): string {
 /** Work out the brand and style of one sheet row. */
 /**
  * Column F groups shown as a brand chip, not a style: every item in them is
- * filed under that name in the Brand row (column J still wins).
+ * filed under that name in the Brand row (a real_brand field would still win).
  */
 const BRAND_GROUPS = new Set(['MERCH', 'ANIME MERCH', 'FOOTBALL MERCH'])
 

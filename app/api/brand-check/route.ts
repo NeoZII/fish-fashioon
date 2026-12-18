@@ -2,8 +2,9 @@ import { getCatalogue } from '@/lib/catalogue'
 
 /**
  * Brand check for the sheet owner: every item as CSV, the ones the site could
- * not give a brand first. Open it, then type the right brand in column J
- * (real_brand) of the sheet for any row that is empty or wrong.
+ * not give a brand first. For a row that is empty or wrong, put the brand in
+ * column F of the sheet (when F holds no style group) or in the title, or add
+ * it to BRANDS in lib/brands.ts. Column J is the link checker's status.
  *
  * Not linked from the site. /api/brand-check?all=1 lists every item;
  * without it only the items that have no brand yet.

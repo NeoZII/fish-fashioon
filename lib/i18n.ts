@@ -76,6 +76,8 @@ export type Messages = {
   tab: Record<SectionId, string>
   menu: {
     newBadge: (n: number) => string
+    /** Sticker next to a brand-new section in the menu. */
+    newTag: string
     ariaNew: (label: string, n: number) => string
     ariaSaved: (label: string, n: number) => string
     burberryAria: string
@@ -210,6 +212,8 @@ export type Messages = {
     steps: Step[]
     /** The two ways to vote (step 4). */
     waysTitle: string
+    /** Caption above the example Discord card. */
+    exampleLabel: string
     ways: { tag: string; title: string; body: string }[]
     tip: string
   }
@@ -334,6 +338,7 @@ const en: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} NEW`,
+    newTag: 'NEW',
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
     burberryAria: `Open the $${COUPON_VALUE}+ Christmas discount`,
@@ -476,6 +481,7 @@ const en: Messages = {
       { title: 'GET PINGED FOR NEW CHECKS', body: 'Tap “Get pinged for new checks” under any card so you never miss a vote.' },
     ],
     waysTitle: 'TWO WAYS TO VOTE',
+    exampleLabel: 'What a card looks like',
     ways: [
       { tag: 'A', title: 'VOTE ON THE INTEREST CHECK', body: 'Tap “Vote” on the card. It opens the seller’s interest check: vote with the reaction or poll they ask for. If Discord says you can’t see it, join their server first (way B).' },
       { tag: 'B', title: 'JOIN THE SELLER’S SERVER', body: 'Tap “Join” on the card to enter the seller’s Discord. Open their interest-check channel and vote there. You’ll also see every check they post, not just the ones we share.' },
@@ -615,6 +621,7 @@ const fr: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${n > 1 ? 'NOUVEAUX' : 'NOUVEAU'}`,
+    newTag: 'NOUVEAU',
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
     burberryAria: 'Ouvrir les réductions de Noël',
@@ -763,6 +770,7 @@ const fr: Messages = {
       { title: 'SOIS NOTIFIÉ DES NOUVEAUX CHECKS', body: 'Appuie sur « Get pinged for new checks » sous une carte pour ne rater aucun vote.' },
     ],
     waysTitle: 'DEUX FAÇONS DE VOTER',
+    exampleLabel: 'À quoi ressemble une carte',
     ways: [
       { tag: 'A', title: 'VOTE SUR L’INTEREST CHECK', body: 'Appuie sur « Vote » sur la carte. Ça ouvre l’interest check du vendeur : vote avec la réaction ou le sondage demandé. Si Discord dit que tu n’y as pas accès, rejoins d’abord son serveur (façon B).' },
       { tag: 'B', title: 'REJOINS LE SERVEUR DU VENDEUR', body: 'Appuie sur « Join » sur la carte pour entrer dans le Discord du vendeur. Ouvre son salon d’interest checks et vote là-bas. Tu verras aussi tous ses checks, pas seulement ceux qu’on partage.' },
@@ -937,6 +945,7 @@ const ru: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('ru', n, ruForms('НОВЫЙ', 'НОВЫХ', 'НОВЫХ'))}`,
+    newTag: 'НОВОЕ',
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
     burberryAria: 'Открыть рождественские скидки',
@@ -1083,6 +1092,7 @@ const ru: Messages = {
       { title: 'ПОЛУЧАЙ УВЕДОМЛЕНИЯ', body: 'Нажми «Get pinged for new checks» под любой карточкой, чтобы не пропустить голосование.' },
     ],
     waysTitle: 'ДВА СПОСОБА ПРОГОЛОСОВАТЬ',
+    exampleLabel: 'Так выглядит карточка',
     ways: [
       { tag: 'A', title: 'ГОЛОСУЙ В INTEREST CHECK', body: 'Нажми «Vote» на карточке. Откроется interest check продавца: проголосуй реакцией или в опросе, как он просит. Если Discord пишет, что доступа нет, сначала вступи на его сервер (способ B).' },
       { tag: 'B', title: 'ВСТУПИ НА СЕРВЕР ПРОДАВЦА', body: 'Нажми «Join» на карточке, чтобы попасть в Discord продавца. Открой его канал с interest checks и голосуй там. Ты увидишь все его чеки, а не только те, что делимся мы.' },
@@ -1257,6 +1267,7 @@ const pl: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('pl', n, plForms('NOWY', 'NOWE', 'NOWYCH'))}`,
+    newTag: 'NOWE',
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
     burberryAria: 'Otwórz świąteczne zniżki',
@@ -1403,6 +1414,7 @@ const pl: Messages = {
       { title: 'DOSTAWAJ POWIADOMIENIA', body: 'Kliknij „Get pinged for new checks” pod dowolną kartą, żeby nie przegapić żadnego głosowania.' },
     ],
     waysTitle: 'DWA SPOSOBY GŁOSOWANIA',
+    exampleLabel: 'Tak wygląda karta',
     ways: [
       { tag: 'A', title: 'GŁOSUJ W INTEREST CHECKU', body: 'Kliknij „Vote” na karcie. Otworzy się interest check sprzedawcy: zagłosuj reakcją albo w ankiecie, o którą prosi. Jeśli Discord pisze, że nie masz dostępu, najpierw dołącz do jego serwera (sposób B).' },
       { tag: 'B', title: 'DOŁĄCZ DO SERWERA SPRZEDAWCY', body: 'Kliknij „Join” na karcie, żeby wejść na Discorda sprzedawcy. Otwórz jego kanał z interest checkami i głosuj tam. Zobaczysz też wszystkie jego checki, nie tylko te, które udostępniamy.' },

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Bell, Sparkles, Vote } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Sparkles, Vote } from 'lucide-react'
 import { ViewShell } from '@/components/view-shell'
 import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
@@ -36,7 +36,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
         >
           <Vote className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
-          <span className="font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.icTile}</span>
+          <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.icTile}</span>
           <span className="flex items-end justify-between gap-4">
             <span className="font-mono text-xs leading-relaxed opacity-90">{c.icTileSub}</span>
             <ArrowDown className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-y-1" aria-hidden />
@@ -99,6 +99,9 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
                 </h3>
                 <p className="max-w-xl text-pretty font-mono text-sm leading-relaxed text-muted-foreground">{s.body}</p>
 
+                {/* Step 2: what a card looks like */}
+                {i === 1 && <ExampleCard label={c.exampleLabel} />}
+
                 {/* Step 4: the two ways to vote */}
                 {i === 3 && (
                   <div className="mt-4 grid gap-3 md:grid-cols-2" aria-label={c.waysTitle}>
@@ -133,5 +136,63 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
         </p>
       </section>
     </ViewShell>
+  )
+}
+
+/**
+ * Static look-alike of the cards in #interest-checks (see the Sapphire
+ * "ic forward" template): seller line, item, fields and the three buttons,
+ * with the A / B markers from the "two ways to vote" step. Discord's own
+ * labels stay in English, as they are in the server.
+ */
+function ExampleCard({ label }: { label: string }) {
+  const marker = (tag: string) => (
+    <span
+      className="absolute -right-2 -top-2.5 flex size-5 items-center justify-center bg-primary font-display text-xs italic text-primary-foreground"
+      style={{ clipPath: 'polygon(10% 0, 100% 0, 90% 100%, 0 100%)' }}
+      aria-hidden
+    >
+      {tag}
+    </span>
+  )
+  return (
+    <figure className="mt-4 max-w-md">
+      <figcaption className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{label}</figcaption>
+      <div className="rounded-md bg-[#2b2d31] p-3 font-sans text-[13px] text-[#dbdee1] shadow-lg" aria-hidden>
+        <p className="mb-2">
+          🗳️ <strong className="text-white">New interest check from Seller</strong>
+        </p>
+        <div className="flex gap-3 rounded border-l-4 border-[#18a7d9] bg-[#232428] p-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
+              <span className="size-5 rounded-full bg-[#5865f2]" />
+              Seller · INTEREST CHECK
+            </span>
+            <span className="font-semibold text-[#00a8fc]">Your grail here</span>
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+              <span>
+                <b className="block text-white">🏷️ Seller</b>Seller
+              </span>
+              <span>
+                <b className="block text-white">📊 Votes</b>128
+              </span>
+              <span>
+                <b className="block text-white">📅 Posted</b>2 hours ago
+              </span>
+            </div>
+            <div className="mt-1 flex aspect-[3/1] items-center justify-center rounded bg-[#1e1f22] text-[#4e5058]">
+              <ImageIcon className="size-8" />
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-white">
+          <span className="relative rounded bg-[#4e5058] px-3 py-1.5">Join{marker('B')}</span>
+          <span className="relative rounded bg-[#248046] px-3 py-1.5">Vote{marker('A')}</span>
+          <span className="relative flex items-center gap-1 rounded bg-[#4e5058] px-3 py-1.5">
+            <Bell className="size-3" /> Get pinged for new checks
+          </span>
+        </div>
+      </div>
+    </figure>
   )
 }

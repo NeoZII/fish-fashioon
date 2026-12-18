@@ -29,6 +29,10 @@ export type MenuItem = {
   glowFav?: boolean
   /** Flame icon before the label (Trending). */
   flame?: boolean
+  /** People icon before the label (Community Hub). */
+  people?: boolean
+  /** Small "NEW" sticker after the label, for a section that just launched. */
+  isNew?: boolean
 }
 
 export const MENU_ITEMS: MenuItem[] = [
@@ -101,11 +105,13 @@ export const MENU_ITEMS: MenuItem[] = [
     label: 'COMMUNITY HUB',
     index: '06',
     sub: 'THE COMMUNITY',
-    fontSize: 54,
+    fontSize: 50,
     skewX: -8,
-    skewY: -4,
+    skewY: -2,
     offsetX: 24,
     redAccent: true,
+    people: true,
+    isNew: true,
   },
   {
     id: 'favourites',

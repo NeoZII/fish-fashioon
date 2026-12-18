@@ -43,7 +43,16 @@ export function formatCount(lang: Lang, n: number): string {
   return n.toLocaleString(localeFor(lang))
 }
 
-type SectionId = 'drops' | 'trending' | 'archive' | 'sellers' | 'manifesto' | 'socials' | 'countdown' | 'favourites'
+type SectionId =
+  | 'drops'
+  | 'trending'
+  | 'archive'
+  | 'sellers'
+  | 'manifesto'
+  | 'socials'
+  | 'countdown'
+  | 'community'
+  | 'favourites'
 type Step = { title: string; body: string }
 
 export type WhatsNewCard =
@@ -67,6 +76,8 @@ export type Messages = {
   tab: Record<SectionId, string>
   menu: {
     newBadge: (n: number) => string
+    /** Sticker next to a brand-new section in the menu. */
+    newTag: string
     ariaNew: (label: string, n: number) => string
     ariaSaved: (label: string, n: number) => string
     burberryAria: string
@@ -81,6 +92,7 @@ export type Messages = {
     all: string
     category: string
     brand: string
+    style: string
     seller: string
     loading: string
     loadingSr: string
@@ -183,6 +195,27 @@ export type Messages = {
     signup: string
     signupSub: string
     intro: string
+  }
+  community: {
+    /** Community Hub (/community): intro under the title. */
+    intro: string
+    /** Hub tiles: the live one, and the placeholder for what comes next. */
+    icTile: string
+    icTileSub: string
+    soonTile: string
+    soonTileSub: string
+    /** Interest Checks Vote tutorial. */
+    icTitle: string
+    icIntro: string
+    join: string
+    joinSub: string
+    steps: Step[]
+    /** The two ways to vote (step 4). */
+    waysTitle: string
+    /** Caption above the example Discord card. */
+    exampleLabel: string
+    ways: { tag: string; title: string; body: string }[]
+    tip: string
   }
   promo: {
     headline: string
@@ -289,6 +322,7 @@ const en: Messages = {
     manifesto: 'HOW TO BUY',
     socials: 'SOCIALS',
     countdown: `$${COUPON_VALUE}+ CHRISTMAS DISCOUNT`,
+    community: 'COMMUNITY HUB',
     favourites: 'MY FAVOURITES',
   },
   tab: {
@@ -299,10 +333,12 @@ const en: Messages = {
     manifesto: 'How to Buy',
     socials: 'Socials',
     countdown: `$${COUPON_VALUE}+ Christmas Discount`,
+    community: 'Community Hub',
     favourites: 'My Favourites',
   },
   menu: {
     newBadge: (n) => `${n} NEW`,
+    newTag: 'NEW',
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
     burberryAria: `Open the $${COUPON_VALUE}+ Christmas discount`,
@@ -317,6 +353,7 @@ const en: Messages = {
     all: 'ALL',
     category: 'CATEGORY',
     brand: 'BRAND',
+    style: 'STYLE',
     seller: 'SELLER',
     loading: 'LOADING',
     loadingSr: 'the catalogue',
@@ -425,6 +462,31 @@ const en: Messages = {
     signup: 'Create your Kakobuy account',
     signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in Christmas coupons`,
     intro: `Sign up through the link below to get $${COUPON_VALUE}+ in Christmas coupons, then use these codes when you pay for shipping.`,
+  },
+  community: {
+    intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
+    icTile: 'INTEREST CHECKS VOTE',
+    icTileSub: 'Vote for your grails so the sellers make them',
+    soonTile: 'MORE SOON',
+    soonTileSub: 'New community sections are on the way',
+    icTitle: 'INTEREST CHECKS VOTE',
+    icIntro: 'Before a seller makes a piece, they post an interest check. If enough people vote, it gets made. Your vote decides which grails come next.',
+    join: 'Join the Fashion Sea Discord',
+    joinSub: 'Free, takes a few seconds',
+    steps: [
+      { title: 'JOIN THE FASHION SEA DISCORD', body: 'Tap the button above. Every interest check we share is posted there.' },
+      { title: 'OPEN #🗳️┃INTEREST-CHECKS', body: 'Each new check from the sellers lands in this channel as a card: photos, the seller, and when it was posted.' },
+      { title: 'FIND YOUR GRAILS', body: 'Scroll the cards and pick the pieces you would actually buy.' },
+      { title: 'VOTE', body: 'There are two ways to vote. Both count for the seller.' },
+      { title: 'GET PINGED FOR NEW CHECKS', body: 'Tap “Get pinged for new checks” under any card so you never miss a vote.' },
+    ],
+    waysTitle: 'TWO WAYS TO VOTE',
+    exampleLabel: 'What a card looks like',
+    ways: [
+      { tag: 'A', title: 'VOTE ON THE INTEREST CHECK', body: 'Tap “Vote” on the card. It opens the seller’s interest check: vote with the reaction or poll they ask for. If Discord says you can’t see it, join their server first (way B).' },
+      { tag: 'B', title: 'JOIN THE SELLER’S SERVER', body: 'Tap “Join” on the card to enter the seller’s Discord. Open their interest-check channel and vote there. You’ll also see every check they post, not just the ones we share.' },
+    ],
+    tip: 'The more votes a piece gets, the sooner it gets made. Once it’s out, you’ll find it here on Fashion Sea.',
   },
   promo: {
     headline: '-20% Off Shipping',
@@ -543,6 +605,7 @@ const fr: Messages = {
     manifesto: 'COMMENT ACHETER',
     socials: 'RÉSEAUX',
     countdown: `NOËL : PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
+    community: 'COMMUNAUTÉ',
     favourites: 'MES FAVORIS',
   },
   tab: {
@@ -553,10 +616,12 @@ const fr: Messages = {
     manifesto: 'Comment acheter',
     socials: 'Réseaux',
     countdown: `Noël : plus de ${COUPON_VALUE} $ de réductions`,
+    community: 'Communauté',
     favourites: 'Mes favoris',
   },
   menu: {
     newBadge: (n) => `${n} ${n > 1 ? 'NOUVEAUX' : 'NOUVEAU'}`,
+    newTag: 'NOUVEAU',
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
     burberryAria: 'Ouvrir les réductions de Noël',
@@ -571,6 +636,7 @@ const fr: Messages = {
     all: 'TOUS',
     category: 'CATÉGORIE',
     brand: 'MARQUE',
+    style: 'STYLE',
     seller: 'VENDEUR',
     loading: 'CHARGEMENT',
     loadingSr: 'du catalogue',
@@ -685,6 +751,31 @@ const fr: Messages = {
     signup: 'Crée ton compte Kakobuy',
     signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons de Noël`,
     intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.`,
+  },
+  community: {
+    intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
+    icTile: 'VOTES INTEREST CHECKS',
+    icTileSub: 'Vote pour tes grails pour que les vendeurs les produisent',
+    soonTile: 'BIENTÔT PLUS',
+    soonTileSub: 'D’autres sections communauté arrivent',
+    icTitle: 'VOTES INTEREST CHECKS',
+    icIntro: 'Avant de produire une pièce, un vendeur publie un interest check. S’il y a assez de votes, elle est produite. Ton vote décide des prochains grails.',
+    join: 'Rejoindre le Discord Fashion Sea',
+    joinSub: 'Gratuit, en quelques secondes',
+    steps: [
+      { title: 'REJOINS LE DISCORD FASHION SEA', body: 'Appuie sur le bouton ci-dessus. Tous les interest checks qu’on partage y sont publiés.' },
+      { title: 'OUVRE #🗳️┃INTEREST-CHECKS', body: 'Chaque nouveau check des vendeurs arrive dans ce salon sous forme de carte : photos, vendeur et date de publication.' },
+      { title: 'TROUVE TES GRAILS', body: 'Fais défiler les cartes et choisis les pièces que tu achèterais vraiment.' },
+      { title: 'VOTE', body: 'Il y a deux façons de voter. Les deux comptent pour le vendeur.' },
+      { title: 'SOIS NOTIFIÉ DES NOUVEAUX CHECKS', body: 'Appuie sur « Get pinged for new checks » sous une carte pour ne rater aucun vote.' },
+    ],
+    waysTitle: 'DEUX FAÇONS DE VOTER',
+    exampleLabel: 'À quoi ressemble une carte',
+    ways: [
+      { tag: 'A', title: 'VOTE SUR L’INTEREST CHECK', body: 'Appuie sur « Vote » sur la carte. Ça ouvre l’interest check du vendeur : vote avec la réaction ou le sondage demandé. Si Discord dit que tu n’y as pas accès, rejoins d’abord son serveur (façon B).' },
+      { tag: 'B', title: 'REJOINS LE SERVEUR DU VENDEUR', body: 'Appuie sur « Join » sur la carte pour entrer dans le Discord du vendeur. Ouvre son salon d’interest checks et vote là-bas. Tu verras aussi tous ses checks, pas seulement ceux qu’on partage.' },
+    ],
+    tip: 'Plus une pièce a de votes, plus vite elle est produite. Une fois sortie, tu la retrouveras ici sur Fashion Sea.',
   },
   promo: {
     headline: '-20 % sur la livraison',
@@ -821,7 +912,8 @@ const fr: Messages = {
     BACKPACKS: 'SACS À DOS',
     JEWELLERY: 'BIJOUX',
     TECH: 'TECH',
-    FIGURINES: 'FIGURINES',
+    FIGURES: 'FIGURINES',
+    'ROOM DECOR': 'DÉCO',
     BOXERS: 'BOXERS',
   },
 }
@@ -837,6 +929,7 @@ const ru: Messages = {
     manifesto: 'КАК КУПИТЬ',
     socials: 'СОЦСЕТИ',
     countdown: `РОЖДЕСТВЕНСКИЕ СКИДКИ НА $${COUPON_VALUE}+`,
+    community: 'СООБЩЕСТВО',
     favourites: 'ИЗБРАННОЕ',
   },
   tab: {
@@ -847,10 +940,12 @@ const ru: Messages = {
     manifesto: 'Как купить',
     socials: 'Соцсети',
     countdown: `Рождественские скидки на $${COUPON_VALUE}+`,
+    community: 'Сообщество',
     favourites: 'Избранное',
   },
   menu: {
     newBadge: (n) => `${n} ${plural('ru', n, ruForms('НОВЫЙ', 'НОВЫХ', 'НОВЫХ'))}`,
+    newTag: 'НОВОЕ',
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
     burberryAria: 'Открыть рождественские скидки',
@@ -865,6 +960,7 @@ const ru: Messages = {
     all: 'ВСЕ',
     category: 'КАТЕГОРИЯ',
     brand: 'БРЕНД',
+    style: 'СТИЛЬ',
     seller: 'ПРОДАВЕЦ',
     loading: 'ЗАГРУЗКА',
     loadingSr: 'каталога',
@@ -977,6 +1073,31 @@ const ru: Messages = {
     signup: 'Создай аккаунт Kakobuy',
     signupSub: `Регистрируйся по этой ссылке и получи рождественские купоны на $${COUPON_VALUE}+`,
     intro: `Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
+  },
+  community: {
+    intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
+    icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
+    icTileSub: 'Голосуй за свои грейлы, чтобы продавцы их сделали',
+    soonTile: 'СКОРО ЕЩЁ',
+    soonTileSub: 'Новые разделы сообщества уже в пути',
+    icTitle: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
+    icIntro: 'Прежде чем сделать вещь, продавец публикует interest check. Если голосов достаточно, её делают. Твой голос решает, какие грейлы появятся следующими.',
+    join: 'Вступить в Discord Fashion Sea',
+    joinSub: 'Бесплатно, за пару секунд',
+    steps: [
+      { title: 'ВСТУПИ В DISCORD FASHION SEA', body: 'Нажми кнопку выше. Все interest checks, которыми мы делимся, публикуются там.' },
+      { title: 'ОТКРОЙ #🗳️┃INTEREST-CHECKS', body: 'Каждый новый чек от продавцов появляется в этом канале карточкой: фото, продавец и время публикации.' },
+      { title: 'НАЙДИ СВОИ ГРЕЙЛЫ', body: 'Пролистай карточки и выбери вещи, которые ты правда купил бы.' },
+      { title: 'ГОЛОСУЙ', body: 'Есть два способа проголосовать. Оба засчитываются продавцу.' },
+      { title: 'ПОЛУЧАЙ УВЕДОМЛЕНИЯ', body: 'Нажми «Get pinged for new checks» под любой карточкой, чтобы не пропустить голосование.' },
+    ],
+    waysTitle: 'ДВА СПОСОБА ПРОГОЛОСОВАТЬ',
+    exampleLabel: 'Так выглядит карточка',
+    ways: [
+      { tag: 'A', title: 'ГОЛОСУЙ В INTEREST CHECK', body: 'Нажми «Vote» на карточке. Откроется interest check продавца: проголосуй реакцией или в опросе, как он просит. Если Discord пишет, что доступа нет, сначала вступи на его сервер (способ B).' },
+      { tag: 'B', title: 'ВСТУПИ НА СЕРВЕР ПРОДАВЦА', body: 'Нажми «Join» на карточке, чтобы попасть в Discord продавца. Открой его канал с interest checks и голосуй там. Ты увидишь все его чеки, а не только те, что делимся мы.' },
+    ],
+    tip: 'Чем больше голосов у вещи, тем быстрее её сделают. Когда она выйдет, ты найдёшь её здесь, на Fashion Sea.',
   },
   promo: {
     headline: '−20% на доставку',
@@ -1113,7 +1234,8 @@ const ru: Messages = {
     BACKPACKS: 'РЮКЗАКИ',
     JEWELLERY: 'УКРАШЕНИЯ',
     TECH: 'TECH',
-    FIGURINES: 'ФИГУРКИ',
+    FIGURES: 'ФИГУРКИ',
+    'ROOM DECOR': 'ДЕКОР',
     BOXERS: 'БОКСЕРЫ',
   },
 }
@@ -1129,6 +1251,7 @@ const pl: Messages = {
     manifesto: 'JAK KUPIĆ',
     socials: 'SOCIALE',
     countdown: `ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
+    community: 'SPOŁECZNOŚĆ',
     favourites: 'ULUBIONE',
   },
   tab: {
@@ -1139,10 +1262,12 @@ const pl: Messages = {
     manifesto: 'Jak kupić',
     socials: 'Sociale',
     countdown: `Świąteczne zniżki o wartości $${COUPON_VALUE}+`,
+    community: 'Społeczność',
     favourites: 'Ulubione',
   },
   menu: {
     newBadge: (n) => `${n} ${plural('pl', n, plForms('NOWY', 'NOWE', 'NOWYCH'))}`,
+    newTag: 'NOWE',
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
     burberryAria: 'Otwórz świąteczne zniżki',
@@ -1157,6 +1282,7 @@ const pl: Messages = {
     all: 'WSZYSTKO',
     category: 'KATEGORIA',
     brand: 'MARKA',
+    style: 'STYL',
     seller: 'SPRZEDAWCA',
     loading: 'ŁADOWANIE',
     loadingSr: 'katalogu',
@@ -1269,6 +1395,31 @@ const pl: Messages = {
     signup: 'Załóż konto Kakobuy',
     signupSub: `Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $${COUPON_VALUE}+`,
     intro: `Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
+  },
+  community: {
+    intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
+    icTile: 'GŁOSOWANIE NA INTEREST CHECKI',
+    icTileSub: 'Głosuj na swoje graile, żeby sprzedawcy je zrobili',
+    soonTile: 'WIĘCEJ WKRÓTCE',
+    soonTileSub: 'Nowe sekcje społeczności są w drodze',
+    icTitle: 'GŁOSOWANIE NA INTEREST CHECKI',
+    icIntro: 'Zanim sprzedawca zrobi rzecz, publikuje interest check. Jeśli zbierze dość głosów, rzecz powstaje. Twój głos decyduje, jakie graile będą następne.',
+    join: 'Dołącz do Discorda Fashion Sea',
+    joinSub: 'Za darmo, w kilka sekund',
+    steps: [
+      { title: 'DOŁĄCZ DO DISCORDA FASHION SEA', body: 'Kliknij przycisk powyżej. Wszystkie interest checki, które udostępniamy, trafiają tam.' },
+      { title: 'OTWÓRZ #🗳️┃INTEREST-CHECKS', body: 'Każdy nowy check od sprzedawców pojawia się na tym kanale jako karta: zdjęcia, sprzedawca i data publikacji.' },
+      { title: 'ZNAJDŹ SWOJE GRAILE', body: 'Przewiń karty i wybierz rzeczy, które naprawdę byś kupił.' },
+      { title: 'GŁOSUJ', body: 'Są dwa sposoby głosowania. Oba liczą się dla sprzedawcy.' },
+      { title: 'DOSTAWAJ POWIADOMIENIA', body: 'Kliknij „Get pinged for new checks” pod dowolną kartą, żeby nie przegapić żadnego głosowania.' },
+    ],
+    waysTitle: 'DWA SPOSOBY GŁOSOWANIA',
+    exampleLabel: 'Tak wygląda karta',
+    ways: [
+      { tag: 'A', title: 'GŁOSUJ W INTEREST CHECKU', body: 'Kliknij „Vote” na karcie. Otworzy się interest check sprzedawcy: zagłosuj reakcją albo w ankiecie, o którą prosi. Jeśli Discord pisze, że nie masz dostępu, najpierw dołącz do jego serwera (sposób B).' },
+      { tag: 'B', title: 'DOŁĄCZ DO SERWERA SPRZEDAWCY', body: 'Kliknij „Join” na karcie, żeby wejść na Discorda sprzedawcy. Otwórz jego kanał z interest checkami i głosuj tam. Zobaczysz też wszystkie jego checki, nie tylko te, które udostępniamy.' },
+    ],
+    tip: 'Im więcej głosów ma rzecz, tym szybciej powstanie. Gdy wyjdzie, znajdziesz ją tutaj na Fashion Sea.',
   },
   promo: {
     headline: '-20% na wysyłkę',
@@ -1405,7 +1556,8 @@ const pl: Messages = {
     BACKPACKS: 'PLECAKI',
     JEWELLERY: 'BIŻUTERIA',
     TECH: 'TECH',
-    FIGURINES: 'FIGURKI',
+    FIGURES: 'FIGURKI',
+    'ROOM DECOR': 'DEKORACJE',
     BOXERS: 'BOKSERKI',
   },
 }

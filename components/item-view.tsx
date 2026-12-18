@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import type { Product } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
+import { brandPath } from '@/lib/brand-path'
 import { onBuyClick } from '@/lib/buy-gate'
 import { categoryLabel } from '@/lib/i18n'
 import type { FxRates } from '@/lib/money'
@@ -109,7 +110,12 @@ export function ItemView({
             className="flex flex-col"
           >
             {item.brand && (
-              <span className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">{item.brand}</span>
+              <Link
+                href={brandPath(item.brand)}
+                className="self-start font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+              >
+                {item.brand}
+              </Link>
             )}
             <h1 className="mt-2 font-display text-4xl italic leading-[0.95] tracking-wide text-foreground text-balance md:text-6xl">
               {item.title}

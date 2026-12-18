@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Flame, Gift, Heart, Snowflake, Sparkles } from 'lucide-react'
+import { Flame, Gift, Heart, Snowflake, Sparkles, UsersRound } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 import { MENU_ITEMS, recentItems, type MenuItem, type Product } from '@/lib/data'
 import { ProductSlideshow } from '@/components/product-slideshow'
@@ -198,6 +198,13 @@ export function P3Menu({
                       strokeWidth={0}
                     />
                   )}
+                  {item.people && (
+                    <UsersRound
+                      aria-hidden
+                      className={`size-[0.6em] shrink-0 -translate-y-[0.04em] ${isActive ? 'text-background' : 'text-primary'}`}
+                      strokeWidth={2.6}
+                    />
+                  )}
                   {item.glowFav && (
                     <Heart
                       aria-hidden
@@ -221,6 +228,20 @@ export function P3Menu({
                   style={{ clipPath: 'polygon(6% 0, 100% 0, 94% 100%, 0 100%)' }}
                 >
                   ♥ {favCount}
+                </motion.span>
+              )}
+
+              {/* NEW sticker on a just-launched section */}
+              {item.isNew && (
+                <motion.span
+                  aria-hidden
+                  initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
+                  animate={{ opacity: 1, scale: 1, rotate: -8 }}
+                  transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
+                  className="shrink-0 self-start bg-primary px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.18em] text-primary-foreground shadow-[0_0_18px_-4px_var(--color-primary)] md:text-xs"
+                  style={{ clipPath: 'polygon(6% 0, 100% 0, 94% 100%, 0 100%)' }}
+                >
+                  {t.menu.newTag}
                 </motion.span>
               )}
 

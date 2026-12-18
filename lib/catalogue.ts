@@ -2,12 +2,14 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { unstable_cache } from 'next/cache'
 import { type Product } from './data'
 import { cleanCatalogue } from './clean-catalogue'
+import { applyBrands } from './brands'
 
 /**
  * Live Google Apps Script deployment feeding the catalogue. Columns in order:
  * A id, B title, C link, D image, E category, F brand, G price, H seller,
- * I date_added. The endpoint is slow (~10s cold), so every consumer here goes
- * through Next.js caching rather than hitting Google on each request.
+ * I date_added, J real_brand (optional, see lib/brands.ts). The endpoint is
+ * slow (~10s cold), so every consumer here goes through Next.js caching rather
+ * than hitting Google on each request.
  */
 const SHEET_ENDPOINT =
   'https://script.google.com/macros/s/AKfycbwbaFyh3AHeysqlwzrk2tDMbBbKjX7onnbc0uLoN1dItZhjqiehYgMuxLotDzjQQwBo/exec'
@@ -25,7 +27,7 @@ export const CATALOGUE_REVALIDATE = 300
 let lastGood: Product[] = []
 
 /** Coerce the raw sheet rows into clean, typed products (see clean-catalogue.ts). */
-export const normalizeCatalogue = cleanCatalogue
+export const normalizeCatalogue = (raw: unknown) => cleanCatalogue(applyBrands(raw))
 
 /** One request to the sheet, never cached by Next.js itself (see below). */
 async function fetchSheet(timeoutMs: number): Promise<Product[]> {
@@ -59,7 +61,7 @@ const packedCatalogue = unstable_cache(
     if (!items.length) throw new Error('Sheet returned no items')
     return gzipSync(JSON.stringify(items)).toString('base64')
   },
-  ['sheet-catalogue-gzip-v1'],
+  ['sheet-catalogue-gzip-v2'],
   { revalidate: CATALOGUE_REVALIDATE },
 )
 

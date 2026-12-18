@@ -11,6 +11,7 @@ export const VIEW_PATHS: Record<ViewId, string> = {
   manifesto: '/how-to-buy',
   socials: '/socials',
   countdown: '/burberry',
+  community: '/community',
   favourites: '/favourites',
 }
 
@@ -54,6 +55,10 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; desc
   countdown: {
     title: `$${COUPON_VALUE}+ Christmas Discount`,
     description: `Fashion Sea Christmas offer: $${COUPON_VALUE}+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).`,
+  },
+  community: {
+    title: 'Community Hub',
+    description: 'Vote on interest checks and help decide which grails the sellers make next: step-by-step guide to voting on the Fashion Sea Discord.',
   },
   favourites: {
     title: 'My Favourites',

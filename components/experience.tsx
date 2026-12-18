@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
@@ -16,11 +17,13 @@ import { Sellers } from '@/components/views/sellers'
 import { Manifesto } from '@/components/views/manifesto'
 import { Socials } from '@/components/views/socials'
 import { Countdown } from '@/components/views/countdown'
-import { CommunityHub } from '@/components/views/community'
 import { Favourites } from '@/components/views/favourites'
 import { Trending } from '@/components/views/trending'
 import { NavContext } from '@/components/nav-context'
 import { useT } from '@/lib/prefs'
+
+// Loaded on demand: most visits never open the Community Hub.
+const CommunityHub = dynamic(() => import('@/components/views/community').then((m) => m.CommunityHub))
 
 export function Experience({
   initialView = 'menu',

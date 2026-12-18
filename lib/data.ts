@@ -7,6 +7,7 @@ export type ViewId =
   | 'manifesto'
   | 'socials'
   | 'countdown'
+  | 'community'
   | 'favourites'
 
 export type MenuItem = {
@@ -94,6 +95,17 @@ export const MENU_ITEMS: MenuItem[] = [
     skewX: -9,
     skewY: -5,
     offsetX: 28,
+  },
+  {
+    id: 'community',
+    label: 'COMMUNITY HUB',
+    index: '06',
+    sub: 'THE COMMUNITY',
+    fontSize: 54,
+    skewX: -8,
+    skewY: -4,
+    offsetX: 24,
+    redAccent: true,
   },
   {
     id: 'favourites',

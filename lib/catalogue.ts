@@ -7,7 +7,9 @@ import { applyBrands } from './brands'
 /**
  * Live Google Apps Script deployment feeding the catalogue. Columns in order:
  * A id, B title, C link, D image, E category, F brand, G price, H seller,
- * I date_added, J real_brand (optional, see lib/brands.ts). The endpoint is
+ * I raw_id, J status (link checker), K date_added. The feed only sends id,
+ * title, link, image, category, brand, price, seller and date_added; it has
+ * no real_brand field today (see lib/brands.ts). The endpoint is
  * slow (~10s cold), so every consumer here goes through Next.js caching rather
  * than hitting Google on each request.
  */

@@ -129,7 +129,7 @@ export const MENU_ITEMS: MenuItem[] = [
 /**
  * The shape of a single row coming out of the Google Sheet / Apps Script feed.
  * Sheet columns (in order): A id, B title, C link, D image, E category,
- * F brand or style group, G price, H seller, I date_added, J real_brand.
+ * F brand or style group, G price, H seller, I raw_id, J status, K date_added.
  */
 export type Product = {
   id: string
@@ -137,7 +137,7 @@ export type Product = {
   link: string
   image: string
   category: string
-  /** Real brand (column J, else column F if it's a brand, else found in the title). '' if unknown. */
+  /** Real brand (column F if it's a brand, else found in the title). '' if unknown. */
   brand: string
   /** Style group from column F (ARCHIVE, JAPANESE, ASIAN BRANDS…). '' if none. */
   style: string

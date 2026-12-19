@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { categoryFilters, brandFilters, styleFilters, type Product } from '@/lib/data'
+import { categoryFilters, brandFilters, inBrand, styleFilters, type Product } from '@/lib/data'
 import { brandPath } from '@/lib/brand-path'
 import { VIEW_PATHS } from '@/lib/sections'
 import { ViewShell } from '@/components/view-shell'
@@ -55,7 +55,7 @@ export function TheArchive({
     return searchItems(items, query).filter(
       (i) =>
         (category === 'ALL' || i.category === category) &&
-        (brand === 'ALL' || i.brand === brand) &&
+        inBrand(i, brand) &&
         (style === 'ALL' || i.style === style),
     )
   }, [items, category, brand, style, query])
@@ -67,6 +67,20 @@ export function TheArchive({
   }, [])
 
   const handleSearch = useCallback((value: string) => setQuery(value), [])
+
+  // A brand page opens with a short intro: how many finds and what they mostly are.
+  const brandInfo = useMemo(() => {
+    if (brand === 'ALL') return null
+    const counts = new Map<string, number>()
+    let n = 0
+    for (const i of items) {
+      if (!inBrand(i, brand)) continue
+      n++
+      if (i.category) counts.set(i.category, (counts.get(i.category) ?? 0) + 1)
+    }
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c)
+    return { n, top }
+  }, [items, brand])
 
   return (
     <ViewShell
@@ -141,7 +155,13 @@ export function TheArchive({
     >
       <div className="mb-8 flex items-end justify-between gap-4">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
-          {t.archive.intro(items.length)}
+          {brandInfo
+            ? t.archive.brandIntro(
+                brand,
+                brandInfo.n,
+                brandInfo.top.map((c) => catLabel(c).toLowerCase()).join(', '),
+              )
+            : t.archive.intro(items.length)}
         </p>
         <span className="shrink-0 font-mono text-xs tabular-nums text-secondary">
           {filtered.length < 10 ? '0' : ''}

@@ -3,7 +3,7 @@
 import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { categoryFilters, brandFilters, recentItems, type Product } from '@/lib/data'
+import { categoryFilters, brandFilters, inBrand, recentItems, type Product } from '@/lib/data'
 import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
@@ -28,7 +28,7 @@ export function LatestDrops({ items, onBack }: { items: Product[]; onBack: () =>
     return recent.filter(
       (i) =>
         (category === 'ALL' || i.category === category) &&
-        (brand === 'ALL' || i.brand === brand),
+        inBrand(i, brand),
     )
   }, [recent, category, brand])
 

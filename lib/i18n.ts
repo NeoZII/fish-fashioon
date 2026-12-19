@@ -110,7 +110,11 @@ export type Messages = {
     emptyDrawer: string
   }
   drops: { intro: string }
-  archive: { intro: (n: number) => string }
+  archive: {
+    intro: (n: number) => string
+    /** Intro on a brand page: brand, item count, its top categories (already translated). */
+    brandIntro: (brand: string, n: number, categories: string) => string
+  }
   sellers: { intro: string }
   grid: {
     shuffle: string
@@ -371,7 +375,11 @@ const en: Messages = {
     emptyDrawer: 'NOTHING IN THIS DRAWER YET',
   },
   drops: { intro: 'Everything dropped in the last seven days. Daily updates!' },
-  archive: { intro: (n) => `Every item catalogued: ${formatCount('en', n)} finds and more added daily.` },
+  archive: {
+    intro: (n) => `Every item catalogued: ${formatCount('en', n)} finds and more added daily.`,
+    brandIntro: (brand, n, categories) =>
+      `${formatCount('en', n)} ${brand} ${n === 1 ? 'find' : 'finds'} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. New pieces added every day.`,
+  },
   sellers: { intro: 'Every plug in one place, every seller verified before they touch the feed.' },
   grid: {
     shuffle: 'SHUFFLE',
@@ -656,6 +664,8 @@ const fr: Messages = {
   drops: { intro: 'Tout ce qui est arrivé ces sept derniers jours. Mis à jour chaque jour !' },
   archive: {
     intro: (n) => `Tout le catalogue : ${formatCount('fr', n)} trouvailles, et de nouvelles chaque jour.`,
+    brandIntro: (brand, n, categories) =>
+      `${formatCount('fr', n)} ${n > 1 ? 'trouvailles' : 'trouvaille'} ${brand} avec liens Kakobuy directs${categories ? `, surtout : ${categories}` : ''}. De nouvelles pièces chaque jour.`,
   },
   sellers: { intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.' },
   grid: {
@@ -981,6 +991,8 @@ const ru: Messages = {
   archive: {
     intro: (n) =>
       `Весь каталог: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))}, и каждый день добавляются новые.`,
+    brandIntro: (brand, n, categories) =>
+      `${brand}: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))} с прямыми ссылками на Kakobuy${categories ? `, чаще всего ${categories}` : ''}. Новые вещи каждый день.`,
   },
   sellers: { intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.' },
   grid: {
@@ -1303,6 +1315,8 @@ const pl: Messages = {
   archive: {
     intro: (n) =>
       `Cały katalog: ${formatCount('pl', n)} ${plural('pl', n, plForms('znalezisko', 'znaleziska', 'znalezisk'))} i codziennie dochodzą nowe.`,
+    brandIntro: (brand, n, categories) =>
+      `${brand}: ${formatCount('pl', n)} ${plural('pl', n, plForms('znalezisko', 'znaleziska', 'znalezisk'))} z bezpośrednimi linkami do Kakobuy${categories ? `, głównie ${categories}` : ''}. Nowe rzeczy codziennie.`,
   },
   sellers: { intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.' },
   grid: {

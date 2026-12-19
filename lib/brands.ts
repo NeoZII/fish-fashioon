@@ -483,6 +483,14 @@ export function applyBrands(raw: unknown): unknown {
     if (n >= 2 && LABEL_NAMES.has(brand)) r.brand = brand
   }
 
+  // Unbranded JAPANESE / IG BRANDS items are filed under that group's brand
+  // chip (see STYLE_BRANDS in lib/data.ts), so they show a brand on their page.
+  for (const r of rows) {
+    if (r.brand) continue
+    if (r.style === 'JAPANESE') r.brand = 'JAPANESE BRANDS'
+    else if (r.style === 'IG BRANDS') r.brand = 'IG BRANDS'
+  }
+
   // Style gaps: the brand's usual style (BRAND_STYLE), else the style most of
   // that brand's own items have in column F, else ASIAN BRANDS for a small
   // Taobao / Weidian label, else OTHER, so every item has a style chip.

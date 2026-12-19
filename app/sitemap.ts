@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getCatalogue } from '@/lib/catalogue'
 import { brandPath } from '@/lib/brand-path'
-import { countBy } from '@/lib/data'
+import { brandCounts } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
 import { PRIVATE_PATHS, VIEW_PATHS } from '@/lib/sections'
 import { SITE_URL } from '@/lib/site'
@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const catalogue = await getCatalogue()
     // Brand pages with at least 3 items (smaller ones are thin pages).
-    brands = Array.from(countBy(catalogue, 'brand'))
+    brands = Array.from(brandCounts(catalogue))
       .filter(([, n]) => n >= 3)
       .map(([brand]) => ({ url: `${SITE_URL}${brandPath(brand)}`, changeFrequency: 'daily' as const, priority: 0.7 }))
     const seen = new Set<string>()

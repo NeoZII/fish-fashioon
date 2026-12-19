@@ -79,9 +79,11 @@ export function P3Menu({
         <motion.button
           type="button"
           onClick={() => onNavigate('countdown')}
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          // Slide only, no fade: the banner is the page's largest text, and a
+          // fade-in kept it invisible until the scripts ran (slow first paint).
+          initial={{ y: -20 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           aria-label={t.menu.burberryAria}
           className="xmas-ribbon group pointer-events-auto relative flex min-h-12 w-full max-w-[min(92vw,38rem)] items-center justify-center gap-3 overflow-hidden bg-destructive px-5 py-3 text-destructive-foreground shadow-[0_0_32px_-8px_var(--color-destructive)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_42px_-6px_var(--color-destructive)] active:scale-[0.98] md:min-h-14 md:px-8"
           style={{ clipPath: 'polygon(3% 0, 100% 0, 97% 100%, 0 100%)' }}

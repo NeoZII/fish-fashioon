@@ -3,10 +3,13 @@ import { notFound } from 'next/navigation'
 import { preload } from 'react-dom'
 import { cache } from 'react'
 import { Experience } from '@/components/experience'
+import { JsonLd } from '@/components/json-ld'
 import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { brandPath, brandSlug } from '@/lib/brand-path'
+import type { Product } from '@/lib/data'
 import { SITE_NAME } from '@/lib/site'
+import { brandJsonLd } from '@/lib/structured-data'
 
 // One page per brand (/brand/rick-owens): All Items with that brand picked.
 // Built on first visit and refreshed hourly, like the sitemap.
@@ -18,19 +21,30 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** The brand name and item count for a slug. Throws if the sheet is down, so that is never cached as a 404. */
-const findBrand = cache(async (slug: string): Promise<{ brand: string; count: number } | null> => {
+type BrandInfo = { brand: string; count: number; categories: string[]; newest: Product[]; intro: string }
+
+/** How many items the page lists in its structured data (kept small: the page is cached HTML). */
+const LISTED = 24
+
+/** The brand, its item count, top categories and newest items for a slug. Throws if the sheet is down, so that is never cached as a 404. */
+const findBrand = cache(async (slug: string): Promise<BrandInfo | null> => {
   const items = await getCatalogue()
   if (!items.length) throw new Error('Catalogue temporarily unavailable')
-  let brand = ''
-  let count = 0
-  for (const item of items) {
-    if (item.brand && brandSlug(item.brand) === slug) {
-      brand = item.brand
-      count++
-    }
-  }
-  return brand ? { brand, count } : null
+  const mine = items.filter((item) => item.brand && brandSlug(item.brand) === slug)
+  if (!mine.length) return null
+  const brand = mine[0].brand
+  const counts = new Map<string, number>()
+  for (const item of mine) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1)
+  const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c.toLowerCase())
+  // Newest first; the sheet order (row id) breaks ties and stands in for missing dates.
+  const newest = [...mine]
+    .sort((a, b) => (b.date_added || '').localeCompare(a.date_added || '') || Number(b.id) - Number(a.id))
+    .slice(0, LISTED)
+  const count = mine.length
+  const intro = `${count} ${brand} ${count === 1 ? 'find' : 'finds'} with direct Kakobuy links${
+    categories.length ? `, mostly ${categories.join(', ')}` : ''
+  }. New pieces added every day.`
+  return { brand, count, categories, newest, intro }
 })
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -42,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false },
     }
   const title = `${found.brand} · ${SITE_NAME}`
-  const description = `${found.count} ${found.brand} finds on Fashion Sea with direct Kakobuy links. Filter by category and style, new drops every day.`
+  const description = `${found.intro} Filter by category, search, and save favourites on Fashion Sea.`
   const path = brandPath(found.brand)
   return {
     title,
@@ -77,5 +91,14 @@ export default async function BrandPage({ params }: Props) {
   const found = await findBrand(decodeURIComponent(slug))
   if (!found) notFound()
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
-  return <Experience initialView="archive" initialBrand={found.brand} />
+  // The heading and intro are in the HTML for search engines and screen
+  // readers; the same intro shows on screen once the grid has loaded.
+  return (
+    <>
+      <JsonLd data={brandJsonLd(found.brand, brandPath(found.brand), found.intro, found.newest)} />
+      <h1 className="sr-only">{`${found.brand} finds with Kakobuy links · ${SITE_NAME}`}</h1>
+      <p className="sr-only">{found.intro}</p>
+      <Experience initialView="archive" initialBrand={found.brand} />
+    </>
+  )
 }

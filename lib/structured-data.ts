@@ -62,3 +62,30 @@ export function productJsonLd(item: Product): Record<string, unknown> {
       : {}),
   }
 }
+
+/**
+ * A brand page as a collection: its name, address and up to 24 of its newest
+ * items, so search engines see what the page lists before any script runs.
+ */
+export function brandJsonLd(brand: string, path: string, description: string, items: Product[]): Record<string, unknown> {
+  const url = `${SITE_URL}${path}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${brand} · ${SITE_NAME}`,
+    url,
+    description,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@type': 'Brand', name: brand },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${SITE_URL}${itemPath(item)}`,
+        name: item.title,
+      })),
+    },
+  }
+}

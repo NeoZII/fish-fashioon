@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/json-ld'
 import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { brandPath, brandSlug } from '@/lib/brand-path'
-import type { Product } from '@/lib/data'
+import { brandCounts, inBrand, type Product } from '@/lib/data'
 import { SITE_NAME } from '@/lib/site'
 import { brandJsonLd } from '@/lib/structured-data'
 
@@ -30,9 +30,9 @@ const LISTED = 24
 const findBrand = cache(async (slug: string): Promise<BrandInfo | null> => {
   const items = await getCatalogue()
   if (!items.length) throw new Error('Catalogue temporarily unavailable')
-  const mine = items.filter((item) => item.brand && brandSlug(item.brand) === slug)
-  if (!mine.length) return null
-  const brand = mine[0].brand
+  const brand = Array.from(brandCounts(items).keys()).find((b) => brandSlug(b) === slug)
+  if (!brand) return null
+  const mine = items.filter((item) => inBrand(item, brand))
   const counts = new Map<string, number>()
   for (const item of mine) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1)
   const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c.toLowerCase())

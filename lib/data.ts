@@ -223,9 +223,39 @@ function filtersBy(items: Product[], field: 'brand' | 'style'): string[] {
   return ['ALL', ...sorted]
 }
 
+/**
+ * Brand chips that gather a whole style: every JAPANESE item is in JAPANESE
+ * BRANDS and every IG BRANDS item in IG BRANDS, on top of its own brand chip
+ * (a Number (N)ine piece shows under both). badre's rule, 19 Dec 2026.
+ */
+export const STYLE_BRANDS: Record<string, string> = {
+  'JAPANESE BRANDS': 'JAPANESE',
+  'IG BRANDS': 'IG BRANDS',
+}
+
+/** Whether an item belongs under a Brand chip ("ALL" holds everything). */
+export function inBrand(item: Product, brand: string): boolean {
+  if (brand === 'ALL' || item.brand === brand) return true
+  const style = STYLE_BRANDS[brand]
+  return Boolean(style) && item.style === style
+}
+
+/** Items per Brand chip, style-group chips included. */
+export function brandCounts(items: Product[]): Map<string, number> {
+  const counts = countBy(items, 'brand')
+  for (const [brand, style] of Object.entries(STYLE_BRANDS)) {
+    const n = items.reduce((sum, i) => sum + (i.style === style || i.brand === brand ? 1 : 0), 0)
+    if (n) counts.set(brand, n)
+    else counts.delete(brand)
+  }
+  return counts
+}
+
 /** Brand chips, biggest brands first. */
 export function brandFilters(items: Product[]): string[] {
-  return filtersBy(items, 'brand')
+  const counts = brandCounts(items)
+  const sorted = Array.from(counts.keys()).sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))
+  return ['ALL', ...sorted]
 }
 
 /** Style chips (column F groups), biggest first, OTHER always last. */

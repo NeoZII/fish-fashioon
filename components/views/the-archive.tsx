@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { categoryFilters, brandFilters, styleFilters, type Product } from '@/lib/data'
+import { categoryFilters, brandFilters, inBrand, styleFilters, type Product } from '@/lib/data'
 import { brandPath } from '@/lib/brand-path'
 import { VIEW_PATHS } from '@/lib/sections'
 import { ViewShell } from '@/components/view-shell'
@@ -55,7 +55,7 @@ export function TheArchive({
     return searchItems(items, query).filter(
       (i) =>
         (category === 'ALL' || i.category === category) &&
-        (brand === 'ALL' || i.brand === brand) &&
+        inBrand(i, brand) &&
         (style === 'ALL' || i.style === style),
     )
   }, [items, category, brand, style, query])
@@ -74,7 +74,7 @@ export function TheArchive({
     const counts = new Map<string, number>()
     let n = 0
     for (const i of items) {
-      if (i.brand !== brand) continue
+      if (!inBrand(i, brand)) continue
       n++
       if (i.category) counts.set(i.category, (counts.get(i.category) ?? 0) + 1)
     }

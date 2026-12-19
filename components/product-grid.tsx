@@ -528,3 +528,28 @@ function ReportModal({
     </AnimatePresence>
   )
 }
+
+/**
+ * Placeholder cards shown while the catalogue downloads, so a grid page shows
+ * its title, filters and layout at once instead of a full-screen spinner.
+ * Plain CSS (no animation library), same card shape as ProductCard.
+ */
+export function GridSkeleton({ count = 8 }: { count?: number }) {
+  const t = useT()
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">{t.common.loadingSr}</span>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4" aria-hidden>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="flex flex-col overflow-hidden rounded-md border border-border bg-card">
+            <div className="aspect-[4/5] animate-pulse bg-muted" />
+            <div className="flex flex-col gap-2 p-3">
+              <div className="h-3 w-4/5 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

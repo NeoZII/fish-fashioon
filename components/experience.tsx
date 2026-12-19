@@ -153,11 +153,17 @@ export function Experience({
         {view === 'menu' && (
           <P3Menu onNavigate={navigate} items={globalItems} onWhatsNew={openGuide} whatsNewUnseen={guideUnseen} />
         )}
-        {view === 'drops' && (loading ? <LoadingScreen /> : <LatestDrops items={globalItems} onBack={back} />)}
+        {view === 'drops' && <LatestDrops items={globalItems} loading={loading} onBack={back} />}
         {view === 'trending' && <Trending items={globalItems} loading={loading} onBack={back} />}
-        {view === 'archive' && (loading ? <LoadingScreen /> : (
-          <TheArchive items={globalItems} onBack={back} initialBrand={initialBrand} onBrandChange={setArchiveBrand} />
-        ))}
+        {view === 'archive' && (
+          <TheArchive
+            items={globalItems}
+            loading={loading}
+            onBack={back}
+            initialBrand={initialBrand}
+            onBrandChange={setArchiveBrand}
+          />
+        )}
         {view === 'sellers' && (loading ? <LoadingScreen /> : <Sellers items={globalItems} onBack={back} />)}
         {view === 'manifesto' && <Manifesto onBack={back} />}
         {view === 'socials' && <Socials onBack={back} />}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { type Product } from '@/lib/data'
-import { cleanCatalogue } from '@/lib/clean-catalogue'
+import { trustCatalogue } from '@/lib/clean-catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { FX_HEADER } from '@/lib/money'
 import { setRates } from '@/lib/prefs'
@@ -33,7 +33,7 @@ async function fetchOnce(signal: AbortSignal): Promise<Product[]> {
   } catch {
     // Missing/garbled rates header: keep the fallback rates.
   }
-  return cleanCatalogue(await res.json())
+  return trustCatalogue(await res.json())
 }
 
 /**

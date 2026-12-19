@@ -148,3 +148,37 @@ export function cleanCatalogue(raw: unknown): Product[] {
   })
   return out
 }
+
+/**
+ * Browser side: /api/catalogue already ran every row through cleanCatalogue
+ * on the server, so here only the shape is checked (no URL parsing or key
+ * hashing again: that was ~20-30 ms of main-thread work per page load, x4 on
+ * phones). Links must still be http(s), so a bad value can never become a
+ * javascript: link.
+ */
+export function trustCatalogue(raw: unknown): Product[] {
+  if (!Array.isArray(raw)) return []
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const out: Product[] = []
+  for (const row of raw) {
+    const r = (row ?? {}) as Record<string, unknown>
+    const title = str(r.title)
+    const link = str(r.link)
+    const key = str(r.key)
+    if (!title || !key || !/^https?:\/\//i.test(link)) continue
+    out.push({
+      id: str(r.id),
+      title,
+      link,
+      image: str(r.image),
+      category: str(r.category),
+      brand: str(r.brand),
+      style: str(r.style),
+      price: str(r.price),
+      seller: str(r.seller),
+      date_added: str(r.date_added),
+      key,
+    })
+  }
+  return out
+}

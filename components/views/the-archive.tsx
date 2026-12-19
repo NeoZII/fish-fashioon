@@ -9,7 +9,7 @@ import { searchItems } from '@/lib/search'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
 import { SearchBar } from '@/components/search-bar'
-import { ProductGrid } from '@/components/product-grid'
+import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 
@@ -18,9 +18,12 @@ export function TheArchive({
   onBack,
   initialBrand = 'ALL',
   onBrandChange,
+  loading = false,
 }: {
   items: Product[]
   onBack: () => void
+  /** Catalogue still downloading: title and filters show, the grid is a placeholder. */
+  loading?: boolean
   /** Pre-selected brand when opened from a brand page (/brand/rick-owens). */
   initialBrand?: string
   /** Told about every brand change (the tab title shows the brand). */
@@ -155,7 +158,9 @@ export function TheArchive({
     >
       <div className="mb-8 flex items-end justify-between gap-4">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
-          {brandInfo
+          {loading ? (
+            <span className="block h-4 w-72 max-w-full animate-pulse rounded bg-muted" aria-hidden />
+          ) : brandInfo
             ? t.archive.brandIntro(
                 brand,
                 brandInfo.n,
@@ -163,11 +168,16 @@ export function TheArchive({
               )
             : t.archive.intro(items.length)}
         </p>
-        <span className="shrink-0 font-mono text-xs tabular-nums text-secondary">
-          {filtered.length < 10 ? '0' : ''}
-          {t.common.items(filtered.length)}
-        </span>
+        {!loading && (
+          <span className="shrink-0 font-mono text-xs tabular-nums text-secondary">
+            {filtered.length < 10 ? '0' : ''}
+            {t.common.items(filtered.length)}
+          </span>
+        )}
       </div>
+      {loading ? (
+        <GridSkeleton />
+      ) : (
       <ProductGrid
         items={filtered}
         accent="secondary"
@@ -176,6 +186,7 @@ export function TheArchive({
         showShuffle={!query}
         emptyMessage={query ? t.common.noItemsFound : t.common.emptyDrawer}
       />
+      )}
     </ViewShell>
   )
 }

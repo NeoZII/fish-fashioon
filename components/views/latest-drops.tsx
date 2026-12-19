@@ -7,11 +7,20 @@ import { categoryFilters, brandFilters, inBrand, recentItems, type Product } fro
 import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
-import { ProductGrid } from '@/components/product-grid'
+import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 
-export function LatestDrops({ items, onBack }: { items: Product[]; onBack: () => void }) {
+export function LatestDrops({
+  items,
+  onBack,
+  loading = false,
+}: {
+  items: Product[]
+  onBack: () => void
+  /** Catalogue still downloading: the grid is a placeholder. */
+  loading?: boolean
+}) {
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>('ALL')
   const t = useT()
@@ -97,13 +106,15 @@ export function LatestDrops({ items, onBack }: { items: Product[]; onBack: () =>
             <CalendarDays className="size-4" aria-hidden />
             {t.week.latestLink}
           </Link>
-          <span className="font-mono text-xs tabular-nums text-primary">
-            {latest.length < 10 ? '0' : ''}
-            {t.common.newCount(latest.length)}
-          </span>
+          {!loading && (
+            <span className="font-mono text-xs tabular-nums text-primary">
+              {latest.length < 10 ? '0' : ''}
+              {t.common.newCount(latest.length)}
+            </span>
+          )}
         </div>
       </div>
-      <ProductGrid items={latest} accent="primary" shuffleItems={false} />
+      {loading ? <GridSkeleton /> : <ProductGrid items={latest} accent="primary" shuffleItems={false} />}
     </ViewShell>
   )
 }

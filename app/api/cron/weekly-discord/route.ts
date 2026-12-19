@@ -1,4 +1,5 @@
 import { SIGNUP_URL } from '@/lib/buy-gate-url'
+import { COUPON_VALUE } from '@/lib/i18n'
 import { claimOnce, releaseOnce } from '@/lib/clicks'
 import type { Product } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
@@ -66,7 +67,7 @@ function buildPost(weekId: string, data: NonNullable<Awaited<ReturnType<typeof g
     '',
     `👉 **[See all ${items.length} finds of week ${week.week}](${weekUrl})**`,
     '',
-    `🎟️ New to Kakobuy? Get **$400+ in coupons**: ${SIGNUP_URL}`,
+    `🎟️ New to Kakobuy? Get **$${COUPON_VALUE}+ in coupons**: ${SIGNUP_URL}`,
     'Shipping codes: **Fashionsea** −20% · **seafinds** −$15',
   ].join('\n')
 
@@ -93,6 +94,11 @@ function buildPost(weekId: string, data: NonNullable<Awaited<ReturnType<typeof g
 }
 
 export async function GET(req: Request) {
+  // With CRON_SECRET set in Vercel, only Vercel Cron (which sends it) may call this.
+  const secret = process.env.CRON_SECRET
+  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
+    return Response.json({ ok: false, reason: 'unauthorized' }, { status: 401 })
+  }
   const dry = new URL(req.url).searchParams.get('dry') === '1'
   const week = currentWeek()
   const data = await getWeekData(week.id)

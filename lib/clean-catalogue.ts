@@ -120,13 +120,31 @@ export function cleanProduct(row: unknown, index: number): Product | null {
   }
 }
 
-/** Normalize the whole feed, dropping rows without a title or a valid link. */
+/**
+ * Normalize the whole feed, dropping rows without a title or a valid link.
+ *
+ * Some rows share one buy link and title on purpose (one row per colourway,
+ * each with its own photo). They would all get the same key, so tapping the
+ * second card opened the first one's page and a favourite saved them all.
+ * The first row keeps the plain key (old links keep working); each later
+ * one gets a key that also hashes its photo, and a counter if even that
+ * repeats (a true duplicate row).
+ */
 export function cleanCatalogue(raw: unknown): Product[] {
   if (!Array.isArray(raw)) return []
   const out: Product[] = []
+  const used = new Set<string>()
   raw.forEach((row, i) => {
     const product = cleanProduct(row, i)
-    if (product) out.push(product)
+    if (!product) return
+    if (used.has(product.key)) {
+      const base = `${product.title}|${product.image}`
+      let key = itemKey(product.link, base)
+      for (let n = 1; used.has(key); n++) key = itemKey(product.link, `${base}|${n}`)
+      product.key = key
+    }
+    used.add(product.key)
+    out.push(product)
   })
   return out
 }

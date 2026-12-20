@@ -49,7 +49,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   const title = clip(latinOnly(item?.title ?? 'Fashion Sea'), 72) || 'Fashion Sea find'
   const titleSize = title.length <= 24 ? 78 : title.length <= 44 ? 64 : 52
-  const brand = latinOnly(item?.brand ?? '')
+  const brand = latinOnly(item?.label || item?.brand || '')
   const category = latinOnly(item?.category ?? '')
   const price = item ? parsePrice(item.price) : { usd: '', cny: null }
   const usd = /\d/.test(price.usd) ? price.usd : ''

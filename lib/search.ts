@@ -62,7 +62,7 @@ function indexFor(items: Product[]): Map<Product, Indexed> {
   if (index) return index
   index = new Map()
   for (const item of items) {
-    const joined = normalize(`${item.title} ${item.brand} ${item.style} ${item.seller} ${item.category}`)
+    const joined = normalize(`${item.title} ${item.label ?? ''} ${item.brand} ${item.style} ${item.seller} ${item.category}`)
     const words = joined.split(' ').filter(Boolean)
     const pairs: string[] = []
     for (let i = 0; i < words.length - 1; i++) pairs.push(words[i] + words[i + 1])

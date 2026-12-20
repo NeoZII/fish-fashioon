@@ -46,7 +46,7 @@ export function productJsonLd(item: Product): Record<string, unknown> {
     name: item.title,
     url,
     ...(item.image ? { image: [item.image] } : {}),
-    ...(item.brand ? { brand: { '@type': 'Brand', name: item.brand } } : {}),
+    ...(item.brand ? { brand: { '@type': 'Brand', name: item.label || item.brand } } : {}),
     ...(item.category ? { category: item.category } : {}),
     ...(price
       ? {

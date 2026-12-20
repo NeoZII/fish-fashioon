@@ -14,7 +14,7 @@ export function similarItems(items: Product[], item: Product, limit = 8): Produc
     .filter((p) => p.category === item.category && p.category !== '')
     .map((p) => ({
       p,
-      score: (p.brand && p.brand === item.brand ? 2 : 0) + (p.seller && p.seller === item.seller ? 1 : 0),
+      score: (p.brand && p.brand === item.brand && p.label === item.label ? 2 : 0) + (p.seller && p.seller === item.seller ? 1 : 0),
     }))
     .sort((a, b) => b.score - a.score || ts(b.p) - ts(a.p))
     .map(({ p }) => p)

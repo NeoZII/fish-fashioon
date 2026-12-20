@@ -368,7 +368,7 @@ function ProductCard({
 
         <div className="flex flex-1 flex-col gap-1 p-3" style={{ transform: 'translateZ(24px)' }}>
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            {product.brand}
+            {product.label || product.brand}
           </span>
           <h3 className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
             <Link href={itemPath(product)} prefetch={false} className="hover:text-primary">

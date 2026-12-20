@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const price = parsePrice(item.price)
   const priceText = [price.usd, price.cny].filter(Boolean).join(' / ')
-  const kind = [item.brand, item.category].filter(Boolean).join(' · ')
+  const kind = [item.label || item.brand, item.category].filter(Boolean).join(' · ')
   const title = `${item.title} · ${SITE_NAME}`
   const description = [priceText, kind, 'Buy it with Kakobuy, find more on Fashion Sea.'].filter(Boolean).join(' · ')
   const path = itemPath(item)

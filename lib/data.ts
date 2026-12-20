@@ -141,6 +141,8 @@ export type Product = {
   brand: string
   /** Style group from column F (ARCHIVE, JAPANESE, ASIAN BRANDS…). '' if none. */
   style: string
+  /** Small label's own name when its brand chip is a group (ASIAN BRANDS). */
+  label?: string
   price: string
   seller: string
   date_added: string

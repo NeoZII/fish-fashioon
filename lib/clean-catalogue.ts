@@ -113,6 +113,7 @@ export function cleanProduct(row: unknown, index: number): Product | null {
     // Already split into real brand + style on the server (lib/brands.ts).
     brand: squash(r.brand).toUpperCase(),
     style: squash(r.style).toUpperCase(),
+    ...(squash(r.label) ? { label: squash(r.label).toUpperCase() } : {}),
     price: cleanPrice(r.price),
     seller: squash(r.seller).toUpperCase(),
     date_added: squash(r.date_added),
@@ -174,6 +175,7 @@ export function trustCatalogue(raw: unknown): Product[] {
       category: str(r.category),
       brand: str(r.brand),
       style: str(r.style),
+      ...(str(r.label) ? { label: str(r.label) } : {}),
       price: str(r.price),
       seller: str(r.seller),
       date_added: str(r.date_added),

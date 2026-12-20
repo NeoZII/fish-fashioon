@@ -305,6 +305,41 @@ const LABELS: [string, ...string[]][] = [
   ['SNAPLOOK', 'snaplook'],
 ]
 
+/**
+ * Labels in LABELS that keep a brand chip of their own instead of going under
+ * ASIAN BRANDS: column F files them as IG BRANDS or JAPANESE (those groups
+ * have their own chip already), or they are not Asian.
+ */
+const OWN_CHIP = new Set([
+  // IG BRANDS
+  'FYREDWRLD', 'PEACE IN WAR', 'NO FAITH STUDIOS', 'VESCARTES', 'IHATESTARS', 'FIVEKOH',
+  'DROLAND MILLER', 'HCW', 'FORGETRAVEN',
+  // JAPANESE
+  'BEAUTY:BEAST', 'ALICE AUAA', '20471120', 'KMRII', 'HYOMA', 'BLACK PEACE NOW', 'NUTO', 'GUNDA',
+  // American
+  '424', 'HOOD BY AIR',
+])
+
+/** Names in LABELS that are really music merch: filed under the MERCH chip. */
+const MERCH_LABELS = new Set(['1C34', 'FAKEMINK', 'DKNT', 'BLEOOD', 'KANKAN'])
+/** Names in LABELS that get no brand chip at all (style OTHER). */
+const NO_CHIP_LABELS = new Set(['NFS'])
+
+/** The one brand chip for small Asian labels (badre's rule, 20 Dec 2026). */
+export const ASIAN_BRANDS = 'ASIAN BRANDS'
+
+/**
+ * Labels shown under the ASIAN BRANDS chip instead of a chip each: every
+ * label above except the ones listed just before, plus Asian names in BRANDS.
+ * A new line in LABELS lands here by default.
+ */
+const ASIAN_LABELS = new Set([
+  ...LABELS.map(([name]) => name).filter(
+    (name) => !OWN_CHIP.has(name) && !MERCH_LABELS.has(name) && !NO_CHIP_LABELS.has(name),
+  ),
+  'THUG CLUB',
+])
+
 export type BrandStyle = { brand: string; style: string; category?: string }
 
 /** Lowercase, accents removed, curly quotes straightened. */
@@ -513,6 +548,25 @@ export function applyBrands(raw: unknown): unknown {
     r.style =
       (r.brand && (BRAND_STYLE[r.brand] || mostlyOne(r.brand) || (LABEL_NAMES.has(r.brand) ? 'ASIAN BRANDS' : ''))) ||
       OTHER_STYLE
+  }
+
+  // Chip regrouping (after styles, so each label still gets its usual style):
+  // small Asian labels go under one ASIAN BRANDS chip and keep their name in
+  // `label`; music merch goes under MERCH; unbranded ASIAN BRANDS items join
+  // the ASIAN BRANDS chip like JAPANESE / IG BRANDS above.
+  for (const r of rows as (Record<string, unknown> & BrandStyle & { label?: string })[]) {
+    if (MERCH_LABELS.has(r.brand)) {
+      r.brand = 'MERCH'
+      r.style = OTHER_STYLE
+    } else if (NO_CHIP_LABELS.has(r.brand)) {
+      r.brand = ''
+      r.style = OTHER_STYLE
+    } else if (ASIAN_LABELS.has(r.brand)) {
+      r.label = r.brand
+      r.brand = ASIAN_BRANDS
+    } else if (!r.brand && r.style === 'ASIAN BRANDS') {
+      r.brand = ASIAN_BRANDS
+    }
   }
   return rows
 }

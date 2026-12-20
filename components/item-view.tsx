@@ -114,7 +114,7 @@ export function ItemView({
                 href={brandPath(item.brand)}
                 className="self-start font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
               >
-                {item.brand}
+                {item.label ? `${item.label} · ${item.brand}` : item.brand}
               </Link>
             )}
             <h1 className="mt-2 font-display text-4xl italic leading-[0.95] tracking-wide text-foreground text-balance md:text-6xl">
@@ -186,7 +186,7 @@ export function ItemView({
                     </div>
                     <div className="flex flex-1 flex-col gap-1 p-3">
                       <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                        {p.brand}
+                        {p.label || p.brand}
                       </span>
                       <span className="font-display text-sm italic leading-tight tracking-wide text-foreground line-clamp-2">
                         {p.title}

@@ -235,9 +235,26 @@ export const STYLE_BRANDS: Record<string, string> = {
   'IG BRANDS': 'IG BRANDS',
 }
 
+/**
+ * Japanese brands that keep their own chip and also show, with all their
+ * items, under JAPANESE BRANDS (badre's rule, 20 Dec 2026). Smaller Japanese
+ * labels are filed under JAPANESE BRANDS only (lib/brands.ts).
+ */
+const JAPANESE_BOTH = new Set([
+  'BEAUTY:BEAST',
+  'NUMBER (N)INE',
+  'IF SIX WAS NINE',
+  'UNDERCOVER',
+  'HYSTERIC GLAMOUR',
+  'BAPE',
+  'LGB',
+  '14TH ADDICTION',
+])
+
 /** Whether an item belongs under a Brand chip ("ALL" holds everything). */
 export function inBrand(item: Product, brand: string): boolean {
   if (brand === 'ALL' || item.brand === brand) return true
+  if (brand === 'JAPANESE BRANDS' && JAPANESE_BOTH.has(item.brand)) return true
   const style = STYLE_BRANDS[brand]
   return Boolean(style) && item.style === style
 }
@@ -246,7 +263,7 @@ export function inBrand(item: Product, brand: string): boolean {
 export function brandCounts(items: Product[]): Map<string, number> {
   const counts = countBy(items, 'brand')
   for (const [brand, style] of Object.entries(STYLE_BRANDS)) {
-    const n = items.reduce((sum, i) => sum + (i.style === style || i.brand === brand ? 1 : 0), 0)
+    const n = items.reduce((sum, i) => sum + (inBrand(i, brand) ? 1 : 0), 0)
     if (n) counts.set(brand, n)
     else counts.delete(brand)
   }

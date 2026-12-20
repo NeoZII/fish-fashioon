@@ -48,7 +48,7 @@ const BRANDS: [string, ...string[]][] = [
   ['CHROME HEARTS', 'chrome hearts', 'chromehearts', 'chrome', 'ch'],
   ['ERD', 'enfants riches deprimes', 'enfants riches', 'erd'],
   ['CHRISTIAN LOUBOUTIN', 'christian louboutin', 'louboutin'],
-  ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'd&g'],
+  ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'dolce gabana', 'd&g'],
   ['RAF SIMONS', 'raf simons', 'ref simons', 'raf'],
   ['JUNYA WATANABE', 'junya watanabe', 'junya'],
   ['COMME DES GARCONS', 'comme des garcons', 'comme des garçons', 'cdg'],
@@ -80,7 +80,7 @@ const BRANDS: [string, ...string[]][] = [
   ['FENDI', 'fendi'],
   ['HERMES', 'hermes', 'hermès'],
   ['CHANEL', 'chanel'],
-  ['ALEXANDER MCQUEEN', 'alexander mcqueen', 'mcqueen'],
+  ['ALEXANDER MCQUEEN', 'alexander mcqueen', 'alexander mcqueens', 'mcqueen'],
   ['GOYARD', 'goyard'],
   ['MOSCHINO', 'moschino'],
   ['THOM BROWNE', 'thom browne'],
@@ -97,7 +97,7 @@ const BRANDS: [string, ...string[]][] = [
   ['CAROL CHRISTIAN POELL', 'carol christian poell', 'ccp'],
   ['BORIS BIDJAN SABERI', 'boris bidjan saberi', 'bbs'],
   ['GUIDI', 'guidi'],
-  ['ANN DEMEULEMEESTER', 'ann demeulemeester'],
+  ['ANN DEMEULEMEESTER', 'ann demeulemeester', 'anne demeulemeester'],
   ['JADED LONDON', 'jaded london'],
   ['ED HARDY', 'ed hardy'],
   ['TRUE RELIGION', 'true religion'],
@@ -119,7 +119,7 @@ const BRANDS: [string, ...string[]][] = [
   ['FEAR OF GOD', 'fear of god', 'fog essentials'],
   ['STONE ISLAND', 'stone island'],
   ['CP COMPANY', 'c.p. company', 'cp company'],
-  ["ARC'TERYX", "arc'teryx", 'arcteryx'],
+  ["ARC'TERYX", "arc'teryx", 'arcteryx', 'arteryx'],
   ['THE NORTH FACE', 'the north face', 'north face', 'tnf'],
   ['CARHARTT', 'carhartt'],
   ['HUMAN MADE', 'human made'],
@@ -144,7 +144,7 @@ const BRANDS: [string, ...string[]][] = [
   ['SALOMON', 'salomon'],
   ['CONVERSE', 'converse'],
   ['VANS', 'vans'],
-  ['TIMBERLAND', 'timberland'],
+  ['TIMBERLAND', 'timberland', 'timberlands'],
   ['DR. MARTENS', 'dr. martens', 'dr martens', 'doc martens'],
   ['UGG', 'ugg'],
   ['SAUCONY', 'saucony'],
@@ -176,7 +176,7 @@ const BRANDS: [string, ...string[]][] = [
   // Anime / collectibles
   ['POKEMON', 'pokemon', 'pokémon', 'pok mon'],
   ['POP MART', 'pop mart', 'popmart'],
-  ['CHAINSAW MAN', 'chainsaw man'],
+  ['CHAINSAW MAN', 'chainsaw man', 'chinasawman'],
   ['DRAGON BALL', 'dragon ball', 'dragonball'],
   ['BERSERK', 'berserk'],
   ['YU-GI-OH', 'yu-gi-oh', 'yugioh'],
@@ -193,7 +193,7 @@ const LABELS: [string, ...string[]][] = [
   ['ARTIEMASTER', 'artiemaster', 'artie'],
   ['KLICK CLAK', 'klick clak', 'klickclak'],
   ['FYREDWRLD', 'fyredwrld'],
-  ['PEACE IN WAR', 'peace in war', 'peaceinwar'],
+  ['PEACE IN WAR', 'peace in war', 'peaceinwar', 'peaceandwar'],
   ['PAIKI', 'paiki', 'paki cyrus'],
   ['JCAESAR', 'jcaesar'],
   ['NO E MOSEN', 'no e mosen', 'no emosen', 'emosen'],
@@ -239,10 +239,10 @@ const LABELS: [string, ...string[]][] = [
   ['UCANTBELIKEME', 'ucantbelikeme'],
   ['SECONART', 'seconart'],
   ['20471120', '20471120', 'hyoma'],
-  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast', 'b:b'],
+  ['BEAUTY:BEAST', 'beauty:beast', 'beauty: beast', 'beauty beast', 'b:b'],
   ['CHAI', 'chai'],
   ['VAMHRT', 'vamhrt', 'vmhr'],
-  ['DUALPERSONALITY', 'dualpersonality'],
+  ['DUALPERSONALITY', 'dualpersonality', 'dual personality'],
   ['NFS', 'nfs'],
   ['LCE', 'lce'],
   ['4AM', '4am'],
@@ -300,7 +300,7 @@ const LABELS: [string, ...string[]][] = [
   ['GUNDA', 'gunda'],
   ['SERAPH', 'seraph'],
   ['FOURTH3EX', 'fourth3ex'],
-  ['FORGETRAVEN', 'forgetraven'],
+  ['FORGETRAVEN', 'forgetraven', 'forget raven'],
   ['MOOPIE', 'moopie'],
   ['NIGHT LAB', 'night lab'],
   ['SNAPLOOK', 'snaplook'],
@@ -312,10 +312,24 @@ const LABELS: [string, ...string[]][] = [
  * have their own chip already), or they are not Asian.
  */
 const OWN_CHIP = new Set([
-  // JAPANESE
-  'BEAUTY:BEAST', 'ALICE AUAA', '20471120', 'KMRII', 'BLACK PEACE NOW', 'NUTO', 'GUNDA',
+  // Japanese, also under JAPANESE BRANDS (JAPANESE_BOTH in lib/data.ts)
+  'BEAUTY:BEAST',
   // American
   '424', 'HOOD BY AIR',
+])
+
+/** The brand chip that gathers Japanese labels (see STYLE_BRANDS in lib/data.ts). */
+export const JAPANESE_BRANDS = 'JAPANESE BRANDS'
+
+/**
+ * Japanese labels shown under the JAPANESE BRANDS chip instead of a chip each
+ * (badre's rule, 20 Dec 2026). They keep their name in `label`. The bigger
+ * ones that keep their own chip as well are JAPANESE_BOTH in lib/data.ts.
+ */
+const JAPANESE_LABELS = new Set([
+  'ALICE AUAA', '20471120', 'NE-NET', 'KMRII', 'BLACK PEACE NOW', 'NUTO', 'GUNDA', 'SHARE SPIRIT',
+  'BLACKMEANS', 'H.NAOTO', 'COMME DES GARCONS', 'JUNYA WATANABE', 'YOHJI YAMAMOTO', 'JULIUS',
+  'THE SOLOIST', 'KAPITAL', 'MASTERMIND JAPAN', 'HUMAN MADE', 'MIHARA YASUHIRO',
 ])
 
 /** The one brand chip for small Instagram labels (badre's rule, 20 Dec 2026). */
@@ -348,7 +362,11 @@ export const ASIAN_BRANDS = 'ASIAN BRANDS'
 const ASIAN_LABELS = new Set([
   ...LABELS.map(([name]) => name).filter(
     (name) =>
-      !OWN_CHIP.has(name) && !IG_LABELS.has(name) && !MERCH_LABELS.has(name) && !NO_CHIP_LABELS.has(name),
+      !OWN_CHIP.has(name) &&
+      !IG_LABELS.has(name) &&
+      !JAPANESE_LABELS.has(name) &&
+      !MERCH_LABELS.has(name) &&
+      !NO_CHIP_LABELS.has(name),
   ),
   'THUG CLUB',
 ])
@@ -564,7 +582,7 @@ export function applyBrands(raw: unknown): unknown {
   }
 
   // Chip regrouping (after styles, so each label still gets its usual style):
-  // small Asian / Instagram labels go under one ASIAN BRANDS / IG BRANDS chip
+  // small Asian / Instagram / Japanese labels go under one group chip
   // and keep their name in `label`; music merch goes under MERCH; unbranded ASIAN BRANDS items join
   // the ASIAN BRANDS chip like JAPANESE / IG BRANDS above.
   for (const r of rows as (Record<string, unknown> & BrandStyle & { label?: string })[]) {
@@ -574,6 +592,9 @@ export function applyBrands(raw: unknown): unknown {
     } else if (NO_CHIP_LABELS.has(r.brand)) {
       r.brand = ''
       r.style = OTHER_STYLE
+    } else if (JAPANESE_LABELS.has(r.brand)) {
+      r.label = r.brand
+      r.brand = JAPANESE_BRANDS
     } else if (IG_LABELS.has(r.brand)) {
       r.label = r.brand
       r.brand = IG_BRANDS

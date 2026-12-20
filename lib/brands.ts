@@ -40,16 +40,16 @@ const STYLE_GROUPS: Record<string, string> = {
 const BRANDS: [string, ...string[]][] = [
   // Archive / designer
   ['RICK OWENS', 'rick owens', 'rickowens', 'drkshdw', 'ro', 'rick'],
-  ['BALENCIAGA', 'balenciaga', 'balenci'],
+  ['BALENCIAGA', 'balenciaga', 'balenci', 'blcg'],
   ['NUMBER (N)INE', 'number (n)ine', 'number nine', 'numbernine', 'number 9', 'n(n)'],
   ['DIOR', 'dior homme', 'christian dior', 'dior'],
   ['UNDERCOVER', 'undercover', 'undercoverism', 'ucov'],
   ['MAISON MARGIELA', 'maison margiela', 'margiela', 'mm6'],
-  ['CHROME HEARTS', 'chrome hearts', 'chromehearts', 'chrome'],
+  ['CHROME HEARTS', 'chrome hearts', 'chromehearts', 'chrome', 'ch'],
   ['ERD', 'enfants riches deprimes', 'enfants riches', 'erd'],
   ['CHRISTIAN LOUBOUTIN', 'christian louboutin', 'louboutin'],
   ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'd&g'],
-  ['RAF SIMONS', 'raf simons', 'raf'],
+  ['RAF SIMONS', 'raf simons', 'ref simons', 'raf'],
   ['JUNYA WATANABE', 'junya watanabe', 'junya'],
   ['COMME DES GARCONS', 'comme des garcons', 'comme des garçons', 'cdg'],
   ['YOHJI YAMAMOTO', 'yohji yamamoto', 'yohji'],
@@ -59,11 +59,11 @@ const BRANDS: [string, ...string[]][] = [
   ['JEREMY SCOTT', 'jeremy scott'],
   ['JEAN PAUL GAULTIER', 'jean paul gaultier', 'gaultier', 'jpg'],
   ['HELMUT LANG', 'helmut lang'],
-  ['IF SIX WAS NINE', 'if six was nine', 'ifsixwasnine'],
+  ['IF SIX WAS NINE', 'if six was nine', 'ifsixwasnine', 'i6w9'],
   ['14TH ADDICTION', '14th addiction'],
   ['LGB', 'le grande bleu', 'l.g.b.', 'l.g.b', 'lgb'],
   ['KAPITAL', 'kapital'],
-  ['VETEMENTS', 'vetements'],
+  ['VETEMENTS', 'vetements', 'vtm'],
   ['GUCCI', 'gucci'],
   ['PRADA', 'prada'],
   ['LOUIS VUITTON', 'louis vuitton', 'vuitton', 'lv'],
@@ -75,7 +75,7 @@ const BRANDS: [string, ...string[]][] = [
   ['CANADA GOOSE', 'canada goose'],
   ['MIU MIU', 'miu miu'],
   ['BOTTEGA VENETA', 'bottega veneta', 'bottega'],
-  ['LOEWE', 'loewe'],
+  ['LOEWE', 'loewe', 'loe'],
   ['VERSACE', 'versace'],
   ['FENDI', 'fendi'],
   ['HERMES', 'hermes', 'hermès'],
@@ -93,7 +93,7 @@ const BRANDS: [string, ...string[]][] = [
   ['THE SOLOIST', 'takahiromiyashita', 'the soloist', 'soloist'],
   ['GOSHA RUBCHINSKIY', 'gosha rubchinskiy', 'gosha'],
   ['MARTINE ROSE', 'martine rose', 'martin rose'],
-  ['JULIUS', 'julius'],
+  ['JULIUS', 'julius', 'julius7', 'julius_7'],
   ['CAROL CHRISTIAN POELL', 'carol christian poell', 'ccp'],
   ['BORIS BIDJAN SABERI', 'boris bidjan saberi', 'bbs'],
   ['GUIDI', 'guidi'],
@@ -153,7 +153,7 @@ const BRANDS: [string, ...string[]][] = [
   ['BALMAIN', 'balmain'],
   ['LEMAIRE', 'lemaire'],
   ['MARNI', 'marni'],
-  ['OUR LEGACY', 'our legacy'],
+  ['OUR LEGACY', 'our legacy', 'ourlegacy'],
   ['GOLDEN GOOSE', 'golden goose'],
   ['MAGLIANO', 'magliano'],
   ['MASTERMIND JAPAN', 'mastermind japan', 'mastermind world'],
@@ -164,6 +164,8 @@ const BRANDS: [string, ...string[]][] = [
   ['SHARE SPIRIT', 'share spirit'],
   ['WHO DECIDES WAR', 'who decides war'],
   ['MSCHF', 'mschf'],
+  ['YORI SPORT', 'yori sport'],
+  ['GREER STREET', 'greer street'],
   ['NE-NET', 'ne-net', 'ne net'],
   ['BLACKMEANS', 'blackmeans', 'black means'],
   ['H.NAOTO', 'h.naoto', 'h naoto'],
@@ -220,7 +222,6 @@ const LABELS: [string, ...string[]][] = [
   ['CSONLINE', 'csonline'],
   ['COMPLETE99', 'complete99'],
   ['STAWJN', 'stawjn'],
-  ['HYOMA', 'hyoma'],
   ['TRYTHM CLUB', 'trythm club', 'trythmclub'],
   ['ALICE AUAA', 'alice auaa'],
   ['SMOKEDOPE2016', 'smokedope2016'],
@@ -237,10 +238,10 @@ const LABELS: [string, ...string[]][] = [
   ['SICK IT RAIN', 'sick it rain'],
   ['UCANTBELIKEME', 'ucantbelikeme'],
   ['SECONART', 'seconart'],
-  ['20471120', '20471120'],
-  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast'],
+  ['20471120', '20471120', 'hyoma'],
+  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast', 'b:b'],
   ['CHAI', 'chai'],
-  ['VAMHRT', 'vamhrt'],
+  ['VAMHRT', 'vamhrt', 'vmhr'],
   ['DUALPERSONALITY', 'dualpersonality'],
   ['NFS', 'nfs'],
   ['LCE', 'lce'],
@@ -266,7 +267,7 @@ const LABELS: [string, ...string[]][] = [
   ['KMRII', 'kmrii'],
   ['GOJOYINN', 'gojoyinn', 'gojoyjinni'],
   ['REBEL WAVE', 'rebel wave'],
-  ['DROLAND MILLER', 'droland miller'],
+  ['DROLAND MILLER', 'droland miller', 'drolland miller'],
   ['HISIDEA', 'hisidea'],
   ['HOOD BY AIR', 'hood by air', 'hba'],
   ['BIZZCUT', 'bizzcut'],
@@ -291,7 +292,7 @@ const LABELS: [string, ...string[]][] = [
   ['DKNT', 'dknt'],
   ['7SEVEN1', '7seven1'],
   ['4UREYEZ', '4ureyez'],
-  ['HCW', 'hcw'],
+  ['HCW', 'hcw', 'heavencanwait', 'heaven can wait'],
   ['FEAR4FREE', 'fear4free'],
   ['XREPEAT', 'xrepeat'],
   ['TAILANG', 'tailang'],
@@ -311,13 +312,24 @@ const LABELS: [string, ...string[]][] = [
  * have their own chip already), or they are not Asian.
  */
 const OWN_CHIP = new Set([
-  // IG BRANDS
-  'FYREDWRLD', 'PEACE IN WAR', 'NO FAITH STUDIOS', 'VESCARTES', 'IHATESTARS', 'FIVEKOH',
-  'DROLAND MILLER', 'HCW', 'FORGETRAVEN',
   // JAPANESE
-  'BEAUTY:BEAST', 'ALICE AUAA', '20471120', 'KMRII', 'HYOMA', 'BLACK PEACE NOW', 'NUTO', 'GUNDA',
+  'BEAUTY:BEAST', 'ALICE AUAA', '20471120', 'KMRII', 'BLACK PEACE NOW', 'NUTO', 'GUNDA',
   // American
   '424', 'HOOD BY AIR',
+])
+
+/** The one brand chip for small Instagram labels (badre's rule, 20 Dec 2026). */
+export const IG_BRANDS = 'IG BRANDS'
+
+/**
+ * Labels shown under the IG BRANDS chip instead of a chip each. They keep
+ * their name in `label`, like the Asian labels below.
+ */
+const IG_LABELS = new Set([
+  'FYREDWRLD', 'PEACE IN WAR', 'NO FAITH STUDIOS', 'VESCARTES', 'IHATESTARS', 'FIVEKOH',
+  'JADED LONDON', 'GRAILZ', 'DROLAND MILLER', 'HCW', 'FORGETRAVEN', 'STERLING RUBY',
+  'WHO DECIDES WAR', 'BRAVEST STUDIOS', 'ERL', 'SP5DER', 'HELLSTAR', 'CORTEIZ',
+  'YORI SPORT', 'GREER STREET',
 ])
 
 /** Names in LABELS that are really music merch: filed under the MERCH chip. */
@@ -335,7 +347,8 @@ export const ASIAN_BRANDS = 'ASIAN BRANDS'
  */
 const ASIAN_LABELS = new Set([
   ...LABELS.map(([name]) => name).filter(
-    (name) => !OWN_CHIP.has(name) && !MERCH_LABELS.has(name) && !NO_CHIP_LABELS.has(name),
+    (name) =>
+      !OWN_CHIP.has(name) && !IG_LABELS.has(name) && !MERCH_LABELS.has(name) && !NO_CHIP_LABELS.has(name),
   ),
   'THUG CLUB',
 ])
@@ -360,7 +373,7 @@ for (const [name, ...aliases] of [...BRANDS, ...LABELS]) {
 }
 
 /** Aliases too short or common to trust inside a title (only whole cells). */
-const CELL_ONLY = new Set(['ro', 'rick', 'chrome', 'rl', 'revenge', 'jpg', 'c.e', 'dunk', 'samba'])
+const CELL_ONLY = new Set(['ro', 'rick', 'chrome', 'ch', 'rl', 'revenge', 'jpg', 'c.e', 'dunk', 'samba'])
 
 // One regex for every alias, longest first so "dior homme" wins over "dior".
 // The leftmost match in the title wins ("Nike x Stussy" -> NIKE).
@@ -551,8 +564,8 @@ export function applyBrands(raw: unknown): unknown {
   }
 
   // Chip regrouping (after styles, so each label still gets its usual style):
-  // small Asian labels go under one ASIAN BRANDS chip and keep their name in
-  // `label`; music merch goes under MERCH; unbranded ASIAN BRANDS items join
+  // small Asian / Instagram labels go under one ASIAN BRANDS / IG BRANDS chip
+  // and keep their name in `label`; music merch goes under MERCH; unbranded ASIAN BRANDS items join
   // the ASIAN BRANDS chip like JAPANESE / IG BRANDS above.
   for (const r of rows as (Record<string, unknown> & BrandStyle & { label?: string })[]) {
     if (MERCH_LABELS.has(r.brand)) {
@@ -561,6 +574,10 @@ export function applyBrands(raw: unknown): unknown {
     } else if (NO_CHIP_LABELS.has(r.brand)) {
       r.brand = ''
       r.style = OTHER_STYLE
+    } else if (IG_LABELS.has(r.brand)) {
+      r.label = r.brand
+      r.brand = IG_BRANDS
+      if (r.style === OTHER_STYLE) r.style = 'IG BRANDS'
     } else if (ASIAN_LABELS.has(r.brand)) {
       r.label = r.brand
       r.brand = ASIAN_BRANDS

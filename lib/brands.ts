@@ -329,7 +329,7 @@ export const JAPANESE_BRANDS = 'JAPANESE BRANDS'
 const JAPANESE_LABELS = new Set([
   'ALICE AUAA', '20471120', 'NE-NET', 'KMRII', 'BLACK PEACE NOW', 'NUTO', 'GUNDA', 'SHARE SPIRIT',
   'BLACKMEANS', 'H.NAOTO', 'COMME DES GARCONS', 'JUNYA WATANABE', 'YOHJI YAMAMOTO', 'JULIUS',
-  'THE SOLOIST', 'KAPITAL', 'MASTERMIND JAPAN', 'HUMAN MADE', 'MIHARA YASUHIRO',
+  'THE SOLOIST', 'KAPITAL', 'MASTERMIND JAPAN', 'HUMAN MADE', 'MIHARA YASUHIRO', 'NEIGHBORHOOD',
 ])
 
 /** The one brand chip for small Instagram labels (badre's rule, 20 Dec 2026). */
@@ -343,11 +343,14 @@ const IG_LABELS = new Set([
   'FYREDWRLD', 'PEACE IN WAR', 'NO FAITH STUDIOS', 'VESCARTES', 'IHATESTARS', 'FIVEKOH',
   'JADED LONDON', 'GRAILZ', 'DROLAND MILLER', 'HCW', 'FORGETRAVEN', 'STERLING RUBY',
   'WHO DECIDES WAR', 'BRAVEST STUDIOS', 'ERL', 'SP5DER', 'HELLSTAR', 'CORTEIZ',
-  'YORI SPORT', 'GREER STREET',
+  'YORI SPORT', 'GREER STREET', 'FROM THE STREET', 'REVENGE',
 ])
 
 /** Names in LABELS that are really music merch: filed under the MERCH chip. */
-const MERCH_LABELS = new Set(['1C34', 'FAKEMINK', 'DKNT', 'BLEOOD', 'KANKAN'])
+const MERCH_LABELS = new Set(['1C34', 'FAKEMINK', 'DKNT', 'BLEOOD', 'KANKAN', 'VLONE'])
+
+/** Anime names that are not brands: filed under the ANIME MERCH chip. */
+const ANIME_LABELS = new Set(['HATSUNE MIKU', 'DRAGON BALL', 'CHAINSAW MAN'])
 /** Names in LABELS that get no brand chip at all (style OTHER). */
 const NO_CHIP_LABELS = new Set(['NFS'])
 
@@ -586,7 +589,15 @@ export function applyBrands(raw: unknown): unknown {
   // and keep their name in `label`; music merch goes under MERCH; unbranded ASIAN BRANDS items join
   // the ASIAN BRANDS chip like JAPANESE / IG BRANDS above.
   for (const r of rows as (Record<string, unknown> & BrandStyle & { label?: string })[]) {
-    if (MERCH_LABELS.has(r.brand)) {
+    const title = text(r.title)
+    // A Converse collab counts as the other brand ("Converse x The Soloist").
+    if (r.brand === 'CONVERSE') r.brand = brandFromTitle(title.replace(/converse/gi, '')) || r.brand
+    // "Fear of God inspired" pieces are not Fear of God.
+    if (r.brand === 'FEAR OF GOD' && /inspired/i.test(title)) r.brand = ''
+    if (ANIME_LABELS.has(r.brand)) {
+      r.brand = 'ANIME MERCH'
+      r.style = OTHER_STYLE
+    } else if (MERCH_LABELS.has(r.brand)) {
       r.brand = 'MERCH'
       r.style = OTHER_STYLE
     } else if (NO_CHIP_LABELS.has(r.brand)) {

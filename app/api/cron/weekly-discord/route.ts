@@ -4,7 +4,7 @@ import { claimOnce, cleanupOldDays, releaseOnce } from '@/lib/clicks'
 import type { Product } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
 import { parsePrice } from '@/lib/price'
-import { SITE_URL } from '@/lib/site'
+import { linkUrl } from '@/lib/site'
 import { getWeekData } from '@/lib/week-lookup'
 import { currentWeek } from '@/lib/weeks'
 
@@ -56,10 +56,10 @@ function priceText(p: Product): string {
 function buildPost(weekId: string, data: NonNullable<Awaited<ReturnType<typeof getWeekData>>>) {
   const { week, items, top } = data
   const pick = top.length >= 3 ? top.slice(0, 8) : items.slice(0, 8)
-  const weekUrl = `${SITE_URL}/week/${weekId}`
+  const weekUrl = linkUrl(`/week/${weekId}`)
   const lines = pick.map((p, i) => {
     const price = priceText(p)
-    return `**${i + 1}.** [${clean(p.title)}](${SITE_URL}${itemPath(p)})${price ? ` · ${price}` : ''}`
+    return `**${i + 1}.** [${clean(p.title)}](${linkUrl(itemPath(p))})${price ? ` · ${price}` : ''}`
   })
   const description = [
     top.length >= 3 ? '🔥 **Most wanted this week**' : '🆕 **Fresh this week**',
@@ -76,7 +76,7 @@ function buildPost(weekId: string, data: NonNullable<Awaited<ReturnType<typeof g
 
   return {
     username: 'Fashion Sea',
-    avatar_url: `${SITE_URL}/icon.png`,
+    avatar_url: linkUrl('/icon.png'),
     content: role ? `<@&${role}> ${headline}` : headline,
     // Only this role can be pinged: never @everyone/@here or anyone named in a title.
     allowed_mentions: { parse: [] as string[], roles: role ? [role] : [] },

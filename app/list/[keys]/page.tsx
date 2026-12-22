@@ -4,7 +4,7 @@ import { SharedList } from '@/components/shared-list'
 import { getRates } from '@/lib/fx'
 import { findListItems } from '@/lib/list-lookup'
 import { listPath } from '@/lib/share-list'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { linkUrl, SITE_NAME, SITE_URL } from '@/lib/site'
 
 // A shared favourites list (/list/<key>-<key>-…). Built on first visit,
 // cached at the edge and refreshed every 5 minutes, like item pages.
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Personal lists: shareable, but not for search results.
     robots: { index: false, follow: true },
     alternates: { canonical: path },
-    openGraph: { type: 'website', url: path, siteName: SITE_NAME, title, description },
+    openGraph: { type: 'website', url: linkUrl(path), siteName: SITE_NAME, title, description },
     twitter: { card: 'summary_large_image', title, description },
   }
 }

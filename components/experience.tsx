@@ -21,6 +21,7 @@ import { Favourites } from '@/components/views/favourites'
 import { Trending } from '@/components/views/trending'
 import { NavContext } from '@/components/nav-context'
 import { useT } from '@/lib/prefs'
+import { useSeason } from '@/lib/use-season'
 
 // Loaded on demand: most visits never open the Community Hub.
 const CommunityHub = dynamic(() => import('@/components/views/community').then((m) => m.CommunityHub))
@@ -35,6 +36,7 @@ export function Experience({
 }) {
   const { globalItems, loading } = useGlobalItems()
   const t = useT()
+  const season = useSeason()
   // When this component remounts after a client-side navigation (e.g. Back
   // from an item page), trust the address bar over the route's default view.
   const [view, setView] = useState<ViewId>(() =>
@@ -80,7 +82,7 @@ export function Experience({
         ? 'Fashion Sea'
         : view === 'archive' && archiveBrand !== 'ALL'
           ? `${archiveBrand} · Fashion Sea`
-          : `${t.tab[view]} · Fashion Sea`
+          : `${view === 'countdown' ? t.offer[season].tab : t.tab[view]} · Fashion Sea`
     const apply = () => {
       if (document.title !== title) document.title = title
     }
@@ -88,7 +90,7 @@ export function Experience({
     const observer = new MutationObserver(apply)
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => observer.disconnect()
-  }, [view, t, archiveBrand])
+  }, [view, t, archiveBrand, season])
 
   // Browser Back/Forward between sections plays the same curtain transition.
   useEffect(() => {

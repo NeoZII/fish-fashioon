@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { preconnect } from 'react-dom'
 import { Anton, Geist, Geist_Mono, Oswald } from 'next/font/google'
+import { currentSeason } from '@/lib/season'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { LandingTracker } from '@/components/landing-tracker'
 import { BuyGate } from '@/components/buy-gate'
@@ -65,6 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-season={currentSeason()}
       className={`dark bg-background ${geist.variable} ${geistMono.variable} ${anton.variable} ${oswald.variable} ${geistIntl.variable} ${geistMonoIntl.variable} ${antonPl.variable}`}
     >
       <body className="antialiased font-sans">

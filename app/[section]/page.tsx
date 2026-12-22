@@ -4,12 +4,15 @@ import { preload } from 'react-dom'
 import { Experience } from '@/components/experience'
 import type { ViewId } from '@/lib/data'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
-import { PRIVATE_PATHS, SECTION_META, SECTION_SLUGS, VIEW_PATHS, viewFromPath } from '@/lib/sections'
+import { offerMeta, PRIVATE_PATHS, SECTION_META, SECTION_SLUGS, VIEW_PATHS, viewFromPath } from '@/lib/sections'
+import { currentSeason } from '@/lib/season'
 import { SITE_NAME } from '@/lib/site'
 
 // One static page per section (/latest, /all, /sellers, /how-to-buy, /socials,
 // /burberry) so each can be shared and bookmarked; anything else is a 404.
 export const dynamicParams = false
+// Rebuilt hourly so the offer page follows the season (lib/season.ts).
+export const revalidate = 3600
 export function generateStaticParams() {
   return SECTION_SLUGS.map((section) => ({ section }))
 }
@@ -25,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section } = await params
   const view = sectionView(section)
   if (!view) return {}
-  const meta = SECTION_META[view]
+  const meta = view === 'countdown' ? offerMeta(currentSeason()) : SECTION_META[view]
   const title = `${meta.title} · ${SITE_NAME}`
   return {
     title,

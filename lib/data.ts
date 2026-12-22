@@ -11,7 +11,8 @@ export type ViewId =
   | 'favourites'
 
 export type MenuItem = {
-  id: Exclude<ViewId, 'menu'>
+  /** The offer page isn't a menu item: the banner opens it. */
+  id: Exclude<ViewId, 'menu' | 'countdown'>
   label: string
   index: string
   sub: string

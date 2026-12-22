@@ -1,12 +1,14 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Flame, Gift, Heart, Snowflake, Sparkles, UsersRound } from 'lucide-react'
+import { Flame, Heart, Sparkles, UsersRound } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 import { MENU_ITEMS, recentItems, type MenuItem, type Product } from '@/lib/data'
 import { ProductSlideshow } from '@/components/product-slideshow'
 import { useFavourites } from '@/lib/favourites'
 import { useT } from '@/lib/prefs'
+import { useSeason } from '@/lib/use-season'
+import { OFFER_LOOK } from '@/components/offer-look'
 import { PrefsSwitch } from '@/components/prefs-switch'
 
 export function P3Menu({
@@ -15,7 +17,7 @@ export function P3Menu({
   onWhatsNew,
   whatsNewUnseen = false,
 }: {
-  onNavigate: (id: MenuItem['id']) => void
+  onNavigate: (id: MenuItem['id'] | 'countdown') => void
   items?: Product[]
   /** Opens the "What's new" guide. */
   onWhatsNew?: () => void
@@ -27,6 +29,8 @@ export function P3Menu({
   const newCount = useMemo(() => recentItems(items).length, [items])
   const { count: favCount } = useFavourites()
   const t = useT()
+  const season = useSeason()
+  const look = OFFER_LOOK[season]
 
   const move = useCallback((dir: number) => {
     setActive((prev) => Math.min(MENU_ITEMS.length - 1, Math.max(0, prev + dir)))
@@ -74,7 +78,7 @@ export function P3Menu({
       {/* desktop-only auto-rotating product slideshow */}
       <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />
 
-      {/* Christmas discount banner (opens /burberry) */}
+      {/* Offer banner (opens /burberry); its look and text follow the season */}
       <div className="pointer-events-none absolute inset-x-0 top-4 z-30 flex justify-center px-4 md:top-6">
         <motion.button
           type="button"
@@ -84,15 +88,15 @@ export function P3Menu({
           initial={{ y: -20 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          aria-label={t.menu.burberryAria}
-          className="xmas-ribbon group pointer-events-auto relative flex min-h-12 w-full max-w-[min(92vw,38rem)] items-center justify-center gap-3 overflow-hidden bg-destructive px-5 py-3 text-destructive-foreground shadow-[0_0_32px_-8px_var(--color-destructive)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_42px_-6px_var(--color-destructive)] active:scale-[0.98] md:min-h-14 md:px-8"
+          aria-label={t.offer[season].aria}
+          className={`${look.ribbon} group pointer-events-auto relative flex min-h-12 w-full max-w-[min(92vw,38rem)] items-center justify-center gap-3 overflow-hidden px-5 py-3 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] md:min-h-14 md:px-8`}
           style={{ clipPath: 'polygon(3% 0, 100% 0, 97% 100%, 0 100%)' }}
         >
-          <span className="xmas-snow pointer-events-none absolute inset-0" aria-hidden />
+          {look.dust && <span className={`${look.dust} pointer-events-none absolute inset-0`} aria-hidden />}
           <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-          <Snowflake className="relative size-4 shrink-0 motion-safe:animate-[spin_8s_linear_infinite] md:size-5" aria-hidden />
-          <span className="relative text-balance font-display text-sm italic leading-tight tracking-wide md:text-xl">{t.section.countdown}</span>
-          <Gift className="relative size-4 shrink-0 md:size-5" aria-hidden />
+          <look.Left className={`relative size-4 shrink-0 md:size-5 ${look.leftClass}`} aria-hidden />
+          <span className="relative text-balance font-display text-sm italic leading-tight tracking-wide md:text-xl">{t.offer[season].banner}</span>
+          <look.Right className="relative size-4 shrink-0 md:size-5" aria-hidden />
         </motion.button>
       </div>
 

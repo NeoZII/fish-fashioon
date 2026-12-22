@@ -244,6 +244,36 @@ html:lang(pl) .font-sans {
   }
 }
 
+/* Offer banner + sign-up button, New Year look: gold with drifting glitter and
+   a black and white edge (see components/offer-look.ts). */
+.ny-ribbon {
+  background-color: oklch(0.83 0.15 88);
+  background-image: linear-gradient(100deg, oklch(0.78 0.15 78), oklch(0.9 0.13 95) 50%, oklch(0.78 0.15 78));
+}
+.ny-ribbon:hover {
+  background-image: none;
+}
+.ny-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #0a0a0c 0 8px, #fff 8px 16px);
+  pointer-events: none;
+}
+.ny-glitter {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.9) 1px, transparent 1.5px),
+    radial-gradient(circle, rgb(120 70 0 / 0.35) 1px, transparent 1.5px);
+  background-size: 28px 28px, 19px 19px;
+  background-position: 0 0, 9px 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ny-glitter {
+    animation: xmas-snowfall 6s linear infinite;
+  }
+}
+
 /* Christmas banner + sign-up button: candy-cane stripe along the bottom edge
    and a light dusting of snow. Pure CSS, no images. */
 .xmas-ribbon::after {

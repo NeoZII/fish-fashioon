@@ -9,7 +9,7 @@ import { recordBuy, recordSignup, recordVisit } from '@/lib/clicks'
  */
 const KEY_RE = /^[0-9a-z]{10}$/
 const SOURCE_RE = /^[a-z0-9._-]{1,40}$/
-const PLACES = new Set(['gate', 'howtobuy', 'promo', 'guide', 'christmas'])
+const PLACES = new Set(['gate', 'howtobuy', 'promo', 'guide', 'christmas', 'newyear', 'offer'])
 const BOTS = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|discord|slack|curl|wget|python|headless/i
 
 const noContent = () => new Response(null, { status: 204 })

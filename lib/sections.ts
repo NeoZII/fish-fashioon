@@ -1,5 +1,6 @@
 import type { ViewId } from './data'
 import { COUPON_VALUE } from './i18n'
+import type { Season } from './season'
 
 /** Public URL of each view. The menu lives at the site root. */
 export const VIEW_PATHS: Record<ViewId, string> = {
@@ -26,8 +27,20 @@ export function viewFromPath(pathname: string): ViewId | null {
   return entry ? entry[0] : null
 }
 
+type SectionMeta = { title: string; description: string }
+
+const OFFER_NAME: Record<Season, string> = { christmas: 'Christmas ', newyear: 'New Year ', plain: '' }
+
+/** The offer page's title + description change with the season. */
+export function offerMeta(season: Season): SectionMeta {
+  return {
+    title: `$${COUPON_VALUE}+ ${OFFER_NAME[season]}Discount`,
+    description: `Fashion Sea ${OFFER_NAME[season]}offer: $${COUPON_VALUE}+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).`,
+  }
+}
+
 /** Title + description per section, used for link previews and search results. */
-export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; description: string }> = {
+export const SECTION_META: Record<Exclude<ViewId, 'menu' | 'countdown'>, SectionMeta> = {
   drops: {
     title: 'Latest Drops',
     description: 'Everything added to Fashion Sea in the last 7 days, with direct Kakobuy links. Updated daily.',
@@ -51,10 +64,6 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu'>, { title: string; desc
   socials: {
     title: 'Socials',
     description: 'Fashion Sea on TikTok, Instagram and Discord.',
-  },
-  countdown: {
-    title: `$${COUPON_VALUE}+ Christmas Discount`,
-    description: `Fashion Sea Christmas offer: $${COUPON_VALUE}+ in Kakobuy coupons, plus shipping codes Fashionsea (−20%) and seafinds (−$15).`,
   },
   community: {
     title: 'Community Hub',

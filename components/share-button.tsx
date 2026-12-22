@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Link2, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/prefs'
+import { linkUrl } from '@/lib/site'
 
 type Props = {
   /** Absolute URL to share. Defaults to the current page. */
@@ -41,7 +42,7 @@ export function ShareButton({ url, title, text, className = '', label, previewIm
   const [copied, setCopied] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  const shareUrl = () => url ?? window.location.href
+  const shareUrl = () => linkUrl(url ?? window.location.href)
   const message = text ?? title
 
   useEffect(() => {

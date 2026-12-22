@@ -7,7 +7,7 @@ import { findItemBySlug } from '@/lib/item-lookup'
 import { getRates } from '@/lib/fx'
 import { parsePrice } from '@/lib/price'
 import { similarItems } from '@/lib/similar'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { linkUrl, SITE_NAME, SITE_URL } from '@/lib/site'
 import { productJsonLd } from '@/lib/structured-data'
 
 // Item pages are generated on first visit, cached at the edge and refreshed
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: 'website', url: path, siteName: SITE_NAME, title: item.title, description },
+    openGraph: { type: 'website', url: linkUrl(path), siteName: SITE_NAME, title: item.title, description },
     twitter: { card: 'summary_large_image', title: item.title, description },
   }
 }

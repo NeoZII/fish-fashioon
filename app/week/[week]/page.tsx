@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { WeeklyDrops } from '@/components/weekly-drops'
 import { getRates } from '@/lib/fx'
 import { getWeekData } from '@/lib/week-lookup'
-import { SITE_NAME } from '@/lib/site'
+import { linkUrl, SITE_NAME } from '@/lib/site'
 
 // One page per week (/week/2026-w46): built on first visit, refreshed every
 // 5 minutes like the rest of the catalogue.
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: 'website', url: path, siteName: SITE_NAME, title, description },
+    openGraph: { type: 'website', url: linkUrl(path), siteName: SITE_NAME, title, description },
     twitter: { card: 'summary_large_image', title, description },
   }
 }

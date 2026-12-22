@@ -6,7 +6,7 @@ import type { ViewId } from '@/lib/data'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { offerMeta, PRIVATE_PATHS, SECTION_META, SECTION_SLUGS, VIEW_PATHS, viewFromPath } from '@/lib/sections'
 import { currentSeason } from '@/lib/season'
-import { SITE_NAME } from '@/lib/site'
+import { linkUrl, SITE_NAME } from '@/lib/site'
 
 // One static page per section (/latest, /all, /sellers, /how-to-buy, /socials,
 // /burberry) so each can be shared and bookmarked; anything else is a 404.
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      url: VIEW_PATHS[view],
+      url: linkUrl(VIEW_PATHS[view]),
       title,
       description: meta.description,
       images: [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: SITE_NAME }],

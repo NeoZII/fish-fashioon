@@ -8,7 +8,7 @@ import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { brandPath, brandSlug } from '@/lib/brand-path'
 import { brandCounts, inBrand, type Product } from '@/lib/data'
-import { SITE_NAME } from '@/lib/site'
+import { linkUrl, SITE_NAME } from '@/lib/site'
 import { brandJsonLd } from '@/lib/structured-data'
 
 // One page per brand (/brand/rick-owens): All Items with that brand picked.
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      url: path,
+      url: linkUrl(path),
       title,
       description,
       images: [

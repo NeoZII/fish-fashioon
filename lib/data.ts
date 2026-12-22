@@ -323,6 +323,9 @@ export const SOCIALS: Social[] = [
 const PLACEHOLDER_DATE_FLOOR = new Date('2020-01-01T00:00:00').getTime()
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
+/** How many products a page puts in its HTML: one grid batch. */
+export const STARTER_SIZE = 16
+
 /** Items added in the last 7 days, newest first (the Latest Drops feed). */
 export function recentItems(items: Product[], now: number = Date.now()): Product[] {
   return items

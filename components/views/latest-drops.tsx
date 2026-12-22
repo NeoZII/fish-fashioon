@@ -15,11 +15,14 @@ export function LatestDrops({
   items,
   onBack,
   loading = false,
+  starter = [],
 }: {
   items: Product[]
   onBack: () => void
   /** Catalogue still downloading: the grid is a placeholder. */
   loading?: boolean
+  /** Newest finds from the server, shown until the catalogue lands (see app/[section]/page.tsx). */
+  starter?: Product[]
 }) {
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>('ALL')
@@ -41,8 +44,12 @@ export function LatestDrops({
     )
   }, [recent, category, brand])
 
+  // The first products are in the HTML: show them at once, without entrance animations.
+  const early = loading && starter.length > 0
+
   return (
     <ViewShell
+      instant={early}
       index="01"
       title={t.section.drops}
       subtitle="THE FEED"
@@ -106,15 +113,18 @@ export function LatestDrops({
             <CalendarDays className="size-4" aria-hidden />
             {t.week.latestLink}
           </Link>
-          {!loading && (
-            <span className="font-mono text-xs tabular-nums text-primary">
-              {latest.length < 10 ? '0' : ''}
-              {t.common.newCount(latest.length)}
-            </span>
-          )}
+          {/* Keeps its space while loading, so the grid below doesn't move. */}
+          <span className={`font-mono text-xs tabular-nums text-primary ${loading ? 'invisible' : ''}`}>
+            {latest.length < 10 ? '0' : ''}
+            {t.common.newCount(latest.length)}
+          </span>
         </div>
       </div>
-      {loading ? <GridSkeleton /> : <ProductGrid items={latest} accent="primary" shuffleItems={false} />}
+      {loading && !early ? (
+        <GridSkeleton />
+      ) : (
+        <ProductGrid items={early ? starter : latest} accent="primary" shuffleItems={false} instant={early} />
+      )}
     </ViewShell>
   )
 }

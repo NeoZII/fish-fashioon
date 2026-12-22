@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ImgHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react'
 import { thumbUrl, type ThumbSize } from '@/lib/image'
 
 const PLACEHOLDER = '/placeholder.svg'
@@ -31,10 +31,21 @@ export function ProductImage({ src, size = 580, alt = '', loading = 'lazy', ...r
     else if (current !== PLACEHOLDER) setState({ for: src, current: PLACEHOLDER })
   }
 
+  // A photo in the server HTML can fail before this script runs, and that error
+  // event is never seen: check once on arrival.
+  const img = useRef<HTMLImageElement>(null)
+  const fallbackRef = useRef(fallback)
+  fallbackRef.current = fallback
+  useEffect(() => {
+    const el = img.current
+    if (el?.complete && el.currentSrc && el.naturalWidth <= 1) fallbackRef.current()
+  }, [])
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...rest}
+      ref={img}
       src={current}
       alt={alt}
       loading={loading}

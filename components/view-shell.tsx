@@ -53,7 +53,7 @@ export function ViewShell({
           <button
             type="button"
             onClick={onBack}
-            className="group flex items-center gap-2 font-mono text-xs tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
+            className="group -my-3 -ml-2 flex min-h-[44px] items-center gap-2 px-2 font-mono text-xs tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
             {t.common.menu}

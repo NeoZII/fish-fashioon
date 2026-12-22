@@ -91,12 +91,11 @@ export default async function BrandPage({ params }: Props) {
   const found = await findBrand(decodeURIComponent(slug))
   if (!found) notFound()
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
-  // The heading and intro are in the HTML for search engines and screen
-  // readers; the same intro shows on screen once the grid has loaded.
+  // The intro is in the HTML for search engines and screen readers; it shows on
+  // screen once the grid has loaded. The page's one h1 is the visible title.
   return (
     <>
       <JsonLd data={brandJsonLd(found.brand, brandPath(found.brand), found.intro, found.newest)} />
-      <h1 className="sr-only">{`${found.brand} finds with Kakobuy links · ${SITE_NAME}`}</h1>
       <p className="sr-only">{found.intro}</p>
       <Experience initialView="archive" initialBrand={found.brand} />
     </>

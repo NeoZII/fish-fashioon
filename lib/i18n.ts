@@ -277,6 +277,8 @@ export type Messages = {
     hot: string
     taps: (n: number) => string
   }
+  /** 404 page for unknown addresses (removed items have their own: notFound). */
+  pageNotFound: { title: string; body: string }
   week: {
     title: (n: number) => string
     lead: (count: number, range: string) => string
@@ -552,6 +554,10 @@ const en: Messages = {
     warming: 'Trending fills up as people tap BUY. Meanwhile, here are the newest drops.',
     hot: 'TRENDING',
     taps: (n) => `${formatCount('en', n)} ${n === 1 ? 'tap' : 'taps'} this week`,
+  },
+  pageNotFound: {
+    title: 'PAGE NOT FOUND',
+    body: 'There is nothing at this address. The link may be mistyped or out of date.',
   },
   week: {
     title: (n) => `WEEK ${n}`,
@@ -843,6 +849,10 @@ const fr: Messages = {
     warming: 'Les tendances se remplissent quand les gens touchent ACHETER. En attendant, voici les dernières nouveautés.',
     hot: 'TENDANCE',
     taps: (n) => `${formatCount('fr', n)} ${n > 1 ? 'clics' : 'clic'} cette semaine`,
+  },
+  pageNotFound: {
+    title: 'PAGE INTROUVABLE',
+    body: 'Il n’y a rien à cette adresse. Le lien est peut-être mal écrit ou périmé.',
   },
   week: {
     title: (n) => `SEMAINE ${n}`,
@@ -1168,6 +1178,10 @@ const ru: Messages = {
     hot: 'В ТРЕНДЕ',
     taps: (n) => `${formatCount('ru', n)} ${plural('ru', n, ruForms('нажатие', 'нажатия', 'нажатий'))} за неделю`,
   },
+  pageNotFound: {
+    title: 'СТРАНИЦА НЕ НАЙДЕНА',
+    body: 'По этому адресу ничего нет. Возможно, в ссылке ошибка или она устарела.',
+  },
   week: {
     title: (n) => `НЕДЕЛЯ ${n}`,
     lead: (count, range) => `Новинок за ${range}: ${formatCount('ru', count)}.`,
@@ -1491,6 +1505,10 @@ const pl: Messages = {
     warming: 'Lista zapełni się, gdy ludzie zaczną klikać KUP. Na razie oto najnowsze dropy.',
     hot: 'NA CZASIE',
     taps: (n) => `${formatCount('pl', n)} ${plural('pl', n, plForms('kliknięcie', 'kliknięcia', 'kliknięć'))} w tym tygodniu`,
+  },
+  pageNotFound: {
+    title: 'NIE ZNALEZIONO STRONY',
+    body: 'Pod tym adresem nic nie ma. Link może być błędny albo nieaktualny.',
   },
   week: {
     title: (n) => `TYDZIEŃ ${n}`,

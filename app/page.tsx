@@ -14,6 +14,9 @@ import { siteJsonLd } from '@/lib/structured-data'
 // inlined, to dodge an "empty catalogue frozen into static HTML" bug. That bug
 // can't happen any more: the HTML contains no catalogue, and the API route
 // refuses to cache an empty response.
+// Rebuilt hourly so the offer banner follows the season (lib/season.ts).
+export const revalidate = 3600
+
 export default function Page() {
   // Start downloading the catalogue in parallel with the JS bundle instead of
   // after hydration. The client fetch in useGlobalItems reuses this request.

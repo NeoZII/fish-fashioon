@@ -7,10 +7,11 @@
  */
 
 import { localeFor } from './money'
+import type { Season } from './season'
 
 /**
  * Value of the Kakobuy sign-up coupons, in US dollars. Used by the promo
- * pop-up, How to Buy, the buy prompt and the Christmas page in every language,
+ * pop-up, How to Buy, the buy prompt and the offer page in every language,
  * so the number only has to change here.
  */
 export const COUPON_VALUE = 450
@@ -50,7 +51,6 @@ type SectionId =
   | 'sellers'
   | 'manifesto'
   | 'socials'
-  | 'countdown'
   | 'community'
   | 'favourites'
 type Step = { title: string; body: string }
@@ -72,7 +72,7 @@ export type WhatsNewCard =
 export type Messages = {
   /** Big menu labels and section titles. */
   section: Record<SectionId, string>
-  /** Browser-tab titles. */
+  /** Browser-tab titles (the offer page's is in `offer`). */
   tab: Record<SectionId, string>
   menu: {
     newBadge: (n: number) => string
@@ -80,7 +80,6 @@ export type Messages = {
     newTag: string
     ariaNew: (label: string, n: number) => string
     ariaSaved: (label: string, n: number) => string
-    burberryAria: string
     navigate: string
     confirm: string
     mainMenu: string
@@ -194,12 +193,14 @@ export type Messages = {
     steps: Step[]
   }
   socials: { intro: string; comingSoon: string; footer: string }
-  countdown: {
-    /** Christmas offer page (/burberry): sign-up button text, its subline, and the intro above it. */
-    signup: string
-    signupSub: string
-    intro: string
-  }
+  /**
+   * Offer banner on the menu and its page (/burberry), one text set per season
+   * (lib/season.ts picks it by date). `banner` is also the page title, `tab`
+   * the browser-tab title, `signupSub` the line under the sign-up button.
+   */
+  offer: Record<Season, { banner: string; tab: string; aria: string; signupSub: string; intro: string }>
+  /** Sign-up button on the offer page. */
+  offerSignup: string
   community: {
     /** Community Hub (/community): intro under the title. */
     intro: string
@@ -327,7 +328,6 @@ const en: Messages = {
     sellers: 'SELLERS',
     manifesto: 'HOW TO BUY',
     socials: 'SOCIALS',
-    countdown: `$${COUPON_VALUE}+ CHRISTMAS DISCOUNT`,
     community: 'COMMUNITY HUB',
     favourites: 'MY FAVOURITES',
   },
@@ -338,7 +338,6 @@ const en: Messages = {
     sellers: 'Sellers',
     manifesto: 'How to Buy',
     socials: 'Socials',
-    countdown: `$${COUPON_VALUE}+ Christmas Discount`,
     community: 'Community Hub',
     favourites: 'My Favourites',
   },
@@ -347,7 +346,6 @@ const en: Messages = {
     newTag: 'NEW',
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
-    burberryAria: `Open the $${COUPON_VALUE}+ Christmas discount`,
     navigate: 'NAVIGATE',
     confirm: 'CONFIRM',
     mainMenu: 'Main menu',
@@ -468,11 +466,30 @@ const en: Messages = {
     ],
   },
   socials: { intro: 'Find me everywhere.', comingSoon: 'COMING SOON', footer: 'FashionSea — © 2026 ALL SIGNALS RESERVED' },
-  countdown: {
-    signup: 'Create your Kakobuy account',
-    signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in Christmas coupons`,
-    intro: `Sign up through the link below to get $${COUPON_VALUE}+ in Christmas coupons, then use these codes when you pay for shipping.`,
+  offer: {
+    christmas: {
+      banner: `$${COUPON_VALUE}+ CHRISTMAS DISCOUNT`,
+      tab: `$${COUPON_VALUE}+ Christmas Discount`,
+      aria: `Open the $${COUPON_VALUE}+ Christmas discount`,
+      signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in Christmas coupons`,
+      intro: `Sign up through the link below to get $${COUPON_VALUE}+ in Christmas coupons, then use these codes when you pay for shipping.`,
+    },
+    newyear: {
+      banner: `$${COUPON_VALUE}+ NEW YEAR DISCOUNT`,
+      tab: `$${COUPON_VALUE}+ New Year Discount`,
+      aria: `Open the $${COUPON_VALUE}+ New Year discount`,
+      signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in New Year coupons`,
+      intro: `Sign up through the link below to get $${COUPON_VALUE}+ in New Year coupons, then use these codes when you pay for shipping.`,
+    },
+    plain: {
+      banner: `$${COUPON_VALUE}+ DISCOUNT`,
+      tab: `$${COUPON_VALUE}+ Discount`,
+      aria: `Open the $${COUPON_VALUE}+ discount`,
+      signupSub: `Sign up with this link to unlock $${COUPON_VALUE}+ in coupons`,
+      intro: `Sign up through the link below to get $${COUPON_VALUE}+ in coupons, then use these codes when you pay for shipping.`,
+    },
   },
+  offerSignup: 'Create your Kakobuy account',
   community: {
     intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
     icTile: 'INTEREST CHECKS VOTE',
@@ -618,7 +635,6 @@ const fr: Messages = {
     sellers: 'VENDEURS',
     manifesto: 'COMMENT ACHETER',
     socials: 'RÉSEAUX',
-    countdown: `NOËL : PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
     community: 'COMMUNAUTÉ',
     favourites: 'MES FAVORIS',
   },
@@ -629,7 +645,6 @@ const fr: Messages = {
     sellers: 'Vendeurs',
     manifesto: 'Comment acheter',
     socials: 'Réseaux',
-    countdown: `Noël : plus de ${COUPON_VALUE} $ de réductions`,
     community: 'Communauté',
     favourites: 'Mes favoris',
   },
@@ -638,7 +653,6 @@ const fr: Messages = {
     newTag: 'NOUVEAU',
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
-    burberryAria: 'Ouvrir les réductions de Noël',
     navigate: 'NAVIGUER',
     confirm: 'VALIDER',
     mainMenu: 'Menu principal',
@@ -763,11 +777,30 @@ const fr: Messages = {
     ],
   },
   socials: { intro: 'Retrouve-moi partout.', comingSoon: 'BIENTÔT', footer: 'FashionSea — © 2026 TOUS SIGNAUX RÉSERVÉS' },
-  countdown: {
-    signup: 'Crée ton compte Kakobuy',
-    signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons de Noël`,
-    intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.`,
+  offer: {
+    christmas: {
+      banner: `NOËL : PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
+      tab: `Noël : plus de ${COUPON_VALUE} $ de réductions`,
+      aria: 'Ouvrir les réductions de Noël',
+      signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons de Noël`,
+      intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons de Noël, puis utilise ces codes au moment de payer la livraison.`,
+    },
+    newyear: {
+      banner: `NOUVEL AN : PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
+      tab: `Nouvel An : plus de ${COUPON_VALUE} $ de réductions`,
+      aria: 'Ouvrir les réductions du Nouvel An',
+      signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons du Nouvel An`,
+      intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons du Nouvel An, puis utilise ces codes au moment de payer la livraison.`,
+    },
+    plain: {
+      banner: `PLUS DE ${COUPON_VALUE} $ DE RÉDUCTIONS`,
+      tab: `Plus de ${COUPON_VALUE} $ de réductions`,
+      aria: 'Ouvrir les réductions',
+      signupSub: `Inscris-toi avec ce lien pour débloquer plus de ${COUPON_VALUE} $ de coupons`,
+      intro: `Inscris-toi avec le lien ci-dessous pour recevoir plus de ${COUPON_VALUE} $ de coupons, puis utilise ces codes au moment de payer la livraison.`,
+    },
   },
+  offerSignup: 'Crée ton compte Kakobuy',
   community: {
     intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
     icTile: 'VOTES INTEREST CHECKS',
@@ -948,7 +981,6 @@ const ru: Messages = {
     sellers: 'ПРОДАВЦЫ',
     manifesto: 'КАК КУПИТЬ',
     socials: 'СОЦСЕТИ',
-    countdown: `РОЖДЕСТВЕНСКИЕ СКИДКИ НА $${COUPON_VALUE}+`,
     community: 'СООБЩЕСТВО',
     favourites: 'ИЗБРАННОЕ',
   },
@@ -959,7 +991,6 @@ const ru: Messages = {
     sellers: 'Продавцы',
     manifesto: 'Как купить',
     socials: 'Соцсети',
-    countdown: `Рождественские скидки на $${COUPON_VALUE}+`,
     community: 'Сообщество',
     favourites: 'Избранное',
   },
@@ -968,7 +999,6 @@ const ru: Messages = {
     newTag: 'НОВОЕ',
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
-    burberryAria: 'Открыть рождественские скидки',
     navigate: 'НАВИГАЦИЯ',
     confirm: 'ВЫБРАТЬ',
     mainMenu: 'Главное меню',
@@ -1091,11 +1121,30 @@ const ru: Messages = {
     ],
   },
   socials: { intro: 'Ищи меня везде.', comingSoon: 'СКОРО', footer: 'FashionSea — © 2026 ВСЕ СИГНАЛЫ ЗАЩИЩЕНЫ' },
-  countdown: {
-    signup: 'Создай аккаунт Kakobuy',
-    signupSub: `Регистрируйся по этой ссылке и получи рождественские купоны на $${COUPON_VALUE}+`,
-    intro: `Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
+  offer: {
+    christmas: {
+      banner: `РОЖДЕСТВЕНСКИЕ СКИДКИ НА $${COUPON_VALUE}+`,
+      tab: `Рождественские скидки на $${COUPON_VALUE}+`,
+      aria: 'Открыть рождественские скидки',
+      signupSub: `Регистрируйся по этой ссылке и получи рождественские купоны на $${COUPON_VALUE}+`,
+      intro: `Зарегистрируйся по ссылке ниже, чтобы получить рождественские купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
+    },
+    newyear: {
+      banner: `НОВОГОДНИЕ СКИДКИ НА $${COUPON_VALUE}+`,
+      tab: `Новогодние скидки на $${COUPON_VALUE}+`,
+      aria: 'Открыть новогодние скидки',
+      signupSub: `Регистрируйся по этой ссылке и получи новогодние купоны на $${COUPON_VALUE}+`,
+      intro: `Зарегистрируйся по ссылке ниже, чтобы получить новогодние купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
+    },
+    plain: {
+      banner: `СКИДКИ НА $${COUPON_VALUE}+`,
+      tab: `Скидки на $${COUPON_VALUE}+`,
+      aria: 'Открыть скидки',
+      signupSub: `Регистрируйся по этой ссылке и получи купоны на $${COUPON_VALUE}+`,
+      intro: `Зарегистрируйся по ссылке ниже, чтобы получить купоны на $${COUPON_VALUE}+, а при оплате доставки введи эти коды.`,
+    },
   },
+  offerSignup: 'Создай аккаунт Kakobuy',
   community: {
     intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
     icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
@@ -1276,7 +1325,6 @@ const pl: Messages = {
     sellers: 'SPRZEDAWCY',
     manifesto: 'JAK KUPIĆ',
     socials: 'SOCIALE',
-    countdown: `ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
     community: 'SPOŁECZNOŚĆ',
     favourites: 'ULUBIONE',
   },
@@ -1287,7 +1335,6 @@ const pl: Messages = {
     sellers: 'Sprzedawcy',
     manifesto: 'Jak kupić',
     socials: 'Sociale',
-    countdown: `Świąteczne zniżki o wartości $${COUPON_VALUE}+`,
     community: 'Społeczność',
     favourites: 'Ulubione',
   },
@@ -1296,7 +1343,6 @@ const pl: Messages = {
     newTag: 'NOWE',
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
-    burberryAria: 'Otwórz świąteczne zniżki',
     navigate: 'NAWIGACJA',
     confirm: 'WYBIERZ',
     mainMenu: 'Menu główne',
@@ -1419,11 +1465,30 @@ const pl: Messages = {
     ],
   },
   socials: { intro: 'Znajdziesz mnie wszędzie.', comingSoon: 'WKRÓTCE', footer: 'FashionSea — © 2026 WSZELKIE SYGNAŁY ZASTRZEŻONE' },
-  countdown: {
-    signup: 'Załóż konto Kakobuy',
-    signupSub: `Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $${COUPON_VALUE}+`,
-    intro: `Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
+  offer: {
+    christmas: {
+      banner: `ŚWIĄTECZNE ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
+      tab: `Świąteczne zniżki o wartości $${COUPON_VALUE}+`,
+      aria: 'Otwórz świąteczne zniżki',
+      signupSub: `Zarejestruj się przez ten link i odbierz świąteczne kupony o wartości $${COUPON_VALUE}+`,
+      intro: `Zarejestruj się przez link poniżej, aby odebrać świąteczne kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
+    },
+    newyear: {
+      banner: `NOWOROCZNE ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
+      tab: `Noworoczne zniżki o wartości $${COUPON_VALUE}+`,
+      aria: 'Otwórz noworoczne zniżki',
+      signupSub: `Zarejestruj się przez ten link i odbierz noworoczne kupony o wartości $${COUPON_VALUE}+`,
+      intro: `Zarejestruj się przez link poniżej, aby odebrać noworoczne kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
+    },
+    plain: {
+      banner: `ZNIŻKI O WARTOŚCI $${COUPON_VALUE}+`,
+      tab: `Zniżki o wartości $${COUPON_VALUE}+`,
+      aria: 'Otwórz zniżki',
+      signupSub: `Zarejestruj się przez ten link i odbierz kupony o wartości $${COUPON_VALUE}+`,
+      intro: `Zarejestruj się przez link poniżej, aby odebrać kupony o wartości $${COUPON_VALUE}+, a przy płaceniu za wysyłkę użyj tych kodów.`,
+    },
   },
+  offerSignup: 'Załóż konto Kakobuy',
   community: {
     intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
     icTile: 'GŁOSOWANIE NA INTEREST CHECKI',

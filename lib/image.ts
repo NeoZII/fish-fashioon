@@ -7,7 +7,7 @@
  *   - Alibaba CDN (img./cbu01./gw./g-search*.alicdn.com): "_580x580q75.jpg_.webp"
  *     suffix → e.g. 179 KB → 6 KB, aspect ratio kept.
  *   - Weidian (si.geilicdn.com): ?w=&h=&q= query params.
- *   - Google (lh3.googleusercontent.com/d/<id>): "=w<size>" suffix.
+ *   - Google (lh3.googleusercontent.com/d/<id>): "=w<size>-rw" suffix (WebP, ~28% lighter).
  * Every other host is returned unchanged. Components fall back to the original
  * URL if a thumbnail fails to load (see components/product-image.tsx).
  */
@@ -43,7 +43,7 @@ export function thumbUrl(src: string, size: ThumbSize = 580): string {
   }
 
   if (GOOGLE.test(url.hostname) && url.pathname.startsWith('/d/') && !url.pathname.includes('=')) {
-    return `${src}=w${size}`
+    return `${src}=w${size}-rw`
   }
 
   return src

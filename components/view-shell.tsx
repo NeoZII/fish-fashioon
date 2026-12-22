@@ -20,6 +20,7 @@ export function ViewShell({
   shareUrl,
   shareTitle,
   sharePreview,
+  instant = false,
 }: {
   /** Menu position (e.g. "02"); accepted for compatibility, not rendered. */
   index?: string
@@ -39,6 +40,11 @@ export function ViewShell({
   shareTitle?: string
   /** Share-card image to warm up when Share is pressed. */
   sharePreview?: string
+  /**
+   * No entrance animation: for pages whose content is already in the server
+   * HTML, so it shows at once instead of staying hidden until the script runs.
+   */
+  instant?: boolean
 }) {
   const t = useT()
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
@@ -53,7 +59,7 @@ export function ViewShell({
           <button
             type="button"
             onClick={onBack}
-            className="group flex items-center gap-2 font-mono text-xs tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
+            className="group -my-3 -ml-2 flex min-h-[44px] items-center gap-2 px-2 font-mono text-xs tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
             {t.common.menu}
@@ -79,7 +85,7 @@ export function ViewShell({
       {/* big tilted title */}
       <div className="relative overflow-hidden px-4 pb-2 pt-10 md:px-10 md:pt-16">
         <motion.h1
-          initial={{ opacity: 0, x: -60, skewX: -8 }}
+          initial={instant ? false : { opacity: 0, x: -60, skewX: -8 }}
           animate={{ opacity: 1, x: 0, skewX: -6 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
@@ -93,7 +99,7 @@ export function ViewShell({
       </div>
 
       <motion.main
-        initial={{ opacity: 0, y: 24 }}
+        initial={instant ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15 }}
         className="relative z-10 px-4 pb-24 pt-8 md:px-10"

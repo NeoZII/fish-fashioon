@@ -49,7 +49,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
     'flex min-h-[44px] items-center gap-2 border border-border px-4 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground hover:border-primary hover:text-primary'
 
   return (
-    <ViewShell title={t.week.title(week.week)} accent="primary" onBack={goBack}>
+    <ViewShell title={t.week.title(week.week)} accent="primary" onBack={goBack} instant>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">{t.week.lead(items.length, range)}</p>
         <div className="flex gap-3">
@@ -72,7 +72,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
             <Flame className="size-4 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
             {t.week.top}
           </h2>
-          <ProductGrid items={top} accent="primary" shuffleItems={false} />
+          <ProductGrid items={top} accent="primary" shuffleItems={false} instant />
         </section>
       )}
 
@@ -80,7 +80,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
         {top.length >= 3 && (
           <h2 className="mb-4 font-mono text-xs font-bold tracking-[0.25em] text-foreground">{t.week.all}</h2>
         )}
-        <ProductGrid items={items} accent="primary" shuffleItems={false} emptyMessage={t.week.empty} />
+        <ProductGrid items={items} accent="primary" shuffleItems={false} emptyMessage={t.week.empty} instant />
       </section>
     </ViewShell>
   )

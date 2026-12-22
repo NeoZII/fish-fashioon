@@ -124,6 +124,7 @@ export function ProductGrid({
   shuffleItems = true,
   showShuffle = false,
   emptyMessage,
+  instant = false,
 }: {
   items: Product[]
   accent?: Accent
@@ -133,6 +134,8 @@ export function ProductGrid({
   showShuffle?: boolean
   /** Message shown when there are no items to display (default: "nothing here yet"). */
   emptyMessage?: string
+  /** Show the first batch without the entrance animation (server-rendered pages, see ViewShell). */
+  instant?: boolean
 }) {
   const t = useT()
   const formatPrice = usePriceFormatter()
@@ -219,6 +222,7 @@ export function ProductGrid({
             key={`${shuffleKey}-${item.id}`}
             product={item}
             index={i % BATCH_SIZE}
+            instant={instant && i < BATCH_SIZE}
             accent={accent}
             t={t}
             price={formatPrice(item.price)}
@@ -281,6 +285,7 @@ function ProductCard({
   t,
   price,
   trendingRank,
+  instant,
   onReport,
 }: {
   product: Product
@@ -290,6 +295,7 @@ function ProductCard({
   price: DisplayPrice
   /** 1-based rank in Trending (shown as a flame badge for the top ones). */
   trendingRank?: number
+  instant: boolean
   onReport: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -320,7 +326,7 @@ function ProductCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 34 }}
+      initial={instant ? false : { opacity: 0, y: 34 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: Math.min(index, 12) * 0.04, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}

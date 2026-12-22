@@ -22,6 +22,22 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE_URL = resolveSiteUrl()
+/**
+ * The address handed out in links: Share buttons, link previews and the weekly
+ * Discord post. Some networks block fashionsea.online because the domain is new
+ * (registered 12 Dec 2026), so links use the backup address for now. Once those
+ * networks let it through (about mid-January 2027), set this to PRODUCTION_URL.
+ * Google keeps seeing SITE_URL (canonical URLs, sitemap).
+ */
+const LINK_URL = 'https://v0-fashionsea.vercel.app'
+
+/** The same page on the address we hand out. Previews and local copies stay as they are. */
+export function linkUrl(url: string): string {
+  const { origin, pathname, search, hash } = new URL(url, SITE_URL)
+  const live = origin === PRODUCTION_URL || origin === 'https://fashionsea.online'
+  return `${live ? LINK_URL : origin}${pathname}${search}${hash}`
+}
+
 export const SITE_NAME = 'Fashion Sea'
 export const SITE_DESCRIPTION =
   'The archive for luxury and underground fashion finds. Thousands of curated pieces from 170+ brands with direct Kakobuy links, new drops every day.'

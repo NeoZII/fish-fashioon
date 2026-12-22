@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { preconnect } from 'react-dom'
 import { Anton, Geist, Geist_Mono, Oswald } from 'next/font/google'
 import { currentSeason } from '@/lib/season'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
+import { linkUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { LandingTracker } from '@/components/landing-tracker'
 import { BuyGate } from '@/components/buy-gate'
 import './globals.css'
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    url: '/',
+    url: linkUrl('/'),
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: SITE_DESCRIPTION,

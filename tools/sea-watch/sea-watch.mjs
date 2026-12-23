@@ -37,6 +37,8 @@ const WEIDIAN_PAUSE_MS = 1500
 const STALE_DAYS = 7
 /** Yuan differences up to this share are ignored. */
 const PRICE_TOLERANCE = 0.02
+/** Sellers put 9999 or 99999 on items and options they have paused. */
+const isPlaceholder = (n) => /^9{4,}$/.test(String(Math.floor(n)))
 /** Believable yuan-per-dollar range for the two numbers in one price cell. */
 const RATE_RANGE = [5.8, 7.6]
 
@@ -135,6 +137,7 @@ export function sheetPrice(raw) {
 /** Text of the problem when the sheet's yuan price is outside the shop's price range, else ''. */
 export function priceDifference(cny, { low, high }) {
   if (!cny || !low) return ''
+  if (isPlaceholder(low)) return `Placeholder price ￥${low} on Weidian, probably paused`
   if (cny >= low * (1 - PRICE_TOLERANCE) && cny <= high * (1 + PRICE_TOLERANCE)) return ''
   const now = high > low ? `￥${low} to ￥${high}` : `￥${low}`
   const share = Math.round(((cny < low ? low : high) / cny - 1) * 100)
@@ -240,7 +243,9 @@ export function parseWeidian(html) {
     if (typeof sellable !== 'boolean') return null
     const prices = Object.values(model.sku_properties?.sku || {}).map((k) => Number(k.price)).filter((n) => n > 0)
     const base = Number(model.item_info.itemLowPrice) / 100 || 0
-    const all = base ? [base, ...prices] : prices
+    const listed = base ? [base, ...prices] : prices
+    const real = listed.filter((n) => !isPlaceholder(n))
+    const all = real.length ? real : listed
     return { sellable, low: all.length ? Math.min(...all) : 0, high: all.length ? Math.max(...all) : 0 }
   } catch {
     return null
@@ -343,7 +348,7 @@ export function compare(known, problems, { looked, keys, settled }) {
   return { next, fresh, fixed }
 }
 
-const clean = (t) => t.replace(/[\[\]()*_`~|<>@]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150)
+const clean = (t) => t.replace(/[\[\]*_`~|<>@]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150)
 
 export function buildPost({ fresh, fixed, open, count }) {
   const sheet = process.env.SHEET_ID

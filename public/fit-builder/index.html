@@ -5,7 +5,7 @@
 <meta name="description" content="Build a fit from the Fashion Sea catalogue, style the shadows and background, and save it as a picture or a slideshow video.">
 <meta property="og:title" content="Fashion Sea fit builder"><meta property="og:description" content="Build a fit, see what it costs, and turn it into a picture or a video.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="icon.png"><link rel="preload" href="hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.png"><link rel="preload" href="hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -100,12 +100,23 @@ h1{font-size:18px;flex-basis:100%;margin-left:8px}#modes{width:100%}#modes butto
 #wrap img{border-radius:0}
 @media(max-width:1020px){#tabs{display:flex;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none}}
 @media(max-width:699px){#app{grid-template:auto minmax(0,1fr) 336px / minmax(0,1fr)}#clothes{grid-template-rows:auto auto auto}#panes{padding:6px 8px 2px}#panes button{min-height:40px}#look,#video{padding:4px 14px 14px}.it figure{height:62px}#q{height:36px}#side{grid-template-rows:auto minmax(0,1fr) auto}#bar{min-height:48px}}
+#find{display:flex;align-items:center;gap:8px}#find label{flex:1}#cols{display:flex}
+#cols button{width:32px;min-height:44px;padding:0;display:grid;place-items:center}#cols span{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #0c1a1f33}#cols [aria-pressed=true] span{box-shadow:inset 0 0 0 1px #0c1a1f33,0 0 0 2.5px #fff,0 0 0 4.5px var(--ink)}
+.nm input{width:100%;height:44px;border:0;border-radius:14px;background:var(--fill);padding:0 14px;font-size:16px;margin-bottom:4px}
+@media(max-width:699px){h1{display:none}#cols button{min-height:36px}#app{grid-template-rows:auto minmax(0,1fr) clamp(288px,44vh,340px)}}
+@media(max-width:699px) and (max-height:700px){#tabs{padding-top:2px}#tabs button,#panes button{min-height:36px}.it figure{height:46px}#sum{padding:6px 10px 8px 14px}#shs{gap:2px}}
+@media(max-width:699px){#modes button{font-size:14.5px;padding:0 2px;white-space:nowrap}.post{display:flex;flex-direction:column}.post ul{order:1;margin-bottom:0}.post .note:last-child{order:2}.post .chk{margin-top:8px}.row{margin-top:6px}}
+/* Tablets held upright: board on top, panel below */
+@media(min-width:700px) and (max-width:1024px) and (orientation:portrait){#app{grid-template:auto minmax(0,1fr) 440px / minmax(0,1fr)}#sum{flex-wrap:nowrap}#sum div{flex-basis:auto}#sum button{flex:none}}
+/* Phones held sideways */
+@media(max-height:480px) and (orientation:landscape){header{display:none}#app{grid-template:minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);padding:8px;gap:8px}#clothes{grid-template-rows:auto auto minmax(0,1fr)}#panes{padding:4px 8px 0}#panes button,#tabs button,#cols button{min-height:36px}#tabs{padding:2px 6px 0}#q{height:34px}#find{padding:0 8px}
+#tray{display:flex;overflow:auto hidden;padding:2px 6px}.it{flex:0 0 84px;padding:4px 6px;font-size:13px}.it figure{height:52px;margin-bottom:2px}#sum{flex-wrap:nowrap;padding:4px 8px 6px 14px}#sum div{flex-basis:auto}#sum button{flex:none}#total{font-size:20px}#bar{min-height:46px;padding-bottom:2px}.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#wrap{align-items:start}}
 </style></head><body>
 <div id="app">
 <header><h1>Fit builder</h1><div id="modes" role="group" aria-label="Round"></div></header>
 <section id="stage"><div id="fit"><div id="board"><canvas id="cv"></canvas><p id="empty">Pick a piece to start</p><i class="snap v" hidden></i><i class="snap h" hidden></i><div id="sel" hidden><button id="grip" aria-label="Drag to resize and turn"></button></div><div id="keys"></div></div></div><div id="bar"></div></section>
 <section id="side"><div id="panes" role="group" aria-label="Panel"></div>
-<div id="clothes"><div id="tabs" role="group" aria-label="Catalogue sections"></div><label id="find"><span class="sr">Search this section</span><input id="q" type="search" placeholder="Search" autocomplete="off"></label><div id="tray"></div></div>
+<div id="clothes"><div id="tabs" role="group" aria-label="Catalogue sections"></div><div id="find"><label><span class="sr">Search this section</span><input id="q" type="search" placeholder="Search" autocomplete="off"></label><div id="cols" role="group" aria-label="Colour"></div></div><div id="tray"></div></div>
 <div id="look" hidden>
 <h2>Shadow</h2><div class="shs" id="shs"></div>
 <label class="rng" id="r-sa"><span>Strength</span><input id="sa" type="range" min="5" max="100"></label>
@@ -116,7 +127,7 @@ h1{font-size:18px;flex-basis:100%;margin-left:8px}#modes{width:100%}#modes butto
 <div class="chips"><button id="grad" aria-pressed="false">Gradient</button><button id="none" aria-pressed="false">None</button><button id="photo">Your photo</button></div><input id="bgfile" type="file" accept="image/*" hidden>
 <h2>Picture size</h2><div class="chips" id="ratios"></div>
 <h2>Arrange</h2><div class="chips" id="arrs"></div>
-<h2>Text</h2><label class="chk">Name<input id="x-name" type="checkbox"></label><label class="chk">Total price<input id="x-total" type="checkbox"></label><label class="chk">Price on each piece<input id="x-tags" type="checkbox"></label><label class="chk">Fashion Sea<input id="x-mark" type="checkbox"></label>
+<h2>Text</h2><label class="nm"><span class="sr">Name of this fit</span><input id="nm" maxlength="28" autocomplete="off" placeholder="Name this fit"></label><label class="chk">Name<input id="x-name" type="checkbox"></label><label class="chk">Total price<input id="x-total" type="checkbox"></label><label class="chk">Price on each piece<input id="x-tags" type="checkbox"></label><label class="chk">Fashion Sea<input id="x-mark" type="checkbox"></label>
 </div>
 <div id="video" hidden>
 <h2>Fits in the video</h2><div id="slides"></div>
@@ -132,6 +143,6 @@ h1{font-size:18px;flex-basis:100%;margin-left:8px}#modes{width:100%}#modes butto
 <dialog id="dlg" aria-label="Finished fit"><div class="rev"><div id="wrap"><img id="card" alt="Your finished fit"></div><div class="post">
 <label for="name">Name your fit</label><input id="name" maxlength="28" autocomplete="off">
 <ul id="list"></ul><label class="chk">Without background<input id="cut" type="checkbox"></label>
-<div class="row"><button id="send" class="go" hidden>Send to Discord</button><button id="save" class="go">Save picture</button><button id="copy" class="line">Copy picture</button><button id="back" class="line">Keep editing</button></div>
-<p class="note" id="msg" role="status"></p><p class="note">Post it in <a href="https://discord.com/channels/1392191254250651688/1585516691385753600" target="_blank" rel="noopener">#fit-builder on Discord</a>. Prices come from the catalogue and can change.</p></div></div></dialog>
+<div class="row"><button id="send" class="go" hidden>Send to Discord</button><button id="save" class="go">Save picture</button><button id="copy" class="line">Copy picture</button><button id="link" class="line">Copy link</button><button id="back" class="line">Keep editing</button></div>
+<p class="note" id="msg" role="status"></p><p class="note"><span id="where">Post it in #fit-builder on the <a href="https://discord.gg/q2EJG25Ebc" target="_blank" rel="noopener">Fashion Sea Discord</a>. </span>Prices come from the catalogue and can change.</p></div></div></dialog>
 <script type="module" src="app.js"></script></body></html>

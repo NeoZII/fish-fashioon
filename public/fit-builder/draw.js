@@ -51,12 +51,18 @@ export function sprite(im, w, h, a, flip, L, k) {
   g.drawImage(R, 0, 0); return out;
 }
 
-const cache = new Map;
+// While a piece is being resized or turned, its first sprite is stretched instead of rebuilt.
+export const live = {id: null, v: null};
+// Phones give a page little canvas memory, so the cache is limited by pixels, not by count.
+const ROOM = matchMedia('(pointer:coarse)').matches ? 24e6 : 60e6;
+const cache = new Map; let held = 0;
 function spriteOf(i, im, pieceRatio, s, L, k) {
   const w = i.w * s, h = w / pieceRatio, key = [i.id, w.toFixed(1), i.a.toFixed(1), i.f ? 1 : 0, L.sh, L.sa, L.sd, L.dir, L.sc, L.gc, k.toFixed(3)].join();
-  let v = cache.get(key); if (v) { cache.delete(key); cache.set(key, v); return v; }
-  v = sprite(im, w, h, i.a, i.f, L, k); cache.set(key, v);
-  if (cache.size > 90) cache.delete(cache.keys().next().value); return v;
+  if (live.id === i.id && live.v) return live.v;
+  let v = cache.get(key); if (v) { cache.delete(key); cache.set(key, v); if (live.id === i.id) Object.assign(live, {v, w: i.w, a: i.a}); return v; }
+  v = sprite(im, w, h, i.a, i.f, L, k); cache.set(key, v); held += v.width * v.height; if (live.id === i.id) Object.assign(live, {v, w: i.w, a: i.a});
+  for (const [q, o] of cache) { if (held < ROOM || o === v) break; cache.delete(q); held -= o.width * o.height; if (o !== live.v) o.width = o.height = 0; }
+  return v;
 }
 
 export function background(g, L, W, H, photo) {
@@ -72,7 +78,7 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   const ph = L.bg === 'photo' ? photo : null; if (back) background(g, L, W, H, ph);
   const items = [...fit.items].sort((a, b) => a.z - b.z);
   items.forEach((i, n) => {
-    const im = image(i.id); if (!im) return; const v = spriteOf(i, im, P[i.id].r, s, L, k), m = move?.(n, items.length), w = v.width / k, h = v.height / k;
+    const im = image(i.id); if (!im) return; const v = spriteOf(i, im, P[i.id].r, s, L, k), held = live.v === v, m = held ? {rot: (i.a - live.a) * Math.PI / 180, sc: i.w / live.w} : move?.(n, items.length), w = v.width / k, h = v.height / k;
     let x = ox + i.x * s, y = oy + i.y * s; g.save(); if (m) { x += m.dx || 0; y += m.dy || 0; g.globalAlpha = m.al ?? 1; }
     if (m && ((m.sc ?? 1) !== 1 || m.rot)) { g.translate(x, y); g.rotate(m.rot || 0); g.scale(m.sc ?? 1, m.sc ?? 1); g.drawImage(v, -w / 2, -h / 2, w, h); }
     else g.drawImage(v, Math.round((x - w / 2) * k) / k, Math.round((y - h / 2) * k) / k, w, h);

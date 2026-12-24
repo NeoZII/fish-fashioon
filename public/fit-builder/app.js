@@ -1,5 +1,5 @@
 import * as dc from './discord.js';
-import {RATIOS, INK, canvas, money, frame, draw, background, shade} from './draw.js';
+import {live, RATIOS, INK, canvas, money, frame, draw, background, shade} from './draw.js';
 const $ = i => document.getElementById(i);
 const P = Object.fromEntries((await (await fetch('pieces.json')).json()).map(p => [p.id, {...p, src: `p/${p.id}.webp`, thumb: `t/${p.id}.webp`}]));
 const PIECES = Object.values(P), OWN = [];
@@ -16,12 +16,12 @@ const BOX = {
 const LOOK = {sh: 'soft', sa: 40, sd: 45, dir: 90, sc: INK, gc: '#4fc3e8', bg: 'solid', c: '#ffffff', name: true, total: true, tags: false, mark: true};
 const newFit = (o = {}) => ({items: [], name: 'Low tide', lock: null, L: {...LOOK}, arr: 'collage', ...o});
 let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', pace: 1.6, fits: [newFit()]};
-let tab = 'outer', pane = 'clothes', sel = null, undo = [], photo = null, busy = false, playing = 0, drag = null, need = false, k = 1;
+let tab = 'outer', pane = 'clothes', sel = null, undo = [], redo = [], hue = '', photo = null, busy = false, playing = 0, drag = null, need = false, k = 1;
 const fit = () => st.fits[st.cur];
 const total = f => f.items.reduce((a, i) => a + (P[i.id]?.p || 0), 0), pick = a => a[Math.random() * a.length | 0];
 const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const copy = o => JSON.parse(JSON.stringify(o));
-const keep = (s = JSON.stringify(st)) => { undo.push(s); if (undo.length > 80) undo.shift(); };
+const keep = (s = JSON.stringify(st)) => { redo = []; undo.push(s); if (undo.length > 80) undo.shift(); };
 const slot = i => P[i.id].s, has = (f, s) => f.items.some(i => slot(i) === s);
 const pressed = (id, on, t) => `<button id="${id}" aria-pressed="${on}">${t}</button>`;
 
@@ -31,7 +31,7 @@ function image(id) { const e = imgs.get(id); if (e) return e.im; get(id); return
 function get(id) {
   let e = imgs.get(id); if (e) return e.p;
   e = {im: null}; imgs.set(id, e);
-  e.p = (async () => { try { const m = new Image; m.src = P[id].src; await m.decode(); e.im = m; } catch { imgs.delete(id); return; } paint(); })();
+  e.p = (async () => { for (const wait of [0, 900]) { try { if (wait) await new Promise(r => setTimeout(r, wait)); const m = new Image; m.src = P[id].src; await m.decode(); e.im = m; paint(); return; } catch {} } imgs.delete(id); })();
   return e.p;
 }
 const ready = f => Promise.all(f.items.map(i => get(i.id)));
@@ -76,7 +76,7 @@ function mix(f) {
 const daily = () => { const a = PIECES.filter(p => p.s === 'outer' || p.s === 'bottom'), d = Math.floor(Date.now() / 864e5); return a[(d * 7919) % a.length].id; };
 function mode(m) {
   keep(); const f = fit(); st.mode = m; sel = null; f.lock = m === 'lock' ? daily() : null;
-  if (f.lock) { f.items = [{id: f.lock, a: 0}]; tab = P[f.lock].s === 'bottom' ? 'outer' : 'top'; $('q').value = ''; layout(f); } else if (m === 'budget' && total(f) > 150) f.items = [];
+  if (f.lock) { f.items = [{id: f.lock, a: 0}]; tab = P[f.lock].s === 'bottom' ? 'outer' : 'top'; $('q').value = ''; layout(f); } else if (m === 'budget' && total(f) > 150) { f.items = []; mix(f); }
   ui();
 }
 
@@ -108,8 +108,8 @@ const B = $('board'), fingers = new Map, clamp = (v, a, b) => Math.max(a, Math.m
 const pair = () => { const [a, b] = [...fingers.values()]; return [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; };
 B.addEventListener('pointerdown', ev => {
   if (playing) { stop(); return; } const p = spot(ev); fingers.set(ev.pointerId, p); B.setPointerCapture(ev.pointerId);
-  if (fingers.size === 2 && drag) { const [d, a] = pair(); drag = {...drag, kind: 'pinch', d, a, w0: drag.i.w, a0: drag.i.a}; return; } if (fingers.size > 1) return;
-  if (ev.target.id === 'grip') { const i = fit().items.find(q => q.id === sel); drag = {kind: 'grip', i, d: Math.hypot(p[0] - i.x, p[1] - i.y), a: Math.atan2(p[1] - i.y, p[0] - i.x) * 180 / Math.PI, w0: i.w, a0: i.a, was: JSON.stringify(st)}; return; }
+  if (fingers.size === 2 && drag) { const [d, a] = pair(); drag = {...drag, kind: 'pinch', d, a, w0: drag.i.w, a0: drag.i.a}; live.id = drag.i.id; return; } if (fingers.size > 1) return;
+  if (ev.target.id === 'grip') { const i = fit().items.find(q => q.id === sel); drag = {kind: 'grip', i, d: Math.hypot(p[0] - i.x, p[1] - i.y), a: Math.atan2(p[1] - i.y, p[0] - i.x) * 180 / Math.PI, w0: i.w, a0: i.a, was: JSON.stringify(st)}; live.id = i.id; return; }
   const i = hit(p); sel = i?.id || null; if (i) drag = {kind: 'move', i, p, x: i.x, y: i.y, was: JSON.stringify(st), sx: ev.clientX, sy: ev.clientY}; tools(); select();
 });
 B.addEventListener('pointermove', ev => {
@@ -126,38 +126,49 @@ B.addEventListener('pointermove', ev => {
   }
   paint();
 });
-for (const n of ['pointerup', 'pointercancel']) B.addEventListener(n, ev => { fingers.delete(ev.pointerId); if (!drag) return; if (drag.kind === 'pinch' && fingers.size) { drag = null; ui(); return; } drag = null; B.querySelectorAll('.snap').forEach(e => e.hidden = true); ui(); });
-B.addEventListener('wheel', ev => { const i = fit().items.find(q => q.id === sel); if (!i) return; ev.preventDefault(); if (!B.wheel) keep(); clearTimeout(B.wheel); B.wheel = setTimeout(() => { B.wheel = 0; ui(); }, 300); i.moved = true; i.w = clamp(i.w * (ev.deltaY < 0 ? 1.04 : 1 / 1.04), 40, 1300); paint(); }, {passive: false});
+for (const n of ['pointerup', 'pointercancel']) B.addEventListener(n, ev => { fingers.delete(ev.pointerId); if (!drag) return; live.id = live.v = null; if (drag.kind === 'pinch' && fingers.size) { drag = null; ui(); return; } drag = null; B.querySelectorAll('.snap').forEach(e => e.hidden = true); ui(); });
+B.addEventListener('wheel', ev => { const i = fit().items.find(q => q.id === sel); if (!i) return; ev.preventDefault(); if (!B.wheel) { keep(); live.id = i.id; } clearTimeout(B.wheel); B.wheel = setTimeout(() => { B.wheel = 0; live.id = live.v = null; ui(); }, 300); i.moved = true; i.w = clamp(i.w * (ev.deltaY < 0 ? 1.04 : 1 / 1.04), 40, 1300); paint(); }, {passive: false});
 $('keys').addEventListener('focusin', ev => { sel = ev.target.dataset.id; tools(); select(); });
-$('keys').addEventListener('keydown', ev => {
+addEventListener('keydown', ev => {
+  if (ev.target.closest('input') || $('dlg').open || busy) return;
+  if ((ev.ctrlKey || ev.metaKey) && /^[zy]$/i.test(ev.key)) { ev.preventDefault(); step(ev.shiftKey || ev.key.toLowerCase() === 'y'); return; } if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const i = fit().items.find(q => q.id === sel); if (!i) return; const m = {ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8]}[ev.key], z = {'+': 1.06, '=': 1.06, '-': 1 / 1.06}[ev.key], r = {'[': -5, ']': 5}[ev.key], del = ev.key === 'Delete' || ev.key === 'Backspace';
   if (!m && !z && !r && !del) return; ev.preventDefault(); if (del) { act.Remove(i); return; } keep(); i.moved = true; if (m) { i.x += m[0]; i.y += m[1]; } if (z) i.w = clamp(i.w * z, 40, 1300); if (r) i.a += r; save(); paint();
 });
+function step(on) { const [from, to] = on ? [redo, undo] : [undo, redo]; if (!from.length) return; stop(); to.push(JSON.stringify(st)); st = JSON.parse(from.pop()); sel = null; ui(); }
 const act = {
   Flip: i => { keep(); i.f = !i.f; }, Front: i => { keep(); i.moved = true; i.z = Math.max(...fit().items.map(q => q.z)) + 1; }, Back: i => { keep(); i.moved = true; i.z = Math.min(...fit().items.map(q => q.z)) - 1; },
   Reset: i => { keep(); i.moved = false; i.f = false; i.a = 0; layout(fit()); }, Remove: i => { if (i.id === fit().lock) return; keep(); fit().items = fit().items.filter(q => q !== i); sel = null; ui(); }};
 
 // Panels
-function tools() {
+function tools() { hold(bar); }
+// Panels are rebuilt on each change. This puts the keyboard focus back where it was.
+function hold(fn) {
+  const e = document.activeElement, d = e?.dataset, n = d && ['a', 'bg', 's', 'm', 'r', 'arr', 'hue', 'id'].find(q => d[q] !== undefined), css = e?.id ? '#' + CSS.escape(e.id) : n ? `[data-${n}="${CSS.escape(d[n])}"]` : ''; fn();
+  if (css && !e.isConnected) document.querySelector(css)?.focus({preventScroll: true});
+}
+function bar() {
   $('bar').innerHTML = sel ? Object.keys(act).map(n => `<button data-a="${n}" ${n === 'Remove' && sel === fit().lock ? 'disabled' : ''}>${n}</button>`).join('')
-    : `<button id="undo" ${undo.length ? '' : 'disabled'}>Undo</button>` + GROUND.slice(0, 4).map(c => `<button class="set" data-bg="${c}" aria-label="Background ${c}" aria-pressed="${fit().L.c === c && fit().L.bg !== 'photo' && fit().L.bg !== 'none'}"><span style="background:${c}"></span></button>`).join('') + `<button id="clear" ${fit().items.length ? '' : 'disabled'}>Clear</button>`;
+    : `<button id="undo" ${undo.length ? '' : 'disabled'}>Undo</button>${redo.length ? '<button id="redo">Redo</button>' : ''}` + GROUND.slice(0, redo.length ? 3 : 4).map(c => `<button class="set" data-bg="${c}" aria-label="Background ${c}" aria-pressed="${fit().L.c === c && fit().L.bg !== 'photo' && fit().L.bg !== 'none'}"><span style="background:${c}"></span></button>`).join('') + `<button id="clear" ${fit().items.length ? '' : 'disabled'}>Clear</button>`;
 }
 function tray() {
-  const T = $('tray'), q = $('q').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), key = tab + '|' + q + '|' + OWN.length;
+  const T = $('tray'), q = $('q').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), key = tab + '|' + q + '|' + hue + '|' + OWN.length;
+  if (!$('cols').firstChild) $('cols').innerHTML = [['k', 'Black', '#15191b'], ['g', 'Grey', '#9aa3a6'], ['w', 'White', '#fff'], ['b', 'Blue', '#4d7fb8'], ['c', 'Other colours', 'conic-gradient(#d9534a,#e6b43c,#5b9a55,#c86a9a,#d9534a)']].map(([h, n, c]) => `<button data-hue="${h}" title="${n}" aria-label="${n}"><span style="background:${c}"></span></button>`).join('');
+  $('cols').hidden = tab === 'own'; for (const e of $('cols').children) e.setAttribute('aria-pressed', e.dataset.hue === hue);
   if (T.dataset.t !== key) {
     T.innerHTML = (tab === 'own' ? '<button class="it" id="up"><figure style="display:grid;place-items:center;background:var(--fill);border-radius:12px">Add photo</figure><span>Your own clothes</span><b>Plain background</b></button>' : '')
-      + (tab === 'own' ? OWN : PIECES.filter(p => p.s === tab)).filter(p => words.every(w => p.t.toLowerCase().includes(w))).map(p => `<button class="it" id="i-${p.id}"><figure><img src="${p.thumb}" alt="" loading="lazy" decoding="async"></figure><span>${esc(p.t)}</span><b>${p.p ? money(p.p) : 'Yours'}</b></button>`).join('') || '<p id="nothing">Nothing here with that name</p>';
+      + (tab === 'own' ? OWN : PIECES.filter(p => p.s === tab && (!hue || p.c.includes(hue)))).filter(p => words.every(w => p.t.toLowerCase().includes(w))).map(p => `<button class="it" id="i-${p.id}"><figure><img src="${p.thumb}" alt="" loading="lazy" decoding="async"></figure><span>${esc(p.t)}</span><b>${p.p ? money(p.p) : 'Yours'}</b></button>`).join('') || '<p id="nothing">Nothing here matches</p>';
     T.dataset.t = key; T.scrollTo(0, 0);
   }
   for (const e of T.querySelectorAll('.it')) e.classList.toggle('in', fit().items.some(i => 'i-' + i.id === e.id));
 }
 let shKey = '';
-function look() {
+function look(quick) {
   const L = fit().L, one = PIECES.find(p => p.id === '498') || PIECES[0], im = image(one.id);
   if (!$('sh-soft')) { $('shs').innerHTML = SHADOWS.map(([s, t]) => `<button id="sh-${s}"><canvas width="132" height="132"></canvas>${t}</button>`).join(''); $('ratios').innerHTML = Object.keys(RATIOS).map(r => `<button data-r="${r}">${r}</button>`).join(''); $('arrs').innerHTML = ARR.map(([a, t]) => `<button data-arr="${a}">${t}</button>`).join(''); $('sws').innerHTML = GROUND.map(c => `<button class="set" data-bg="${c}" aria-label="Background ${c}"><span style="background:${c}"></span></button>`).join('') + '<input id="c" type="color" aria-label="Any background colour">'; }
   for (const [s] of SHADOWS) $('sh-' + s).setAttribute('aria-pressed', L.sh === s);
-  const q = [L.sa, L.sd, L.dir, L.sc, L.gc, !!im].join(); if (im && q !== shKey) { shKey = q; for (const [s] of SHADOWS) { const c = $('sh-' + s).firstChild, g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); draw(g, {name: '', items: [{id: one.id, x: 400, y: 500, w: 660, a: 0, z: 1}], L: {...L, sh: s, name: false, total: false, mark: false, tags: false, bg: 'solid', c: s === 'sticker' || s === 'glow' ? '#c9d6d9' : '#f3f6f6'}}, '1:1', .132, opts()); } }
-  for (const n of ['sa', 'sd', 'dir']) $(n).value = L[n]; $('sc').value = L.sh === 'glow' ? L.gc : L.sc; $('c').value = L.c;
+  const q = [L.sa, L.sd, L.dir, L.sc, L.gc, !!im].join(); if (im && q !== shKey && !quick) { shKey = q; for (const [s] of SHADOWS) { const c = $('sh-' + s).firstChild, g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); draw(g, {name: '', items: [{id: one.id, x: 400, y: 500, w: 660, a: 0, z: 1}], L: {...L, sh: s, name: false, total: false, mark: false, tags: false, bg: 'solid', c: s === 'sticker' || s === 'glow' ? '#c9d6d9' : '#f3f6f6'}}, '1:1', .132, opts()); } }
+  for (const n of ['sa', 'sd', 'dir']) $(n).value = L[n]; if (document.activeElement !== $('nm')) $('nm').value = fit().name; $('sc').value = L.sh === 'glow' ? L.gc : L.sc; $('c').value = L.c;
   $('r-sa').hidden = $('r-sc').hidden = $('r-sd').hidden = L.sh === 'none'; $('r-dir').hidden = ['none', 'glow'].includes(L.sh); $('r-sc').hidden ||= false;
   for (const e of document.querySelectorAll('#sws [data-bg]')) e.setAttribute('aria-pressed', L.c === e.dataset.bg && ['solid', 'grad'].includes(L.bg));
   $('grad').setAttribute('aria-pressed', L.bg === 'grad'); $('none').setAttribute('aria-pressed', L.bg === 'none'); $('photo').setAttribute('aria-pressed', L.bg === 'photo');
@@ -173,7 +184,8 @@ function video() {
   if (!busy && !$('vmsg').dataset.keep) $('vmsg').textContent = `${st.fits.length} ${st.fits.length === 1 ? 'fit' : 'fits'}, ${(st.fits.length * st.pace).toFixed(1)} seconds. Add your sound in TikTok, Reels or your editor.`;
 }
 function save() { try { const own = new Set(OWN.map(p => p.id)); localStorage.setItem('fit', JSON.stringify({...st, fits: st.fits.map(f => ({...f, items: f.items.filter(i => !own.has(i.id)), L: {...f.L, bg: f.L.bg === 'photo' ? 'solid' : f.L.bg}}))})); } catch {} }
-function ui() {
+function ui() { hold(render); }
+function render() {
   const f = fit(), t = total(f), b = st.mode === 'budget', over = b && t > 150, [W, H] = RATIOS[st.ratio];
   if (!$('m-free')) $('modes').innerHTML = MODES.map(([m, n]) => pressed('m-' + m, false, n)).join('');
   MODES.forEach(([m], n) => { $('m-' + m).setAttribute('aria-pressed', st.mode === m); if (st.mode === m) $('modes').style.setProperty('--m', n); });
@@ -193,19 +205,19 @@ $('app').addEventListener('click', ev => {
   if (id.startsWith('m-')) mode(id.slice(2)); else if (id.startsWith('p-')) { pane = id.slice(2); ui(); } else if (id.startsWith('t-')) { tab = id.slice(2); $('q').value = ''; ui(); }
   else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') $('own').click();
   else if (id.startsWith('sh-')) { keep(); const L = f.L, side = ['long', 'hard']; L.sh = id.slice(3); if (side.includes(L.sh) && L.dir === 90) L.dir = 45; else if (!side.includes(L.sh) && L.dir === 45) L.dir = 90; ui(); }
-  else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'Remove') { save(); tools(); paint(); } } }
+  else if (d.hue) { hue = hue === d.hue ? '' : d.hue; tray(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'Remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }
   else if (id === 'photo') { if (photo && f.L.bg !== 'photo') { keep(); f.L.bg = 'photo'; ui(); } else $('bgfile').click(); }
   else if (d.r) { keep(); st.ratio = d.r; ui(); } else if (d.arr) { keep(); f.arr = d.arr; sel = null; f.items.forEach(i => { i.moved = false; i.a = 0; delete i.j; }); layout(f); ui(); }
   else if (d.s) { st.cur = +d.s; sel = null; ui(); } else if (id === 'plus') { keep(); const n = newFit({L: copy(f.L), arr: f.arr, name: 'Fit ' + (st.fits.length + 1), lock: f.lock}); mix(n); st.fits.push(n); st.cur = st.fits.length - 1; sel = null; ui(); }
   else if (id === 'left' || id === 'right') { keep(); const n = st.cur + (id === 'left' ? -1 : 1); [st.fits[st.cur], st.fits[n]] = [st.fits[n], st.fits[st.cur]]; st.cur = n; ui(); } else if (id === 'del') { keep(); st.fits.splice(st.cur, 1); st.cur = Math.min(st.cur, st.fits.length - 1); sel = null; ui(); } else if (id === 'same') { keep(); st.fits.forEach(q => q.L = copy(f.L)); ui(); }
   else if (d.m) { st.motion = d.m; ui(); play(); } else if (id === 'play') playing ? stop() : play(); else if (id === 'mk') busy ? busy.stop = true : make();
-  else if (id === 'undo') { st = JSON.parse(undo.pop()); sel = null; ui(); } else if (id === 'clear') { keep(); f.items = f.items.filter(i => i.id === f.lock); layout(f); ui(); } else if (id === 'shuf') { keep(); f.arr = f.arr || 'collage'; mix(f); sel = null; ui(); } else if (id === 'done') finish();
+  else if (id === 'undo' || id === 'redo') step(id === 'redo'); else if (id === 'clear') { keep(); f.items = f.items.filter(i => i.id === f.lock); layout(f); ui(); } else if (id === 'shuf') { keep(); f.arr = f.arr || 'collage'; mix(f); sel = null; ui(); } else if (id === 'done') finish();
 });
-let held = false; const slide = (id, fn) => { $(id).addEventListener('input', ev => { if (!held) { keep(); held = true; } fn(ev.target.value); save(); if (pane === 'look') look(); if (pane === 'video') video(); paint(); }); $(id).addEventListener('change', () => { held = false; tools(); }); };
+let held = false; const slide = (id, fn) => { $(id).addEventListener('input', ev => { if (!held) { keep(); held = true; } fn(ev.target.value); save(); if (pane === 'look') look(true); if (pane === 'video') $('paceb').textContent = st.pace.toFixed(1) + ' s'; paint(); }); $(id).addEventListener('change', () => { held = false; if (pane === 'look') look(); if (pane === 'video') video(); tools(); }); };
 look(); for (const n of ['sa', 'sd', 'dir']) slide(n, v => fit().L[n] = +v); slide('sc', v => fit().L[fit().L.sh === 'glow' ? 'gc' : 'sc'] = v); slide('c', v => { fit().L.c = v; if (fit().L.bg !== 'grad') fit().L.bg = 'solid'; }); slide('pace', v => { stop(); st.pace = +v; });
 for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).addEventListener('change', ev => { keep(); fit().L[n] = ev.target.checked; ui(); });
-$('q').addEventListener('input', tray); addEventListener('resize', paint); new ResizeObserver(paint).observe($('fit'));
+$('q').addEventListener('input', tray); let named = false; $('nm').addEventListener('input', ev => { if (!named) { keep(); named = true; } fit().name = ev.target.value.trim(); save(); paint(); }); $('nm').addEventListener('change', () => { named = false; tools(); }); addEventListener('resize', paint); new ResizeObserver(paint).observe($('fit'));
 
 // Your own photos stay in this browser tab
 async function read(file, max) { const u = URL.createObjectURL(file); try { const m = new Image; m.src = u; await m.decode(); const z = Math.min(1, max / Math.max(m.naturalWidth, m.naturalHeight)), c = canvas(m.naturalWidth * z, m.naturalHeight * z), g = c.getContext('2d', {willReadFrequently: true}); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); return c; } catch { return null; } finally { URL.revokeObjectURL(u); } }
@@ -238,13 +250,13 @@ const slug = () => fit().name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const canShare = t => { if (dc.inside) return false; try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({files: [new File(['x'], 'x', {type: t})]}); } catch { return false; } };
 let run = 0, pic = null;
 async function card() {
-  const me = ++run, [W, H] = RATIOS[st.ratio], z = 2000 / Math.max(1000, Math.min(W, H)) * .9, c = canvas(W * z, H * z), clear = $('cut').checked; await ready(fit()); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {}); if (me !== run) return;
-  draw(c.getContext('2d'), fit(), st.ratio, z, opts({back: !clear})); const b = await new Promise(r => c.toBlob(r, 'image/png')); if (me !== run) return; pic = b; URL.revokeObjectURL($('card').src); $('card').src = URL.createObjectURL(b); $('wrap').style.background = clear || fit().L.bg === 'none' ? 'repeating-conic-gradient(#fff 0 25%,#e3e8e8 0 50%) 0/24px 24px' : '#e9eeee';
+  const me = ++run, [W, H] = RATIOS[st.ratio], z = 2000 / Math.max(1000, Math.min(W, H)) * .9, c = canvas(W * z, H * z), clear = $('cut').checked; pic = null; for (const n of ['send', 'save', 'copy']) $(n).disabled = true; await ready(fit()); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {}); if (me !== run) return;
+  draw(c.getContext('2d'), fit(), st.ratio, z, opts({back: !clear})); const b = await new Promise(r => c.toBlob(r, 'image/png')); if (me !== run) return; pic = b; for (const n of ['send', 'save', 'copy']) $(n).disabled = false; if (fit().items.some(i => !image(i.id))) $('msg').textContent = 'A piece did not load. Check your connection, then open this again.'; URL.revokeObjectURL($('card').src); $('card').src = URL.createObjectURL(b); $('wrap').style.background = clear || fit().L.bg === 'none' ? 'repeating-conic-gradient(#fff 0 25%,#e3e8e8 0 50%) 0/24px 24px' : '#e9eeee';
 }
 async function finish() {
   sel = null; ui(); $('msg').textContent = ''; $('name').value = fit().name; $('cut').checked = false; $('save').textContent = canShare('image/png') ? 'Share picture' : 'Save picture'; $('copy').hidden = dc.inside || canShare('image/png') || !window.ClipboardItem; $('send').hidden = !dc.canSend(); $('save').className = dc.canSend() ? 'line' : 'go';
   $('list').innerHTML = SLOTS.flatMap(([s]) => fit().items.filter(i => slot(i) === s)).map(i => { const p = P[i.id]; return `<li><span>${p.l ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</span><span>${p.p ? money(p.p) : ''}</span></li>`; }).join('') + `<li><span>Total</span><span>${money(total(fit()))}</span></li>`;
-  await card(); $('dlg').showModal(); $('back').focus({preventScroll: true}); $('dlg').scrollTop = 0;
+  $('card').src = $('cv').toDataURL('image/jpeg', .85); $('dlg').showModal(); card(); $('back').focus({preventScroll: true}); $('dlg').scrollTop = 0;
 }
 $('name').addEventListener('input', () => { fit().name = $('name').value.trim(); save(); card(); }); $('cut').addEventListener('change', card);
 $('back').addEventListener('click', () => $('dlg').close()); $('dlg').addEventListener('close', ui);
@@ -256,6 +268,7 @@ async function give(blob, name, say) {
 $('send').addEventListener('click', () => pic && dc.send(pic, slug() + '.png', t => $('msg').textContent = t));
 $('save').addEventListener('click', () => pic && give(pic, slug() + '.png', t => $('msg').textContent = t));
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({'image/png': pic})]); $('msg').textContent = 'Copied. Paste it in Discord with Ctrl+V.'; } catch { $('msg').textContent = 'Copying did not work here. Use Save picture.'; } });
+$('link').addEventListener('click', async () => { const u = HOME + '#f=' + pack(fit()); try { await navigator.clipboard.writeText(u); $('msg').textContent = 'Link copied. Whoever opens it can change your fit and make their own.'; } catch { $('msg').textContent = u; } });
 
 // Video: scene(t) draws the moment t, for the preview and for the file
 const out3 = t => 1 - (1 - t) ** 3, back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, c01 = t => clamp(t, 0, 1);
@@ -298,8 +311,26 @@ async function make() {
   busy = false; $('prog').hidden = true; video();
 }
 
+// A fit as a link: pieces, places and look. Your own photos are not in it.
+const HOME = dc.inside ? 'https://v0-fashionsea.vercel.app/fit-builder/index.html' : location.origin + location.pathname;
+const LK = ['sh', 'sa', 'sd', 'dir', 'sc', 'gc', 'bg', 'c', 'name', 'total', 'tags', 'mark'];
+function pack(f) {
+  const a = [1, st.ratio, f.name, f.arr, LK.map(n => n === 'bg' && f.L.bg === 'photo' ? 'solid' : f.L[n]), f.items.filter(i => slot(i) !== 'own').map(i => [i.id, ...[i.x, i.y, i.w, i.a, i.z].map(v => Math.round(v * 100) / 100), i.f ? 1 : 0, i.moved ? 1 : 0])];
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(a)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpack(s) { // the link can come from anyone, so every value is checked
+  try {
+    const [v, ratio, name, arr, l, items] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (v !== 1 || !Object.hasOwn(RATIOS, ratio)) return null;
+    const num = (n, a, b) => Number.isFinite(n) ? clamp(n, a, b) : a, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, q = Object.fromEntries(LK.map((n, i) => [n, l[i]])), seen = new Set;
+    const L = {...LOOK, sh: SHADOWS.some(x => x[0] === q.sh) ? q.sh : 'soft', sa: num(q.sa, 5, 100), sd: num(q.sd, 0, 100), dir: num(q.dir, 0, 360), sc: hex(q.sc, INK), gc: hex(q.gc, LOOK.gc), bg: ['solid', 'grad', 'none'].includes(q.bg) ? q.bg : 'solid', c: hex(q.c, '#ffffff'), name: !!q.name, total: !!q.total, tags: !!q.tags, mark: !!q.mark};
+    const list = items.slice(0, 12).filter(i => Object.hasOwn(P, i[0]) && !seen.has(i[0]) && seen.add(i[0])).map(i => ({id: i[0], x: num(i[1], -900, 1700), y: num(i[2], -900, 1900), w: num(i[3], 40, 1300), a: num(i[4], -360, 360), z: num(i[5], -99, 99), f: !!i[6], moved: !!i[7]}));
+    return list.length ? {ratio, f: newFit({name: String(name).slice(0, 28), arr: ARR.some(x => x[0] === arr) ? arr : 'collage', L, items: list})} : null;
+  } catch { return null; }
+}
 let old = null; try { old = JSON.parse(localStorage.getItem('fit')); } catch {}
 if (old?.v === 5 && old.fits?.length && old.fits[old.cur] && RATIOS[old.ratio] && old.fits.every(f => f.items.every(i => P[i.id]) && (!f.lock || f.lock === daily()))) st = old;
 else { fit().items = ['885', '498', '240', '1321', '1137', '1267'].filter(id => P[id]).map(id => ({id, a: 0})); layout(fit()); }
+function open() { const m = location.hash.match(/^#f=([\w-]+)$/), s = m && unpack(m[1]); if (!s) return; keep(); st = {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: [s.f]}; sel = null; history.replaceState(null, '', location.pathname + location.search); }
+open(); addEventListener('hashchange', () => { open(); ui(); }); if (dc.inside) $('where').hidden = true;
 dc.start().catch(e => console.error(e));
 ui(); document.fonts.load('600 40px "Hanken Grotesk"').then(paint).catch(() => {});

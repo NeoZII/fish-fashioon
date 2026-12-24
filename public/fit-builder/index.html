@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><base href="/fit-builder/">
 <title>Fashion Sea fit builder</title>
 <meta name="claude:search" content="An outfit builder game and picture maker. Pick clothes from a catalogue, arrange them on a board, choose shadows, backgrounds and picture sizes, then save a sharp picture or turn several fits into a slideshow video. Has a budget round and a piece of the day. Minimal white panels on deep sea blue. Also known as a dress-up game, moodboard, outfit collage or fit video maker.">
 <meta name="description" content="Build a fit from the Fashion Sea catalogue, style the shadows and background, and save it as a picture or a slideshow video.">
 <meta property="og:title" content="Fashion Sea fit builder"><meta property="og:description" content="Build a fit, see what it costs, and turn it into a picture or a video.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><link rel="preload" href="hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:light;--sea:#06323e;--ink:#0c1a1f;--soft:#66767b;--fill:#eef2f2;--e:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:500 16px/1.35 "Hanken Grotesk",system-ui,sans-serif;background:var(--sea);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;padding:var(--discord-safe-area-inset-top,env(safe-area-inset-top)) var(--discord-safe-area-inset-right,env(safe-area-inset-right)) var(--discord-safe-area-inset-bottom,env(safe-area-inset-bottom)) var(--discord-safe-area-inset-left,env(safe-area-inset-left));color:var(--ink);font:500 16px/1.35 "Hanken Grotesk",system-ui,sans-serif;background:var(--sea);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;background:none;padding:0 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s,transform .2s var(--e),opacity .2s}
 button:active{transform:scale(.96)}
@@ -130,6 +132,6 @@ h1{font-size:18px;flex-basis:100%;margin-left:8px}#modes{width:100%}#modes butto
 <dialog id="dlg" aria-label="Finished fit"><div class="rev"><div id="wrap"><img id="card" alt="Your finished fit"></div><div class="post">
 <label for="name">Name your fit</label><input id="name" maxlength="28" autocomplete="off">
 <ul id="list"></ul><label class="chk">Without background<input id="cut" type="checkbox"></label>
-<div class="row"><button id="save" class="go">Save picture</button><button id="copy" class="line">Copy picture</button><button id="back" class="line">Keep editing</button></div>
+<div class="row"><button id="send" class="go" hidden>Send to Discord</button><button id="save" class="go">Save picture</button><button id="copy" class="line">Copy picture</button><button id="back" class="line">Keep editing</button></div>
 <p class="note" id="msg" role="status"></p><p class="note">Post it in <a href="https://discord.com/channels/1392191254250651688/1585516691385753600" target="_blank" rel="noopener">#fit-builder on Discord</a>. Prices come from the catalogue and can change.</p></div></div></dialog>
 <script type="module" src="app.js"></script></body></html>

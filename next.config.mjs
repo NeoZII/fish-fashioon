@@ -1,3 +1,12 @@
+// Discord shows the fit builder in a frame and adds frame_id to the address.
+const IN_DISCORD = [{ type: 'query', key: 'frame_id' }]
+const DISCORD_FRAME = [
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com; base-uri 'self'; object-src 'none'",
+  },
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -20,7 +29,14 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         ],
       },
+      // Only the fit builder may be framed by Discord. Later entries win.
+      { source: '/', has: IN_DISCORD, headers: DISCORD_FRAME },
+      { source: '/fit-builder/:path*', headers: DISCORD_FRAME },
     ]
+  },
+  // Discord opens the app at "/", so send that one case to the fit builder.
+  async rewrites() {
+    return { beforeFiles: [{ source: '/', has: IN_DISCORD, destination: '/fit-builder/index.html' }] }
   },
   // The fit builder is a static page; give it a short address to share.
   async redirects() {

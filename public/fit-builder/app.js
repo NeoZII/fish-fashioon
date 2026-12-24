@@ -1,3 +1,4 @@
+import * as dc from './discord.js';
 import {RATIOS, INK, canvas, money, frame, draw, background, shade} from './draw.js';
 const $ = i => document.getElementById(i);
 const P = Object.fromEntries((await (await fetch('pieces.json')).json()).map(p => [p.id, {...p, src: `p/${p.id}.webp`, thumb: `t/${p.id}.webp`}]));
@@ -234,23 +235,25 @@ $('bgfile').addEventListener('change', async ev => { const c = ev.target.files[0
 
 // Finished picture
 const slug = () => fit().name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fit';
-const canShare = t => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({files: [new File(['x'], 'x', {type: t})]}); } catch { return false; } };
+const canShare = t => { if (dc.inside) return false; try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({files: [new File(['x'], 'x', {type: t})]}); } catch { return false; } };
 let run = 0, pic = null;
 async function card() {
   const me = ++run, [W, H] = RATIOS[st.ratio], z = 2000 / Math.max(1000, Math.min(W, H)) * .9, c = canvas(W * z, H * z), clear = $('cut').checked; await ready(fit()); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {}); if (me !== run) return;
   draw(c.getContext('2d'), fit(), st.ratio, z, opts({back: !clear})); const b = await new Promise(r => c.toBlob(r, 'image/png')); if (me !== run) return; pic = b; URL.revokeObjectURL($('card').src); $('card').src = URL.createObjectURL(b); $('wrap').style.background = clear || fit().L.bg === 'none' ? 'repeating-conic-gradient(#fff 0 25%,#e3e8e8 0 50%) 0/24px 24px' : '#e9eeee';
 }
 async function finish() {
-  sel = null; ui(); $('msg').textContent = ''; $('name').value = fit().name; $('cut').checked = false; $('save').textContent = canShare('image/png') ? 'Share picture' : 'Save picture'; $('copy').hidden = canShare('image/png') || !window.ClipboardItem;
+  sel = null; ui(); $('msg').textContent = ''; $('name').value = fit().name; $('cut').checked = false; $('save').textContent = canShare('image/png') ? 'Share picture' : 'Save picture'; $('copy').hidden = dc.inside || canShare('image/png') || !window.ClipboardItem; $('send').hidden = !dc.canSend(); $('save').className = dc.canSend() ? 'line' : 'go';
   $('list').innerHTML = SLOTS.flatMap(([s]) => fit().items.filter(i => slot(i) === s)).map(i => { const p = P[i.id]; return `<li><span>${p.l ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</span><span>${p.p ? money(p.p) : ''}</span></li>`; }).join('') + `<li><span>Total</span><span>${money(total(fit()))}</span></li>`;
   await card(); $('dlg').showModal(); $('back').focus({preventScroll: true}); $('dlg').scrollTop = 0;
 }
 $('name').addEventListener('input', () => { fit().name = $('name').value.trim(); save(); card(); }); $('cut').addEventListener('change', card);
 $('back').addEventListener('click', () => $('dlg').close()); $('dlg').addEventListener('close', ui);
 async function give(blob, name, say) {
+  if (dc.inside) return dc.keep(blob, name, say);
   if (canShare(blob.type)) { try { await navigator.share({files: [new File([blob], name, {type: blob.type})]}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); say('Saved to your downloads.');
 }
+$('send').addEventListener('click', () => pic && dc.send(pic, slug() + '.png', t => $('msg').textContent = t));
 $('save').addEventListener('click', () => pic && give(pic, slug() + '.png', t => $('msg').textContent = t));
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({'image/png': pic})]); $('msg').textContent = 'Copied. Paste it in Discord with Ctrl+V.'; } catch { $('msg').textContent = 'Copying did not work here. Use Save picture.'; } });
 
@@ -275,20 +278,21 @@ function background2(g, f, W, H, kk, al) { g.save(); g.globalAlpha = al; g.scale
 async function play() { stop(); sel = null; await Promise.all(st.fits.map(ready)); const t0 = performance.now(), me = playing = t0; $('sel').hidden = true; $('empty').hidden = true; if (pane === 'video') $('play').textContent = 'Stop'; const c = $('cv'), g = c.getContext('2d'), step = now => { if (playing !== me) return; const t = Math.max(0, (now - t0) / 1000) % (st.fits.length * st.pace); g.clearRect(0, 0, c.width, c.height); scene(g, t, k); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function stop() { if (!playing) return; playing = 0; if ($('play')) $('play').textContent = 'Play'; paint(); }
 async function make() {
-  stop(); const job = busy = {stop: false}, size = {'4:5': [1080, 1350], '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080]}[st.ratio], fps = 30, len = st.fits.length * st.pace, N = Math.round(len * fps), c = canvas(...size), g = c.getContext('2d'), kk = size[0] / RATIOS[st.ratio][0], bar = $('prog').firstChild;
+  stop(); const job = busy = {stop: false}, size = {'4:5': [1080, 1350], '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080]}[st.ratio], fps = 30, len = st.fits.length * st.pace, N = Math.round(len * fps), c = canvas(...size), g = c.getContext('2d'), kk = size[0] / RATIOS[st.ratio][0], rate = dc.inside ? Math.min(12e6, dc.LIMIT * 8 * .8 / len) : 12e6, bar = $('prog').firstChild;
   delete $('vmsg').dataset.keep; $('prog').hidden = false; bar.style.width = 0; video(); $('vmsg').textContent = 'Making your video. Keep this page open.'; let blob = null, ext = 'mp4';
   try {
     await Promise.all(st.fits.map(ready)); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {}); const tell = n => bar.style.width = n / N * 100 + '%';
-    let cfg = null; if (window.VideoEncoder) for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'vp09.00.40.08']) { const q = {codec, width: size[0], height: size[1], bitrate: 12e6, framerate: fps}; try { if ((await VideoEncoder.isConfigSupported(q)).supported) { cfg = q; break; } } catch {} }
+    let cfg = null; if (window.VideoEncoder) for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'vp09.00.40.08']) { const q = {codec, width: size[0], height: size[1], bitrate: rate, framerate: fps}; try { if ((await VideoEncoder.isConfigSupported(q)).supported) { cfg = q; break; } } catch {} }
     if (cfg) {
       const {Muxer, ArrayBufferTarget} = await import('./mp4-muxer.mjs'), mux = new Muxer({target: new ArrayBufferTarget, video: {codec: cfg.codec[0] === 'a' ? 'avc' : 'vp9', width: size[0], height: size[1], frameRate: fps}, fastStart: 'in-memory'}); let bad = null; const enc = new VideoEncoder({output: (a, b) => mux.addVideoChunk(a, b), error: e => bad = e}); enc.configure(cfg);
       for (let n = 0; n < N && !job.stop; n++) { if (bad) throw bad; scene(g, n / fps, kk); const v = new VideoFrame(c, {timestamp: n * 1e6 / fps, duration: 1e6 / fps}); enc.encode(v, {keyFrame: n % 60 === 0}); v.close(); tell(n); if (n % 3 === 0 || enc.encodeQueueSize > 6) do await new Promise(r => setTimeout(r)); while (enc.encodeQueueSize > 6 && !bad); }
       if (job.stop) enc.close(); else { await enc.flush(); if (bad) throw bad; mux.finalize(); blob = new Blob([mux.target.buffer], {type: 'video/mp4'}); }
     } else if (window.MediaRecorder && c.captureStream) {
-      const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(q => MediaRecorder.isTypeSupported(q)), s = c.captureStream(fps), r = new MediaRecorder(s, {mimeType: type, videoBitsPerSecond: 12e6}), parts = []; r.ondataavailable = e => parts.push(e.data); const done = new Promise(q => r.onstop = q); scene(g, 0, kk); r.start(); const t0 = performance.now();
+      const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(q => MediaRecorder.isTypeSupported(q)), s = c.captureStream(fps), r = new MediaRecorder(s, {mimeType: type, videoBitsPerSecond: rate}), parts = []; r.ondataavailable = e => parts.push(e.data); const done = new Promise(q => r.onstop = q); scene(g, 0, kk); r.start(); const t0 = performance.now();
       await new Promise(q => { const f = () => { const t = (performance.now() - t0) / 1000; if (t >= len || job.stop) return q(); scene(g, t, kk); tell(t * fps); requestAnimationFrame(f); }; f(); }); r.stop(); await done; if (!job.stop) { ext = type.includes('mp4') ? 'mp4' : 'webm'; blob = new Blob(parts, {type: 'video/' + ext}); }
     } else throw Error('unsupported');
-    if (blob) { $('vmsg').dataset.keep = 1; $('vmsg').textContent = `Your video is ready (${(blob.size / 1e6).toFixed(1)} MB). `; const b = document.createElement('button'); b.className = 'line'; b.id = 'vsave'; b.textContent = canShare(blob.type) ? 'Share video' : 'Save video'; b.onclick = () => give(blob, slug() + '.' + ext, t => $('vmsg').append(' ' + t)); $('vmsg').append(b); }
+    if (blob) { $('vmsg').dataset.keep = 1; $('vmsg').textContent = `Your video is ready (${(blob.size / 1e6).toFixed(1)} MB). `; const b = document.createElement('button'); b.className = 'line'; b.id = 'vsave'; b.textContent = canShare(blob.type) ? 'Share video' : 'Save video'; const say = t => { let n = $('vnote'); if (!n) { n = document.createElement('span'); n.id = 'vnote'; $('vmsg').append(n); } n.textContent = ' ' + t; }; b.onclick = () => give(blob, slug() + '.' + ext, say);
+      if (dc.canSend()) { const q = document.createElement('button'); q.className = 'go'; q.id = 'vsend'; q.textContent = 'Send to Discord'; q.onclick = () => dc.send(blob, slug() + '.' + ext, say); $('vmsg').append(q, ' '); } $('vmsg').append(b); }
     else $('vmsg').textContent = 'Cancelled.';
   } catch (e) { console.error(e); $('vmsg').dataset.keep = 1; $('vmsg').textContent = 'This browser could not make the video. Try the latest Chrome, Edge or Safari.'; }
   busy = false; $('prog').hidden = true; video();
@@ -297,4 +301,5 @@ async function make() {
 let old = null; try { old = JSON.parse(localStorage.getItem('fit')); } catch {}
 if (old?.v === 5 && old.fits?.length && old.fits[old.cur] && RATIOS[old.ratio] && old.fits.every(f => f.items.every(i => P[i.id]) && (!f.lock || f.lock === daily()))) st = old;
 else { fit().items = ['885', '498', '240', '1321', '1137', '1267'].filter(id => P[id]).map(id => ({id, a: 0})); layout(fit()); }
+dc.start().catch(e => console.error(e));
 ui(); document.fonts.load('600 40px "Hanken Grotesk"').then(paint).catch(() => {});

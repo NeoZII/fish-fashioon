@@ -22,6 +22,10 @@ const nextConfig = {
       },
     ]
   },
+  // The fit builder is a static page; give it a short address to share.
+  async redirects() {
+    return [{ source: '/fit-builder', destination: '/fit-builder/index.html', permanent: false }]
+  },
   // Fonts read from disk by the share-preview image routes.
   outputFileTracingIncludes: {
     '/item/**': ['./assets/fonts/**'],

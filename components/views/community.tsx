@@ -1,13 +1,14 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Sparkles, Vote } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Shirt, Vote } from 'lucide-react'
 import { ViewShell } from '@/components/view-shell'
 import { useT } from '@/lib/prefs'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
 const IC_ANCHOR = 'interest-checks'
+const FIT_BUILDER_URL = '/fit-builder/index.html'
 
 /**
  * Community Hub (/community): tiles for each community section, then the
@@ -43,20 +44,22 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           </span>
         </motion.button>
 
-        <motion.div
+        {/* Plain link: the builder is a static page in public/fit-builder, not a Next route. */}
+        <motion.a
+          href={FIT_BUILDER_URL}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.18 }}
-          className="relative flex min-h-[132px] flex-col justify-between gap-4 border border-dashed border-border p-6 text-muted-foreground"
+          className="group relative flex min-h-[132px] flex-col justify-between gap-4 overflow-hidden bg-secondary p-6 text-left text-secondary-foreground transition-colors hover:bg-foreground hover:text-background"
           style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
-          aria-disabled
         >
-          <span className="font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.soonTile}</span>
+          <Shirt className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
+          <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.fitTile}</span>
           <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed">{c.soonTileSub}</span>
-            <Sparkles className="size-5 shrink-0" aria-hidden />
+            <span className="font-mono text-xs leading-relaxed opacity-90">{c.fitTileSub}</span>
+            <ArrowUpRight className="size-5 shrink-0" aria-hidden />
           </span>
-        </motion.div>
+        </motion.a>
       </div>
 
       {/* Interest Checks Vote */}

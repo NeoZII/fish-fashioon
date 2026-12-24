@@ -207,8 +207,8 @@ export type Messages = {
     /** Hub tiles: the live one, and the placeholder for what comes next. */
     icTile: string
     icTileSub: string
-    soonTile: string
-    soonTileSub: string
+    fitTile: string
+    fitTileSub: string
     /** Interest Checks Vote tutorial. */
     icTitle: string
     icIntro: string
@@ -494,8 +494,8 @@ const en: Messages = {
     intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
     icTile: 'INTEREST CHECKS VOTE',
     icTileSub: 'Vote for your grails so the sellers make them',
-    soonTile: 'MORE SOON',
-    soonTileSub: 'New community sections are on the way',
+    fitTile: 'FIT BUILDER',
+    fitTileSub: 'Build a fit from the finds, then save it as a picture or a video',
     icTitle: 'INTEREST CHECKS VOTE',
     icIntro: 'Before a seller makes a piece, they post an interest check. If enough people vote, it gets made. Your vote decides which grails come next.',
     join: 'Join the Fashion Sea Discord',
@@ -805,8 +805,8 @@ const fr: Messages = {
     intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
     icTile: 'VOTES INTEREST CHECKS',
     icTileSub: 'Vote pour tes grails pour que les vendeurs les produisent',
-    soonTile: 'BIENTÔT PLUS',
-    soonTileSub: 'D’autres sections communauté arrivent',
+    fitTile: 'FIT BUILDER',
+    fitTileSub: 'Compose une tenue avec les finds, puis enregistre-la en image ou en vidéo',
     icTitle: 'VOTES INTEREST CHECKS',
     icIntro: 'Avant de produire une pièce, un vendeur publie un interest check. S’il y a assez de votes, elle est produite. Ton vote décide des prochains grails.',
     join: 'Rejoindre le Discord Fashion Sea',
@@ -1149,8 +1149,8 @@ const ru: Messages = {
     intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
     icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
     icTileSub: 'Голосуй за свои грейлы, чтобы продавцы их сделали',
-    soonTile: 'СКОРО ЕЩЁ',
-    soonTileSub: 'Новые разделы сообщества уже в пути',
+    fitTile: 'FIT BUILDER',
+    fitTileSub: 'Собери образ из находок и сохрани его картинкой или видео',
     icTitle: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
     icIntro: 'Прежде чем сделать вещь, продавец публикует interest check. Если голосов достаточно, её делают. Твой голос решает, какие грейлы появятся следующими.',
     join: 'Вступить в Discord Fashion Sea',
@@ -1493,8 +1493,8 @@ const pl: Messages = {
     intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
     icTile: 'GŁOSOWANIE NA INTEREST CHECKI',
     icTileSub: 'Głosuj na swoje graile, żeby sprzedawcy je zrobili',
-    soonTile: 'WIĘCEJ WKRÓTCE',
-    soonTileSub: 'Nowe sekcje społeczności są w drodze',
+    fitTile: 'FIT BUILDER',
+    fitTileSub: 'Złóż outfit ze znalezisk i zapisz go jako zdjęcie albo wideo',
     icTitle: 'GŁOSOWANIE NA INTEREST CHECKI',
     icIntro: 'Zanim sprzedawca zrobi rzecz, publikuje interest check. Jeśli zbierze dość głosów, rzecz powstaje. Twój głos decyduje, jakie graile będą następne.',
     join: 'Dołącz do Discorda Fashion Sea',

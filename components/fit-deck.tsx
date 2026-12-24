@@ -37,7 +37,7 @@ export function FitDeck() {
 
   return (
     <div
-      className="relative aspect-[4/5] w-[58%] max-w-[380px] sm:w-[46%] lg:w-[64%]"
+      className="relative grid w-[58%] max-w-[380px] sm:w-[46%] lg:w-[64%]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -60,11 +60,11 @@ export function FitDeck() {
             animate={dealt ? { x: '-70%', y: '6%', rotate: -20, scale: 0.96, opacity: 0 } : SPOT[place]}
             whileHover={shown ? { y: '-4%' } : undefined}
             transition={{ duration: 0.6, ease: EASE }}
-            className="group absolute inset-0 block origin-bottom overflow-hidden rounded-md bg-white shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-4 focus-visible:ring-primary"
+            className="group col-start-1 row-start-1 block origin-bottom overflow-hidden rounded-md bg-white shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-4 focus-visible:ring-primary"
             style={{ zIndex: dealt ? 20 : 10 - place, pointerEvents: shown ? 'auto' : 'none' }}
           >
-            <img src={fitImage(fit)} alt="" width={640} height={800} decoding="async" className="size-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 flex min-h-11 items-center justify-between gap-2 bg-[#0c1a1f] px-3 font-display text-base italic tracking-wide text-white transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:text-lg">
+            <img src={fitImage(fit)} alt="" width={640} height={800} decoding="async" className="block h-auto w-full" />
+            <span className="flex min-h-11 items-center justify-between gap-2 bg-[#0c1a1f] px-3 font-display text-base italic tracking-wide text-white transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:text-lg">
               {fit.name}
               <ArrowUpRight className="size-4 shrink-0" aria-hidden />
             </span>

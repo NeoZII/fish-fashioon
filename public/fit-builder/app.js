@@ -192,7 +192,7 @@ function render() {
   $('panes').innerHTML = [['clothes', 'Clothes'], ['look', 'Look'], ['video', 'Video']].map(([p, n]) => pressed('p-' + p, pane === p, n)).join('');
   for (const p of ['clothes', 'look', 'video']) $(p).hidden = pane !== p;
   $('tabs').innerHTML = SLOTS.map(([s, n]) => pressed('t-' + s, tab === s, n)).join('');
-  B.style.setProperty('--ar', W / H); if (pane === 'clothes') tray(); if (pane === 'look') look(); if (pane === 'video') video(); tools();
+  B.style.setProperty('--ar', W / H); if (pane === 'clothes') tray(); if (pane === 'look') look(); if (pane === 'video') video(); tools(); more();
   $('keys').innerHTML = f.items.map(i => `<button data-id="${i.id}">${esc(P[i.id].t)}. Arrows move, plus and minus resize, brackets turn, Delete removes</button>`).join('');
   $('total').textContent = money(t); $('total').className = over ? 'over' : '';
   $('info').textContent = over ? money(t - 150) + ' over budget' : b ? money(150 - t) + ' left' : f.lock ? 'Today: ' + P[f.lock].t : f.items.length + (f.items.length === 1 ? ' piece' : ' pieces');
@@ -269,6 +269,14 @@ $('send').addEventListener('click', () => pic && dc.send(pic, slug() + '.png', t
 $('save').addEventListener('click', () => pic && give(pic, slug() + '.png', t => $('msg').textContent = t));
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({'image/png': pic})]); $('msg').textContent = 'Copied. Paste it in Discord with Ctrl+V.'; } catch { $('msg').textContent = 'Copying did not work here. Use Save picture.'; } });
 $('link').addEventListener('click', async () => { const u = HOME + '#f=' + pack(fit()); try { await navigator.clipboard.writeText(u); $('msg').textContent = 'Link copied. Whoever opens it can change your fit and make their own.'; } catch { $('msg').textContent = u; } });
+
+// "There is more below" buttons: gone once the panel is scrolled, or the Save button is in view
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', seen = new Set, dn = $('tosave').firstElementChild;
+const more = () => { const e = $(pane); $('more').hidden = pane === 'clothes' || seen.has(pane) || e.scrollHeight - e.clientHeight < 40; };
+for (const id of ['look', 'video']) $(id).addEventListener('scroll', () => { if ($(id).scrollTop > 16) { seen.add(id); more(); } }, {passive: true});
+$('more').addEventListener('click', ev => { ev.stopPropagation(); const e = $(pane); e.scrollBy({top: e.clientHeight * .8, behavior: calm}); });
+new ResizeObserver(more).observe($('side')); new IntersectionObserver(([e]) => { dn.hidden = e.isIntersecting; }, {root: $('dlg')}).observe($('save'));
+dn.addEventListener('click', () => $('save').scrollIntoView({block: 'center', behavior: calm}));
 
 // Video: scene(t) draws the moment t, for the preview and for the file
 const out3 = t => 1 - (1 - t) ** 3, back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, c01 = t => clamp(t, 0, 1);

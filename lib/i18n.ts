@@ -88,6 +88,8 @@ export type Messages = {
   }
   common: {
     menu: string
+    /** Phones: the button that shows there is more below. */
+    scroll: string
     back: string
     all: string
     category: string
@@ -358,6 +360,7 @@ const en: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'SCROLL FOR MORE',
     back: 'BACK',
     all: 'ALL',
     category: 'CATEGORY',
@@ -670,6 +673,7 @@ const fr: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'FAIS DÉFILER',
     back: 'RETOUR',
     all: 'TOUS',
     category: 'CATÉGORIE',
@@ -1021,6 +1025,7 @@ const ru: Messages = {
   },
   common: {
     menu: 'МЕНЮ',
+    scroll: 'ЛИСТАЙ ВНИЗ',
     back: 'НАЗАД',
     all: 'ВСЕ',
     category: 'КАТЕГОРИЯ',
@@ -1370,6 +1375,7 @@ const pl: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'PRZEWIŃ W DÓŁ',
     back: 'WSTECZ',
     all: 'WSZYSTKO',
     category: 'KATEGORIA',

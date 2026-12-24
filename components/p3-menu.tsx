@@ -132,8 +132,7 @@ export function P3Menu({
                     : label
               }
               style={{ marginLeft: item.offsetX }}
-              // The slanted labels overlap a little; the brighter entry takes the click.
-              className={`group relative flex items-center gap-4 text-left outline-none ${item.fits ? 'z-10 mb-2 md:mb-3' : ''}`}
+              className={`group relative flex items-center gap-4 text-left outline-none ${item.fits ? 'mb-2 md:mb-3' : ''}`}
               aria-current={isActive ? 'true' : undefined}
             >
               {/* active glow */}
@@ -146,8 +145,9 @@ export function P3Menu({
                 transition={{ duration: 0.3 }}
               />
 
+              {/* The slanted labels overlap each other, so only the button's own straight box takes clicks. */}
               <span
-                className="relative block"
+                className="pointer-events-none relative block"
                 style={{
                   transform: `skewX(${item.skewX}deg) skewY(${item.skewY}deg)`,
                   // Scales down on phones (vw-driven), capped at the original

@@ -38,7 +38,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
   return (
     <ViewShell title={t.section.community} accent="primary" onBack={onBack}>
       {/* Fit Builder. Plain links: it is a static page in public/fit-builder, not a Next route. */}
-      <section className="mb-14 grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16" aria-labelledby="fit-title">
+      <section className="mb-14 grid max-w-6xl items-center gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16" aria-labelledby="fit-title">
         <div className="pl-3 lg:order-2 lg:pl-0">
           <FitDeck />
         </div>

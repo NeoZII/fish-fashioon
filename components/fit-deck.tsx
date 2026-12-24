@@ -37,7 +37,7 @@ export function FitDeck() {
 
   return (
     <div
-      className="relative grid w-[58%] max-w-[380px] sm:w-[46%] lg:w-[64%]"
+      className="relative grid w-[52%] max-w-[380px] sm:w-[46%] lg:w-[64%]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

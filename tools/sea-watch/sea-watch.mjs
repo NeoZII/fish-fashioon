@@ -5,7 +5,8 @@
  * Watches the site and the catalogue, and posts to a private Discord channel
  * only when something breaks or gets fixed. Node 22+, no packages.
  *
- *   node sea-watch.mjs --quick        site + catalogue only (every 30 min)
+ *   node sea-watch.mjs --auto         the first run of each day (UTC) checks everything, later ones are quick
+ *   node sea-watch.mjs --quick        site + catalogue only
  *   node sea-watch.mjs                everything; photos and Weidian pages in 7 daily slices
  *   node sea-watch.mjs --all-images   same, with every photo now
  *   node sea-watch.mjs --all          every photo and every Weidian page now (about 1.5 hours)
@@ -408,12 +409,15 @@ async function readState() {
 }
 
 async function main(args) {
-  const quick = args.includes('--quick')
   const dry = args.includes('--dry-run')
-  const unknown = args.filter((a) => !['--quick', '--dry-run', '--all-images', '--all'].includes(a))
+  const unknown = args.filter((a) => !['--auto', '--quick', '--dry-run', '--all-images', '--all'].includes(a))
   if (unknown.length) throw new Error(`Unknown option ${unknown.join(' ')}`)
 
   const state = await readState()
+  // Scheduled runs are often late or skipped, so the daily check can't depend on one exact start time.
+  const today = new Date().toISOString().slice(0, 10)
+  const quick = args.includes('--quick') || (args.includes('--auto') && state.fullDay === today)
+  let fullDay = state.fullDay
   const problems = []
   const looked = new Set(['site', 'catalogue'])
   let settled = new Set()
@@ -437,6 +441,7 @@ async function main(args) {
         checkImages(items, { all: all || args.includes('--all-images'), first }, problems),
       ])
       settled = new Set([...sale, ...images])
+      fullDay = today
     }
   }
 
@@ -457,7 +462,7 @@ async function main(args) {
   }
   // Saved after sending: if Discord fails, the next run announces it again.
   if (!dry) {
-    await writeFile(`${STATE_FILE}.tmp`, JSON.stringify({ count, problems: next }))
+    await writeFile(`${STATE_FILE}.tmp`, JSON.stringify({ count, fullDay, problems: next }))
     await rename(`${STATE_FILE}.tmp`, STATE_FILE)
   }
 }

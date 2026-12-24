@@ -2,8 +2,8 @@ name: Sea Watch
 
 on:
   schedule:
-    - cron: '17,47 * * * *' # site and catalogue, twice an hour
-    - cron: '5 6 * * *' # everything, once a day (07:05 in Brussels in winter)
+    # GitHub skips many of these. Whichever run comes first each day checks everything (--auto).
+    - cron: '17,47 * * * *'
   pull_request: # changes to Sea Watch itself: a trial run that sends nothing
     paths: ['tools/sea-watch/**', '.github/workflows/sea-watch.yml']
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
           restore-keys: sea-watch-
       - run: node tools/sea-watch/sea-watch.mjs $FLAGS
         env:
-          FLAGS: ${{ (github.event.schedule == '17,47 * * * *' || inputs.mode == 'quick') && '--quick' || inputs.mode == 'everything' && '--all' || github.event_name == 'pull_request' && '--dry-run' || '' }}
+          FLAGS: ${{ github.event_name == 'schedule' && '--auto' || inputs.mode == 'quick' && '--quick' || inputs.mode == 'everything' && '--all' || github.event_name == 'pull_request' && '--dry-run' || '' }}
           SEA_WATCH_WEBHOOK: ${{ secrets.SEA_WATCH_WEBHOOK }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
       - uses: actions/cache/save@v6

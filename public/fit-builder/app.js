@@ -330,7 +330,9 @@ function unpack(s) { // the link can come from anyone, so every value is checked
 let old = null; try { old = JSON.parse(localStorage.getItem('fit')); } catch {}
 if (old?.v === 5 && old.fits?.length && old.fits[old.cur] && RATIOS[old.ratio] && old.fits.every(f => f.items.every(i => P[i.id]) && (!f.lock || f.lock === daily()))) st = old;
 else { fit().items = ['885', '498', '240', '1321', '1137', '1267'].filter(id => P[id]).map(id => ({id, a: 0})); layout(fit()); }
-function open() { const m = location.hash.match(/^#f=([\w-]+)$/), s = m && unpack(m[1]); if (!s) return; keep(); st = {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: [s.f]}; sel = null; history.replaceState(null, '', location.pathname + location.search); }
+function open() { const m = location.hash.match(/^#f=([\w-]+)$/), s = m && unpack(m[1]); if (!s) return; keep();
+  const own = old && st.ratio === s.ratio && st.mode === 'free' && st.fits.length < 12, same = f => JSON.stringify([f.name, f.L, f.items]), n = own ? st.fits.findIndex(f => same(f) === same(s.f)) : -1; // a visitor's own fits stay: the linked one goes next to them
+  st = n >= 0 ? {...st, cur: n} : own ? {...st, cur: st.fits.length, fits: [...st.fits, s.f]} : {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: [s.f]}; sel = null; history.replaceState(null, '', location.pathname + location.search); }
 open(); addEventListener('hashchange', () => { open(); ui(); }); if (dc.inside) $('where').hidden = true;
 dc.start().catch(e => console.error(e));
 ui(); document.fonts.load('600 40px "Hanken Grotesk"').then(paint).catch(() => {});

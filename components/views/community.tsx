@@ -1,65 +1,84 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Shirt, Vote } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Bell, Gift, ImageIcon, Vote } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { FitDeck } from '@/components/fit-deck'
 import { ViewShell } from '@/components/view-shell'
+import { FIT_BUILDER_URL } from '@/lib/community-fits'
 import { useT } from '@/lib/prefs'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
 const IC_ANCHOR = 'interest-checks'
-const FIT_BUILDER_URL = '/fit-builder/index.html'
+const DISCORD_URL = 'https://discord.gg/q2EJG25Ebc'
+/** Christmas wishlist event: entries close Dec 31, 20:00 in Brussels. */
+const WISHLIST_ENDS = Date.UTC(2026, 11, 31, 19)
+
+const TILE =
+  'group relative flex min-h-[150px] flex-col justify-between gap-5 overflow-hidden p-6 text-left transition-colors hover:bg-foreground hover:text-background'
+const TILE_ICON = 'pointer-events-none absolute -right-4 -top-4 size-28 opacity-20'
+const TILE_SHAPE = { clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }
 
 /**
- * Community Hub (/community): tiles for each community section, then the
- * Interest Checks Vote tutorial. Texts: section.community and community.* in
+ * Community Hub (/community): the Fit Builder with fits to open, a tile for
+ * each other section, then the Interest Checks Vote tutorial. Texts: section.community and community.* in
  * lib/i18n.ts. Add a new section as a tile + its own block below.
  */
 export function CommunityHub({ onBack }: { onBack: () => void }) {
   const t = useT()
   const c = t.community
 
+  // Decided in the browser: the page itself is built ahead of time.
+  const [wishlist, setWishlist] = useState(false)
+  useEffect(() => setWishlist(Date.now() < WISHLIST_ENDS), [])
+
   const openIc = () => document.getElementById(IC_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
     <ViewShell title={t.section.community} accent="primary" onBack={onBack}>
-      <p className="mb-8 max-w-xl text-pretty font-mono text-sm leading-relaxed text-muted-foreground">{c.intro}</p>
+      {/* Fit Builder. Plain links: it is a static page in public/fit-builder, not a Next route. */}
+      <section className="mb-14 grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16" aria-labelledby="fit-title">
+        <div className="pl-3 lg:order-2 lg:pl-0">
+          <FitDeck />
+        </div>
+        <div className="flex flex-col items-start gap-5">
+          <h2 id="fit-title" className="text-balance font-display text-4xl italic leading-[1.02] tracking-wide text-foreground md:text-6xl">
+            {c.fitTile}
+          </h2>
+          <p className="max-w-md text-pretty font-mono text-sm leading-relaxed text-muted-foreground">{c.fitTileSub}</p>
+          <a
+            href={FIT_BUILDER_URL}
+            className="group flex min-h-[60px] w-full items-center justify-between gap-6 bg-primary px-7 font-display text-2xl italic tracking-wide text-primary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 96% 100%, 0 100%)' }}
+          >
+            {c.fitCta}
+            <ArrowUpRight className="mr-2 size-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
+          </a>
+          <p className="font-mono text-xs leading-relaxed text-muted-foreground">{c.fitHint}</p>
+        </div>
+      </section>
 
-      {/* Hub tiles */}
-      <div className="mb-16 grid max-w-4xl gap-4 sm:grid-cols-2">
-        <motion.button
-          type="button"
-          onClick={openIc}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1 }}
-          className="group relative flex min-h-[132px] flex-col justify-between gap-4 overflow-hidden bg-primary p-6 text-left text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
-        >
-          <Vote className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
-          <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.icTile}</span>
+      {/* Tiles */}
+      <div className="mb-16 grid max-w-6xl gap-4 md:grid-cols-2">
+        {wishlist && (
+          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={`${TILE} bg-[#c8102e] text-white`} style={TILE_SHAPE}>
+            <Gift className={TILE_ICON} aria-hidden />
+            <span className="pr-16 font-display text-3xl italic leading-tight tracking-wide">{c.wishTile}</span>
+            <span className="flex items-end justify-between gap-4">
+              <span className="max-w-sm font-mono text-xs leading-relaxed">{c.wishTileSub}</span>
+              <ArrowUpRight className="size-5 shrink-0" aria-hidden />
+            </span>
+          </a>
+        )}
+        <button type="button" onClick={openIc} className={`${TILE} bg-secondary text-secondary-foreground`} style={TILE_SHAPE}>
+          <Vote className={TILE_ICON} aria-hidden />
+          <span className="pr-16 font-display text-3xl italic leading-tight tracking-wide">{c.icTile}</span>
           <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed opacity-90">{c.icTileSub}</span>
+            <span className="max-w-sm font-mono text-xs leading-relaxed">{c.icTileSub}</span>
             <ArrowDown className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-y-1" aria-hidden />
           </span>
-        </motion.button>
-
-        {/* Plain link: the builder is a static page in public/fit-builder, not a Next route. */}
-        <motion.a
-          href={FIT_BUILDER_URL}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.18 }}
-          className="group relative flex min-h-[132px] flex-col justify-between gap-4 overflow-hidden bg-secondary p-6 text-left text-secondary-foreground transition-colors hover:bg-foreground hover:text-background"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
-        >
-          <Shirt className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
-          <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.fitTile}</span>
-          <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed opacity-90">{c.fitTileSub}</span>
-            <ArrowUpRight className="size-5 shrink-0" aria-hidden />
-          </span>
-        </motion.a>
+        </button>
       </div>
 
       {/* Interest Checks Vote */}

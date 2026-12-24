@@ -34,6 +34,8 @@ export type MenuItem = {
   people?: boolean
   /** Small "NEW" sticker after the label, for a section that just launched. */
   isNew?: boolean
+  /** Real fits next to the label; also keeps the entry fully lit. */
+  fits?: boolean
 }
 
 export const MENU_ITEMS: MenuItem[] = [
@@ -58,6 +60,19 @@ export const MENU_ITEMS: MenuItem[] = [
     skewY: -4,
     offsetX: 22,
     flame: true,
+  },
+  {
+    id: 'community',
+    label: 'COMMUNITY HUB',
+    index: '06',
+    sub: 'THE COMMUNITY',
+    fontSize: 56,
+    skewX: -8,
+    skewY: -4,
+    offsetX: 24,
+    redAccent: true,
+    people: true,
+    fits: true,
   },
   {
     id: 'archive',
@@ -100,19 +115,6 @@ export const MENU_ITEMS: MenuItem[] = [
     skewX: -9,
     skewY: -5,
     offsetX: 28,
-  },
-  {
-    id: 'community',
-    label: 'COMMUNITY HUB',
-    index: '06',
-    sub: 'THE COMMUNITY',
-    fontSize: 50,
-    skewX: -8,
-    skewY: -2,
-    offsetX: 24,
-    redAccent: true,
-    people: true,
-    isNew: true,
   },
   {
     id: 'favourites',

@@ -40,10 +40,15 @@ const nextConfig = {
   },
   // The fit builder is a static page; give it a short address to share.
   async redirects() {
-    return [{ source: '/fit-builder', destination: '/fit-builder/index.html', permanent: false }]
+    return [
+      { source: '/fit-builder', destination: '/fit-builder/index.html', permanent: false },
+      { source: '/fit-builder/terms.html', destination: '/terms', permanent: true },
+      { source: '/fit-builder/privacy.html', destination: '/privacy', permanent: true },
+    ]
   },
-  // Fonts read from disk by the share-preview image routes.
+  // Files read from disk by the share-preview routes.
   outputFileTracingIncludes: {
+    '/fit/**': ['./assets/fonts/**', './public/fit-builder/index.html', './public/fit-builder/pieces.json', './public/fit-builder/p/**'],
     '/item/**': ['./assets/fonts/**'],
     '/list/**': ['./assets/fonts/**'],
     '/week/**': ['./assets/fonts/**'],

@@ -265,7 +265,7 @@ export function inBrand(item: Product, brand: string): boolean {
 /** Items per Brand chip, style-group chips included. */
 export function brandCounts(items: Product[]): Map<string, number> {
   const counts = countBy(items, 'brand')
-  for (const [brand, style] of Object.entries(STYLE_BRANDS)) {
+  for (const brand of Object.keys(STYLE_BRANDS)) {
     const n = items.reduce((sum, i) => sum + (inBrand(i, brand) ? 1 : 0), 0)
     if (n) counts.set(brand, n)
     else counts.delete(brand)

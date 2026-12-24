@@ -83,7 +83,6 @@ export function PromoModal({ view }: { view: string }) {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   function close() {

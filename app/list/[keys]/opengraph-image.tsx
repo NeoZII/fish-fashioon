@@ -35,7 +35,6 @@ export default async function Image({ params }: { params: Promise<{ keys: string
   const n = items.length
 
   const photo = (src: string, w: number, h: number) => (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" width={w} height={h} style={{ width: w, height: h, objectFit: 'cover' }} />
   )
   const GAP = 3

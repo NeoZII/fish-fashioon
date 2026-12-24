@@ -5,13 +5,21 @@ export const LIMIT = 9.5e6; // Discord refuses files over 10 MB
 const API = 'https://discord.com/api/v10';
 let sdk = null, app = '', token = null, mobile = false;
 
-export async function start() {
+// on.open: a member opened somebody's fit from a chat. on.small: Discord shrank the window to a thumbnail.
+export async function start(on = {}) {
   if (!inside) return;
   const {DiscordSDK, Platform} = await import('./discord-sdk.mjs');
   app = location.hostname.split('.')[0]; sdk = new DiscordSDK(app, {disableConsoleLogOverride: true}); mobile = sdk.platform === Platform.MOBILE;
   // Links cannot open from inside Discord's window by themselves, so Discord is asked to open them.
   document.addEventListener('click', ev => { const a = ev.target.closest('a[href^="https:"]'); if (a) { ev.preventDefault(); open(a.href); } });
-  await sdk.ready();
+  await sdk.ready(); if (sdk.customId) on.open?.(sdk.customId);
+  // 0 is the normal window, 1 the floating thumbnail, 2 a tile in a call
+  await sdk.subscribe('ACTIVITY_LAYOUT_MODE_UPDATE', e => on.small?.(e.layout_mode === 1)).catch(() => {});
+}
+// Discord's own share window. The message opens this fit in the app. false when this Discord version has none.
+export async function share(code, message) {
+  if (!sdk || code.length > 1000) return false;
+  try { await sdk.commands.shareLink({message, custom_id: code}); return true; } catch (e) { console.info('Discord share:', e.message); return e.code === 4002 || /cancel/i.test(e.message || ''); }
 }
 export const open = url => sdk.commands.openExternalLink({url}).catch(() => {});
 
@@ -51,7 +59,7 @@ export async function keep(blob, name, say) {
   try { const url = await upload(blob, name); say('Opens in your browser. Save it from there.'); await open(url); } catch (e) { fail(e, say); }
 }
 function fail(e, say) {
-  console.error(e);
+  console.info('Discord:', e.message);
   say(e.message === 'size' ? 'This file is too big for Discord. Use fewer fits or less time per fit.' : e.code === 4002 || /cancel|denied/i.test(e.message) ? 'Nothing was sent.' : 'Discord did not accept the file. Try again in a moment.');
 }
 export const canSend = () => inside && !mobile;

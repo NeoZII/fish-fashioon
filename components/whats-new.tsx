@@ -11,6 +11,7 @@ import {
   Play,
   Search,
   Share2,
+  Shirt,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -37,6 +38,7 @@ const ICONS: Record<WhatsNewCard, LucideIcon> = {
   links: ShieldCheck,
   trending: Flame,
   weekly: CalendarDays,
+  fit: Shirt,
 }
 
 /** Cards in pink (favourites features); the rest use the site's cyan. */

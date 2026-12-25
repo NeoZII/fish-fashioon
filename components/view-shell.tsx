@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
+import { ScrollCue } from '@/components/scroll-cue'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
@@ -106,6 +107,7 @@ export function ViewShell({
       >
         {children}
       </motion.main>
+      <ScrollCue />
     </div>
   )
 }

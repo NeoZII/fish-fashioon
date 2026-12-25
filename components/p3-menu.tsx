@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Flame, Heart, Sparkles, UsersRound } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 import { MENU_ITEMS, recentItems, type MenuItem, type Product } from '@/lib/data'
+import { FitPeek } from '@/components/fit-deck'
 import { ProductSlideshow } from '@/components/product-slideshow'
 import { useFavourites } from '@/lib/favourites'
 import { useT } from '@/lib/prefs'
@@ -114,8 +115,8 @@ export function P3Menu({
               type="button"
               custom={i}
               initial={{ opacity: 0, x: 80 }}
-              // My Favourites stays fully lit so it always stands out.
-              animate={{ opacity: isActive || item.glowFav ? 1 : 0.45, x: 0 }}
+              // My Favourites and the Community Hub stay fully lit so they stand out.
+              animate={{ opacity: isActive || item.glowFav || item.fits ? 1 : 0.45, x: 0 }}
               transition={{
                 opacity: { duration: 0.35 },
                 x: { duration: 0.5, delay: 0.4 + i * 0.09, ease: [0.22, 1, 0.36, 1] },
@@ -131,7 +132,7 @@ export function P3Menu({
                     : label
               }
               style={{ marginLeft: item.offsetX }}
-              className="group relative flex items-center gap-4 text-left outline-none"
+              className={`group relative flex items-center gap-4 text-left outline-none ${item.fits ? 'mb-2 md:mb-3' : ''}`}
               aria-current={isActive ? 'true' : undefined}
             >
               {/* active glow */}
@@ -144,8 +145,9 @@ export function P3Menu({
                 transition={{ duration: 0.3 }}
               />
 
+              {/* The slanted labels overlap each other, so only the button's own straight box takes clicks. */}
               <span
-                className="relative block"
+                className="pointer-events-none relative block"
                 style={{
                   transform: `skewX(${item.skewX}deg) skewY(${item.skewY}deg)`,
                   // Scales down on phones (vw-driven), capped at the original
@@ -185,7 +187,7 @@ export function P3Menu({
                         : item.glowRed
                           ? 'text-primary'
                           : item.redAccent
-                            ? 'text-primary/75'
+                            ? 'text-primary'
                             : 'text-foreground/80'
                   }`}
                   style={{
@@ -236,6 +238,9 @@ export function P3Menu({
                   ♥ {favCount}
                 </motion.span>
               )}
+
+              {/* real fits next to the Community Hub */}
+              {item.fits && <FitPeek open={isActive} />}
 
               {/* NEW sticker on a just-launched section */}
               {item.isNew && (

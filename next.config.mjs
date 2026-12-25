@@ -1,3 +1,12 @@
+// Discord shows the fit builder in a frame and adds frame_id to the address.
+const IN_DISCORD = [{ type: 'query', key: 'frame_id' }]
+const DISCORD_FRAME = [
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com; base-uri 'self'; object-src 'none'",
+  },
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -20,10 +29,26 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         ],
       },
+      // Only the fit builder may be framed by Discord. Later entries win.
+      { source: '/', has: IN_DISCORD, headers: DISCORD_FRAME },
+      { source: '/fit-builder/:path*', headers: DISCORD_FRAME },
     ]
   },
-  // Fonts read from disk by the share-preview image routes.
+  // Discord opens the app at "/", so send that one case to the fit builder.
+  async rewrites() {
+    return { beforeFiles: [{ source: '/', has: IN_DISCORD, destination: '/fit-builder/index.html' }] }
+  },
+  // The fit builder is a static page; give it a short address to share.
+  async redirects() {
+    return [
+      { source: '/fit-builder', destination: '/fit-builder/index.html', permanent: false },
+      { source: '/fit-builder/terms.html', destination: '/terms', permanent: true },
+      { source: '/fit-builder/privacy.html', destination: '/privacy', permanent: true },
+    ]
+  },
+  // Files read from disk by the share-preview routes.
   outputFileTracingIncludes: {
+    '/fit/**': ['./assets/fonts/**', './public/fit-builder/index.html', './public/fit-builder/pieces.json', './public/fit-builder/p/**'],
     '/item/**': ['./assets/fonts/**'],
     '/list/**': ['./assets/fonts/**'],
     '/week/**': ['./assets/fonts/**'],

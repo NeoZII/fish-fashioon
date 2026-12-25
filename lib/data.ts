@@ -34,6 +34,8 @@ export type MenuItem = {
   people?: boolean
   /** Small "NEW" sticker after the label, for a section that just launched. */
   isNew?: boolean
+  /** Real fits next to the label; also keeps the entry fully lit. */
+  fits?: boolean
 }
 
 export const MENU_ITEMS: MenuItem[] = [
@@ -71,6 +73,19 @@ export const MENU_ITEMS: MenuItem[] = [
     glowRed: true,
   },
   {
+    id: 'community',
+    label: 'COMMUNITY HUB',
+    index: '06',
+    sub: 'THE COMMUNITY',
+    fontSize: 56,
+    skewX: -8,
+    skewY: -4,
+    offsetX: 24,
+    redAccent: true,
+    people: true,
+    fits: true,
+  },
+  {
     id: 'sellers',
     label: 'SELLERS',
     index: '03',
@@ -100,19 +115,6 @@ export const MENU_ITEMS: MenuItem[] = [
     skewX: -9,
     skewY: -5,
     offsetX: 28,
-  },
-  {
-    id: 'community',
-    label: 'COMMUNITY HUB',
-    index: '06',
-    sub: 'THE COMMUNITY',
-    fontSize: 50,
-    skewX: -8,
-    skewY: -2,
-    offsetX: 24,
-    redAccent: true,
-    people: true,
-    isNew: true,
   },
   {
     id: 'favourites',
@@ -263,7 +265,7 @@ export function inBrand(item: Product, brand: string): boolean {
 /** Items per Brand chip, style-group chips included. */
 export function brandCounts(items: Product[]): Map<string, number> {
   const counts = countBy(items, 'brand')
-  for (const [brand, style] of Object.entries(STYLE_BRANDS)) {
+  for (const brand of Object.keys(STYLE_BRANDS)) {
     const n = items.reduce((sum, i) => sum + (inBrand(i, brand) ? 1 : 0), 0)
     if (n) counts.set(brand, n)
     else counts.delete(brand)

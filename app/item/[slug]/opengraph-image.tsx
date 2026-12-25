@@ -61,7 +61,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         {/* photo */}
         <div style={{ width: 470, height: 630, display: 'flex', position: 'relative', background: '#16161a' }}>
           {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={photo} alt="" width={470} height={630} style={{ width: 470, height: 630, objectFit: 'cover' }} />
           ) : (
             <div

@@ -19,6 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === '/' ? 1 : 0.8,
   }))
 
+  sections.push({ url: `${SITE_URL}/fit-builder/index.html`, changeFrequency: 'weekly', priority: 0.8 })
+  for (const path of ['/terms', '/privacy']) sections.push({ url: `${SITE_URL}${path}`, changeFrequency: 'yearly', priority: 0.2 })
+
   let items: MetadataRoute.Sitemap = []
   let brands: MetadataRoute.Sitemap = []
   const weeks: MetadataRoute.Sitemap = []

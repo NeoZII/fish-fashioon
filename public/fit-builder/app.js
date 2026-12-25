@@ -4,6 +4,7 @@ import {t, lang, translate} from './text.js';
 import {live, RATIOS, canvas, money, frame, draw} from './draw.js';
 import {SLOTS, SHADOWS, ARR, MOTION, GROUND, LOOK, clamp, newFit, layout as place, pack, packAll, unpackAll} from './fit.js';
 import {scene, length} from './scene.js';
+import {week, weekly} from './week.js';
 import {SIZE, rateFor, codecFor, encode} from './render.js';
 const $ = i => document.getElementById(i);
 const WORDS = {tee: 't-shirt tshirt shirt', shirt: 'tee t-shirt tshirt', jeans: 'denim trousers pants', denim: 'jeans', pants: 'trousers', sweatpants: 'joggers trousers', hoodie: 'hoody sweatshirt', zipup: 'zip up hoodie', longsleeve: 'long sleeve', cap: 'hat', beanie: 'hat', boots: 'shoes', puffer: 'jacket coat', sweater: 'jumper knit', necklace: 'chain jewelry jewellery', bracelet: 'jewelry jewellery'};
@@ -14,7 +15,7 @@ const PRICE = {low: p => p < 30, mid: p => p >= 30 && p <= 60, high: p => p > 60
 const day = new Intl.DateTimeFormat(lang, {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(SITE.prices));
 const phone = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', pace: 1.6, fps: 60, card: true, zone: false, fits: [newFit()]};
-let tab = 'outer', pane = 'clothes', sel = null, undo = [], redo = [], hue = '', price = '', photo = null, busy = null, playing = 0, drag = null, need = false, k = 1;
+let tab = 'outer', pane = 'clothes', sel = null, undo = [], redo = [], hue = '', price = '', photo = null, busy = null, playing = 0, drag = null, need = false, every = false, k = 1;
 const fit = () => st.fits[st.cur];
 const total = f => f.items.reduce((a, i) => a + (P[i.id]?.p || 0), 0), pick = a => a[Math.random() * a.length | 0];
 const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -22,6 +23,8 @@ const copy = o => JSON.parse(JSON.stringify(o));
 const keep = (s = JSON.stringify(st)) => { $('hello').hidden = true; redo = []; undo.push(s); if (undo.length > 80) undo.shift(); };
 const slot = i => P[i.id].s;
 const layout = f => place(f, P);
+// This week's pieces of a section, worked out once until the week changes
+const picked = new Map, now = s => { const w = week(); let e = picked.get(s); if (e?.w !== w) picked.set(s, e = {w, list: weekly(PIECES.filter(p => p.s === s), w)}); return e.list; };
 const pressed = (id, on, s, n) => `<button id="${id}" aria-pressed="${on}">${s}${n === undefined ? '' : ` <i>${n}</i>`}</button>`;
 
 // Pictures. The small one from the list stands in until the sharp one is there, so a piece lands at once.
@@ -56,7 +59,7 @@ function mix(f) {
   const cap = st.mode === 'budget' ? BUDGET : 1e9;
   for (let n = 0; n < 500; n++) {
     const ids = f.lock ? [f.lock] : [];
-    for (const s of SLOTS) { if (s === 'own' || (f.lock && P[f.lock].s === s)) continue; if (cap < 1e9 && (s === 'outer' || s === 'extra') && Math.random() < .6) continue; ids.push(pick(PIECES.filter(p => p.s === s)).id); }
+    for (const s of SLOTS) { if (s === 'own' || (f.lock && P[f.lock].s === s)) continue; if (cap < 1e9 && (s === 'outer' || s === 'extra') && Math.random() < .6) continue; ids.push(pick(cap < 1e9 ? PIECES.filter(p => p.s === s) : now(s)).id); }
     if (ids.reduce((a, i) => a + P[i].p, 0) <= cap) { f.items = ids.map(id => ({id, a: 0})); f.at = {}; break; }
   }
   layout(f);
@@ -166,7 +169,7 @@ const nodes = new Map, node = p => {
 const find = s => { const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean); return (s === 'own' ? OWN : PIECES.filter(p => p.s === s && (!hue || p.c.includes(hue)) && (!price || PRICE[price](p.p, s) || fit().items.some(i => i.id === p.id)))).filter(p => words.every(w => p.k.includes(w))); };
 function tabs() { $('tabs').innerHTML = SLOTS.map(s => pressed('t-' + s, tab === s, t('slot.' + s), s === 'own' ? OWN.length || undefined : find(s).length)).join(''); }
 function tray() {
-  const T = $('tray'), q = $('q').value.trim(), list = find(tab), filtered = !!(q || hue || price), key = [tab, q.toLowerCase(), hue, price, OWN.length, price === 'left' ? list.map(p => p.id) : ''].join('|');
+  const T = $('tray'), q = $('q').value.trim(), list = find(tab), filtered = !!(q || hue || price), key = [tab, q.toLowerCase(), hue, price, OWN.length, every, week(), price === 'left' ? list.map(p => p.id) : ''].join('|');
   if (!$('cols').firstChild) $('cols').innerHTML = [['k', '#15191b'], ['g', '#9aa3a6'], ['w', '#fff'], ['b', '#4d7fb8'], ['c', 'conic-gradient(#d9534a,#e6b43c,#5b9a55,#c86a9a,#d9534a)']].map(([h, c]) => `<button data-hue="${h}" title="${t('hue.' + h)}" aria-label="${t('hue.' + h)}"><span style="background:${c}"></span></button>`).join('');
   const own = tab === 'own'; $('cols').hidden = $('priceBox').hidden = own; for (const e of $('cols').children) e.setAttribute('aria-pressed', e.dataset.hue === hue);
   $('q').placeholder = t('find');
@@ -174,7 +177,10 @@ function tray() {
   if (T.dataset.t !== key) {
     const extra = html => { const e = document.createElement('div'); e.innerHTML = html; return e.firstElementChild; }, all = [];
     if (own) all.push(extra(`<button class="it" id="up"><figure class="plus">${t('addPhoto')}</figure><span>${t('ownClothes')}</span><b>${t('plain')}</b></button>`));
-    all.push(...list.map(node));
+    const first = own || filtered ? list : now(tab), rest = first.length < list.length ? list.filter(p => !first.includes(p)) : [];
+    if (rest.length) all.push(extra(`<div class="wk"><b>${t('week')}</b><span>${t('weekNew')}</span>${every ? '' : `<button id="every">${t('seeAll', {n: list.length})}</button>`}</div>`));
+    all.push(...first.map(node));
+    if (rest.length) all.push(...(every ? [extra(`<div class="wk" id="rest"><b>${t('theRest')}</b></div>`), ...rest.map(node)] : [extra(`<div class="wk end"><button data-every="1">${t('seeAll', {n: list.length})}</button></div>`)]));
     if (tab === 'shoes' && !filtered) all.push(extra(`<p class="soon">${t('shoesSoon')}</p>`));
     if (!list.length && !own) { const other = SLOTS.filter(s => s !== tab && s !== 'own').map(s => [s, find(s).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2); all.push(extra(`<div id="nothing"><p>${t('nothing')}</p><div class="chips">${other.map(([s, n]) => `<button id="t-${s}" data-stay="1">${t('elsewhere', {n, s: t('slot.' + s)})}</button>`).join('')}<button id="unfilter">${t('unfilter')}</button></div></div>`)); }
     T.replaceChildren(...all); T.dataset.t = key; T.scrollTo(0, 0);
@@ -229,7 +235,7 @@ function render() {
 $('app').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.id === 'grip') return; const id = b.id, d = b.dataset, f = fit(); if (busy && id !== 'mk') return; if (playing && id !== 'play') stop();
   if (id.startsWith('m-')) mode(id.slice(2)); else if (id.startsWith('p-')) { pane = id.slice(2); ui(); if (pane !== 'clothes') $(pane).scrollTop = 0; } else if (id.startsWith('t-')) { tab = id.slice(2); ui(); reveal(); }
-  else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') $('own').click(); else if (id === 'unfilter') { $('q').value = hue = price = ''; ui(); }
+  else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') $('own').click(); else if (id === 'every' || d.every) { every = true; ui(); const T = $('tray'), e = $('rest'); if (e) T.scrollTo({left: e.offsetLeft - T.offsetLeft - 6, top: e.offsetTop - T.offsetTop - 4, behavior: calm}); } else if (id === 'unfilter') { $('q').value = hue = price = ''; ui(); }
   else if (id.startsWith('sh-')) { keep(); const L = f.L, side = ['long', 'hard']; L.sh = id.slice(3); if (side.includes(L.sh) && L.dir === 90) L.dir = 45; else if (!side.includes(L.sh) && L.dir === 45) L.dir = 90; ui(); }
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }

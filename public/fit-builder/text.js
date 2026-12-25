@@ -14,7 +14,7 @@ const en = {
   // Clothes
   'find': 'Search', 'price.any': 'Price', 'price.low': 'Under $30', 'price.mid': '$30 to $60', 'price.high': 'Over $60', 'price.left': 'Fits budget', 'price.label': 'Price',
   'hue.k': 'Black', 'hue.g': 'Grey', 'hue.w': 'White', 'hue.b': 'Blue', 'hue.c': 'Other colours',
-  'nothing': 'Nothing here matches.', 'elsewhere': 'See {n} in {s}', 'unfilter': 'Clear filters', 'shoesSoon': 'More shoes dropping soon', 'addPhoto': 'Add photo', 'ownClothes': 'Your own clothes', 'plain': 'Plain background', 'yours': 'Yours', 'yourPiece': 'Your piece', 'badPhoto': 'That photo could not be opened',
+  'nothing': 'Nothing here matches.', 'elsewhere': 'See {n} in {s}', 'unfilter': 'Clear filters', 'shoesSoon': 'More shoes dropping soon', 'week': 'This week', 'weekNew': 'New picks every Monday', 'seeAll': 'See all {n}', 'theRest': 'Everything else', 'addPhoto': 'Add photo', 'ownClothes': 'Your own clothes', 'plain': 'Plain background', 'yours': 'Yours', 'yourPiece': 'Your piece', 'badPhoto': 'That photo could not be opened',
   // Bottom bar
   'pieces.one': '{n} piece', 'pieces.other': '{n} pieces', 'asOf': 'Prices as of {d}', 'over': '{m} over budget', 'left': '{m} left', 'today': 'Today: {t}', 'shuffle': 'Shuffle', 'finish': 'Finish',
   'fits.one': '{n} fit', 'fits.other': '{n} fits', 'seconds': '{n} seconds', 'play': 'Play', 'stop': 'Stop', 'make': 'Make video', 'cancel': 'Cancel', 'making': 'Keep this page open', 'cancelled': 'Cancelled', 'noVideo': 'This browser could not make the video. Try the latest Chrome, Edge or Safari.',

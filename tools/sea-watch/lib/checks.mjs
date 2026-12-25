@@ -7,7 +7,7 @@ import { get, log, sleep } from './net.mjs'
 import { normalise, parseWeidian, priceDifference, isPlaceholder, priceText, rowOf, sheetPrice, weidianId } from './catalogue.mjs'
 
 /** Pauses, in one place so the tests can shorten them. */
-export const pace = { recheckMs: 45000, weidianMs: 1500, imageMs: 1500 }
+export const pace = { recheckMs: 45000, weidianMs: 1500, imageMs: 1500, trendingMs: 3000 }
 
 const PER_HOST = 5
 /** Every item is looked at about once in this many days; popular and new ones sooner. */
@@ -66,7 +66,9 @@ export async function checkSites(sites, problems) {
 
 /** Most tapped items of the week, [{ key, n }], or null when the site can't tell. */
 export async function readTrending(sites) {
-  for (const site of sites) {
+  // The site answers "enabled: false" for a moment whenever its database is slow, so one such answer means nothing.
+  for (const [n, site] of [...sites, ...sites, ...sites].entries()) {
+    if (n) await sleep(pace.trendingMs)
     try {
       const { res, body } = await get(`${site}/api/trending`, { read: 'json' })
       if (res.ok && body?.enabled && Array.isArray(body.items)) {

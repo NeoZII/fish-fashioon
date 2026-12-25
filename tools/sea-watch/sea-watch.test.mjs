@@ -11,7 +11,7 @@ import { buildDigest, buildPost, compare, sendDiscord, toCsv, webhookUrl } from 
 import { readState, rememberItems } from './lib/state.mjs'
 import { checkDrop, main, weekOf } from './sea-watch.mjs'
 
-Object.assign(pace, { recheckMs: 1, weidianMs: 0, imageMs: 0 })
+Object.assign(pace, { recheckMs: 1, weidianMs: 0, imageMs: 0, trendingMs: 0 })
 
 const HOOK = 'https://discord.com/api/webhooks/1/secret'
 const realFetch = globalThis.fetch
@@ -32,7 +32,7 @@ const item = (n, more = {}) => ({
 
 /** A small world: the site, Weidian, a photo host and Discord. */
 function world(over = {}) {
-  const w = { items: [1, 2, 3].map((n) => item(n)), trending: { enabled: true, items: [] }, weidian: {}, photos: {}, down: false, posts: [], csv: [], asked: [], hook: 200, ...over }
+  const w = { items: [1, 2, 3].map((n) => item(n)), trending: { enabled: true, items: [] }, weidian: {}, photos: {}, down: false, hiccups: 0, posts: [], csv: [], asked: [], hook: 200, ...over }
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(url)
     if (u.hostname === 'discord.com') {
@@ -50,7 +50,7 @@ function world(over = {}) {
     if (u.hostname === 'img.example') return w.photos[u.pathname] ? answer('', w.photos[u.pathname]) : answer('x', 206, { 'content-type': 'image/jpeg' })
     if (w.down) return answer('', 404)
     if (u.pathname === '/api/catalogue') return answer(JSON.stringify(w.items))
-    if (u.pathname === '/api/trending') return answer(JSON.stringify(w.trending))
+    if (u.pathname === '/api/trending') return answer(JSON.stringify(w.hiccups-- > 0 ? { enabled: false, items: [] } : w.trending))
     return answer('<html></html>')
   }
   const file = join(dir, 'state.json')
@@ -261,6 +261,15 @@ test('run: says so when Weidian can\'t be read, and stops asking', async () => {
   await w.run()
   assert.equal(w.asked.length, 8)
   assert.match(w.posts[0].description, /Weidian pages can't be read/)
+})
+
+test('run: Trending off for a moment is not news, off for good is', async () => {
+  const w = world({ hiccups: 3 })
+  await w.run()
+  assert.equal(w.posts.length, 0)
+  w.hiccups = 99
+  await w.run()
+  assert.match(w.posts[0].description, /Trending gives no answer/)
 })
 
 test('run: if Discord refuses, nothing is saved and the next run tells it again', async () => {

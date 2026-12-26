@@ -1,9 +1,11 @@
-import { lastDays, redis, topItems } from '@/lib/clicks'
+import { redis } from '@/lib/clicks'
+import { getRanking } from '@/lib/trending-ranking'
 
 /**
  * Most-tapped items of the last 7 days: { enabled, items: [{ key, n }] }.
- * Cached at the edge for 10 minutes, so the database is read ~6 times an hour
- * however many people open the site.
+ * The ranking is read from the database about 6 times an hour however many
+ * people open the site, and the last good one is kept when a read fails (see
+ * lib/trending-ranking.ts).
  */
 export const dynamic = 'force-dynamic'
 
@@ -12,10 +14,10 @@ export async function GET() {
     return Response.json({ enabled: false, items: [] }, { headers: { 'Cache-Control': 'public, s-maxage=600' } })
   }
   try {
-    const items = await topItems(lastDays(7), 60)
+    const items = await getRanking()
     return Response.json(
       { enabled: true, items },
-      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600' } },
+      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' } },
     )
   } catch (err) {
     console.log('[trending] failed:', err)

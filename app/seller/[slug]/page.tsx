@@ -22,11 +22,20 @@ type Props = { params: Promise<{ slug: string }> }
 /** How many items the page lists in its structured data. */
 const LISTED = 24
 
+/** Mangled addresses (/seller/%E0%A4) are simply unknown sellers, not errors. */
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug)
+  } catch {
+    return ''
+  }
+}
+
 /** The seller and their items. Throws if the sheet is down, so that is never cached as a 404. */
 const findSeller = cache(async (slug: string): Promise<{ seller: string; items: Product[]; intro: string } | null> => {
   const catalogue = await getCatalogue()
   if (!catalogue.length) throw new Error('Catalogue temporarily unavailable')
-  const items = sellerItems(catalogue, slug)
+  const items = sellerItems(catalogue, decodeSlug(slug))
   if (!items.length) return null
   const seller = items[0].seller
   const intro = `${items.length} ${items.length === 1 ? 'find' : 'finds'} from ${seller} with direct Kakobuy links.`
@@ -35,7 +44,7 @@ const findSeller = cache(async (slug: string): Promise<{ seller: string; items: 
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const found = await findSeller(decodeURIComponent(slug))
+  const found = await findSeller(slug)
   if (!found) return { title: `Seller not found · ${SITE_NAME}`, robots: { index: false } }
   const title = `${found.seller} · ${SITE_NAME}`
   const description = `${found.intro} Sort by price, filter by category, and save favourites on Fashion Sea.`
@@ -59,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SellerPage({ params }: Props) {
   const { slug } = await params
-  const [found, rates] = await Promise.all([findSeller(decodeURIComponent(slug)), getRates()])
+  const [found, rates] = await Promise.all([findSeller(slug), getRates()])
   if (!found) notFound()
   return (
     <>

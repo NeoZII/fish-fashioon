@@ -2,9 +2,9 @@ name: Sea Watch
 
 on:
   schedule:
-    - cron: '17,47 * * * *' # site and catalogue, twice an hour
-    - cron: '5 6 * * *' # everything, once a day (07:05 in Brussels in winter)
-  pull_request: # changes to Sea Watch itself: a trial run that sends nothing
+    # GitHub skips many of these. Whichever run comes first each day checks everything (--auto).
+    - cron: '17,47 * * * *'
+  pull_request: # changes to Sea Watch itself: tests and a trial run that sends nothing
     paths: ['tools/sea-watch/**', '.github/workflows/sea-watch.yml']
   workflow_dispatch:
     inputs:
@@ -19,29 +19,33 @@ permissions:
 
 concurrency:
   group: sea-watch-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v7
+      # Pinned to exact commits: a moved tag must not run other code next to the webhook.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: actions/cache/restore@v6
+      - if: github.event_name == 'pull_request'
+        run: node --test tools/sea-watch/sea-watch.test.mjs
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sea-watch-state.json
           key: sea-watch-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: sea-watch-
       - run: node tools/sea-watch/sea-watch.mjs $FLAGS
         env:
-          FLAGS: ${{ (github.event.schedule == '17,47 * * * *' || inputs.mode == 'quick') && '--quick' || inputs.mode == 'everything' && '--all' || github.event_name == 'pull_request' && '--dry-run' || '' }}
+          FLAGS: ${{ github.event_name == 'schedule' && '--auto' || inputs.mode == 'quick' && '--quick' || inputs.mode == 'everything' && '--all' || github.event_name == 'pull_request' && '--dry-run' || '' }}
           SEA_WATCH_WEBHOOK: ${{ secrets.SEA_WATCH_WEBHOOK }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-      - uses: actions/cache/save@v6
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always() && github.event_name != 'pull_request' && hashFiles('sea-watch-state.json') != ''
         with:
           path: sea-watch-state.json

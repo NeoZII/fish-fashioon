@@ -9,6 +9,7 @@ import { P3Menu } from '@/components/p3-menu'
 import { PromoModal, promoWillShow } from '@/components/promo-modal'
 import { WhatsNew, type GuideTab } from '@/components/whats-new'
 import { hasSeenRelease, isReturningVisitor, markReleaseSeen, PROMO_CLOSED_EVENT } from '@/lib/whats-new'
+import { modalOpen } from '@/lib/modal-open'
 import { LoadingScreen } from '@/components/loading-screen'
 import { TransitionCurtain } from '@/components/transition-curtain'
 import { LatestDrops } from '@/components/views/latest-drops'
@@ -122,7 +123,7 @@ export function Experience({
 
   // Don't cover a section someone came to see: wait until they're on the menu.
   useEffect(() => {
-    if (guidePending && view === 'menu' && !curtain) {
+    if (guidePending && view === 'menu' && !curtain && !modalOpen()) {
       setGuidePending(false)
       setGuideOpen(true)
     }

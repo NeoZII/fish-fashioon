@@ -18,6 +18,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-fill: var(--secondary-fill);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -55,6 +56,8 @@
 
   /* electric blue secondary */
   --secondary: oklch(0.62 0.19 250);
+  /* a touch deeper, behind small white text so it stays readable (4.5:1) */
+  --secondary-fill: oklch(0.54 0.18 252);
   --secondary-foreground: oklch(0.99 0 0);
 
   --muted: oklch(0.18 0.005 260);

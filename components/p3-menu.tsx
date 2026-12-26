@@ -53,7 +53,7 @@ export function P3Menu({
   }, [active, move, onNavigate])
 
   return (
-    <div className="relative flex min-h-dvh w-full items-center overflow-hidden">
+    <main className="relative flex min-h-dvh w-full items-center overflow-hidden">
       {/* moving diagonal stripes */}
       <div className="p3-stripes pointer-events-none absolute inset-0 opacity-70" />
       {/* floating geometric shapes */}
@@ -315,7 +315,7 @@ export function P3Menu({
           <span>{t.menu.confirm}</span>
         </div>
       </motion.div>
-    </div>
+    </main>
   )
 }
 

@@ -7,13 +7,22 @@ import { recentItems, type Product } from '@/lib/data'
 import { useT } from '@/lib/prefs'
 import { useTrending } from '@/lib/trending'
 import { ViewShell } from '@/components/view-shell'
+import { MIN_TRENDING_ITEMS } from '@/lib/trending-rules'
 import { ProductGrid } from '@/components/product-grid'
 import { LoadingScreen } from '@/components/loading-screen'
 
-/** Below this many trending items, show the newest drops instead. */
-const MIN_ITEMS = 4
-
-export function Trending({ items, loading, onBack }: { items: Product[]; loading: boolean; onBack: () => void }) {
+export function Trending({
+  items,
+  loading,
+  onBack,
+  starter = [],
+}: {
+  items: Product[]
+  loading: boolean
+  onBack: () => void
+  /** The ranking's top items from the server, shown until the catalogue and the live ranking land. */
+  starter?: Product[]
+}) {
   const t = useT()
   const trending = useTrending()
 
@@ -22,17 +31,19 @@ export function Trending({ items, loading, onBack }: { items: Product[]; loading
     return trending.items.map((i) => byKey.get(i.key)).filter((p): p is Product => Boolean(p))
   }, [items, trending.items])
 
-  const warming = trending.loaded && ranked.length < MIN_ITEMS
+  const warming = trending.loaded && ranked.length < MIN_TRENDING_ITEMS
   const fallback = useMemo(() => (warming ? recentItems(items).slice(0, 32) : []), [warming, items])
 
-  if (loading || !trending.loaded) return <LoadingScreen />
+  const waiting = loading || !trending.loaded
+  const early = waiting && starter.length > 0
+  if (waiting && !early) return <LoadingScreen />
 
   return (
-    <ViewShell index="02" title={t.section.trending} subtitle="THE HEAT" accent="primary" onBack={onBack}>
+    <ViewShell instant={early} index="02" title={t.section.trending} subtitle="THE HEAT" accent="primary" onBack={onBack}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <p className="flex max-w-xl items-start gap-2 font-mono text-sm leading-relaxed text-muted-foreground">
           <Flame className="mt-0.5 size-4 shrink-0 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
-          {warming ? t.trending.warming : t.trending.intro}
+          {warming && !early ? t.trending.warming : t.trending.intro}
         </p>
         <Link
           href="/week"
@@ -43,7 +54,12 @@ export function Trending({ items, loading, onBack }: { items: Product[]; loading
           {t.week.latestLink}
         </Link>
       </div>
-      <ProductGrid items={warming ? fallback : ranked} accent="primary" shuffleItems={false} />
+      <ProductGrid
+        items={early ? starter : warming ? fallback : ranked}
+        accent="primary"
+        shuffleItems={false}
+        instant={early}
+      />
     </ViewShell>
   )
 }

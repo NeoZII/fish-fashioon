@@ -326,6 +326,17 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 /** How many products a page puts in its HTML: one grid batch. */
 export const STARTER_SIZE = 16
 
+/** `n` products picked at random. */
+export function pickRandom(items: Product[], n: number): Product[] {
+  const pool = [...items]
+  const count = Math.min(n, pool.length)
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
+
 /** Items added in the last 7 days, newest first (the Latest Drops feed). */
 export function recentItems(items: Product[], now: number = Date.now()): Product[] {
   return items

@@ -40,7 +40,7 @@ export function MobileFilters({
   const display = (g: FilterGroup, o: string) => (g.formatOption ? g.formatOption(o) : o === 'ALL' ? t.common.all : o)
   const activeGroups = groups.filter((g) => g.active !== 'ALL')
 
-  const accentBg = accent === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
+  const accentBg = accent === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-secondary-fill text-secondary-foreground'
   const accentBorder = accent === 'primary' ? 'border-primary' : 'border-secondary'
 
   // Lock page scroll + Escape to close while the panel is open.

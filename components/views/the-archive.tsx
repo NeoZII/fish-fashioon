@@ -33,9 +33,9 @@ export function TheArchive({
   initialBrand?: string
   /** Told about every brand change (the tab title shows the brand). */
   onBrandChange?: (brand: string) => void
-  /** The brand's newest items from the server, shown until the catalogue lands and kept first after. */
+  /** First items from the server (a brand's newest, else a random pick): shown until the catalogue lands, kept first after. */
   starter?: Product[]
-  /** The brand's intro numbers from the server, used with `starter`. */
+  /** The intro's numbers from the server, used with `starter`. */
   starterInfo?: BrandInfo
 }) {
   const [category, setCategory] = useState<string>('ALL')
@@ -97,7 +97,7 @@ export function TheArchive({
   // The first products are in the HTML: show them at once, without entrance animations.
   const lead = brand === initialBrand ? starter : undefined
   const early = loading && Boolean(lead?.length)
-  const brandInfo = early && starterInfo ? starterInfo : liveInfo
+  const brandInfo = brand !== 'ALL' && early && starterInfo ? starterInfo : liveInfo
   const count = early && starterInfo ? starterInfo.n : filtered.length
 
   return (
@@ -182,7 +182,7 @@ export function TheArchive({
                 brandInfo.n,
                 brandInfo.top.map((c) => catLabel(c).toLowerCase()).join(', '),
               )
-            : t.archive.intro(items.length)}
+            : t.archive.intro(early && starterInfo ? starterInfo.n : items.length)}
         </p>
         {(!loading || early) && (
           <span className="shrink-0 font-mono text-xs tabular-nums text-secondary">

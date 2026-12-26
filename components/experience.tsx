@@ -38,7 +38,7 @@ export function Experience({
   initialBrand?: string
   /** First products of `initialView`, already in the page's HTML: shown until the catalogue lands. */
   starter?: Product[]
-  /** Item count and top categories of `initialBrand`, for the intro shown with `starter`. */
+  /** Item count (and a brand's top categories), for the intro shown with `starter`. */
   starterInfo?: BrandInfo
 }) {
   const { globalItems, loading } = useGlobalItems()
@@ -170,7 +170,14 @@ export function Experience({
             starter={initialView === 'drops' ? starter : undefined}
           />
         )}
-        {view === 'trending' && <Trending items={globalItems} loading={loading} onBack={back} />}
+        {view === 'trending' && (
+          <Trending
+            items={globalItems}
+            loading={loading}
+            onBack={back}
+            starter={initialView === 'trending' ? starter : undefined}
+          />
+        )}
         {view === 'archive' && (
           <TheArchive
             items={globalItems}

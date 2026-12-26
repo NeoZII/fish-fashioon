@@ -9,6 +9,9 @@ import { useTrending } from '@/lib/trending'
 import { ViewShell } from '@/components/view-shell'
 import { MIN_TRENDING_ITEMS } from '@/lib/trending-rules'
 import { ProductGrid } from '@/components/product-grid'
+import { MobileFilters } from '@/components/mobile-filters'
+import { SortPriceSelects } from '@/components/sort-price-selects'
+import { useSortPrice } from '@/hooks/use-sort-price'
 import { LoadingScreen } from '@/components/loading-screen'
 
 export function Trending({
@@ -36,10 +39,27 @@ export function Trending({
 
   const waiting = loading || !trending.loaded
   const early = waiting && starter.length > 0
+  const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: warming ? t.sort.newest : t.sort.hottest, newest: !warming })
+  const feed = early ? starter : warming ? fallback : ranked
+  const shown = useMemo(() => apply(feed), [feed, apply])
+
   if (waiting && !early) return <LoadingScreen />
 
   return (
-    <ViewShell instant={early} index="02" title={t.section.trending} subtitle="THE HEAT" accent="primary" onBack={onBack}>
+    <ViewShell
+      instant={early}
+      index="02"
+      title={t.section.trending}
+      subtitle="THE HEAT"
+      accent="primary"
+      onBack={onBack}
+      toolbar={
+        <>
+          <SortPriceSelects groups={sortGroups} accent="primary" alone />
+          <MobileFilters accent="primary" resultCount={shown.length} groups={sortGroups} />
+        </>
+      }
+    >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <p className="flex max-w-xl items-start gap-2 font-mono text-sm leading-relaxed text-muted-foreground">
           <Flame className="mt-0.5 size-4 shrink-0 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
@@ -55,10 +75,11 @@ export function Trending({
         </Link>
       </div>
       <ProductGrid
-        items={early ? starter : warming ? fallback : ranked}
+        items={shown}
         accent="primary"
         shuffleItems={false}
         instant={early}
+        emptyMessage={t.common.emptyDrawer}
       />
     </ViewShell>
   )

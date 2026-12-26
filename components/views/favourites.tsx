@@ -1,6 +1,6 @@
 'use client'
 
-import { HelpCircle, Trash2 } from 'lucide-react'
+import { Check, HelpCircle, ShoppingBag, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Product, ViewId } from '@/lib/data'
 import {
@@ -16,6 +16,7 @@ import { ViewShell } from '@/components/view-shell'
 import { ProductGrid } from '@/components/product-grid'
 import { FavouritesIntro } from '@/components/favourites-intro'
 import { ShareButton } from '@/components/share-button'
+import { addToHaul, HAUL_MAX, useHaul } from '@/lib/haul'
 import { listPath, SHARE_LIST_MAX } from '@/lib/share-list'
 
 export function Favourites({
@@ -69,6 +70,9 @@ export function Favourites({
     () => (loading || !items.length ? [] : list.filter((e) => !byKey.has(e.k)).map((e) => e.k)),
     [list, byKey, loading, items.length],
   )
+
+  const haul = useHaul()
+  const allInHaul = saved.every((p) => haul.some((e) => e.k === p.key))
 
   // Shared list = the saved items still in the catalogue, newest first.
   const sharePath = useMemo(() => (saved.length ? listPath(saved.map((p) => p.key)) : ''), [saved])
@@ -147,6 +151,16 @@ export function Favourites({
             previewImage={`${sharePath}/opengraph-image`}
             label={t.shared.shareList}
           />
+          <button
+            type="button"
+            onClick={() => addToHaul(saved.map((p) => p.key))}
+            disabled={allInHaul || haul.length >= HAUL_MAX}
+            className="flex min-h-[44px] items-center gap-2 border border-border bg-background/60 px-4 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground transition-colors hover:border-primary hover:text-primary"
+            style={{ transform: 'skewX(-8deg)' }}
+          >
+            {allInHaul ? <Check className="size-4" aria-hidden /> : <ShoppingBag className="size-4" aria-hidden />}
+            {allInHaul ? t.haul.added : haul.length >= HAUL_MAX ? t.haul.full(HAUL_MAX) : t.haul.addFavourites}
+          </button>
           {saved.length > SHARE_LIST_MAX && (
             <span className="font-mono text-[11px] text-muted-foreground">{t.shared.limit(SHARE_LIST_MAX)}</span>
           )}

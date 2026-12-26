@@ -83,6 +83,11 @@ export function formatMoney(usd: number, currency: Currency, lang: LocaleLang, r
   return formatter(lang, currency, 2).format(amount)
 }
 
+/** Format a round amount that is already in the chosen currency ("$30", "30 €"). */
+export function formatRound(amount: number, currency: Currency, lang: LocaleLang): string {
+  return formatter(lang, currency, 0).format(amount)
+}
+
 /** Format a yuan amount ("¥399", "¥203.83", "399 ¥" in French). */
 export function formatYuan(cny: number, lang: LocaleLang): string {
   return formatter(lang, 'CNY', Number.isInteger(Math.round(cny * 100) / 100) ? 0 : 2).format(cny)

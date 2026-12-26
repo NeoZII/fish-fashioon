@@ -10,7 +10,6 @@ import { PromoModal, promoWillShow } from '@/components/promo-modal'
 import { WhatsNew, type GuideTab } from '@/components/whats-new'
 import { hasSeenRelease, isReturningVisitor, markReleaseSeen, PROMO_CLOSED_EVENT } from '@/lib/whats-new'
 import { modalOpen } from '@/lib/modal-open'
-import { LoadingScreen } from '@/components/loading-screen'
 import { TransitionCurtain } from '@/components/transition-curtain'
 import { LatestDrops } from '@/components/views/latest-drops'
 import { TheArchive, type BrandInfo } from '@/components/views/the-archive'
@@ -22,6 +21,7 @@ import { Favourites } from '@/components/views/favourites'
 import { Trending } from '@/components/views/trending'
 import { NavContext } from '@/components/nav-context'
 import { useT } from '@/lib/prefs'
+import type { SellerSummary } from '@/lib/sellers'
 import { useSeason } from '@/lib/use-season'
 
 // Loaded on demand: most visits never open the Community Hub.
@@ -32,6 +32,7 @@ export function Experience({
   initialBrand,
   starter,
   starterInfo,
+  starterSellers,
 }: {
   initialView?: ViewId
   /** Brand pre-selected in All Items (brand pages). */
@@ -40,6 +41,8 @@ export function Experience({
   starter?: Product[]
   /** Item count (and a brand's top categories), for the intro shown with `starter`. */
   starterInfo?: BrandInfo
+  /** The seller directory, already in the HTML of /sellers. */
+  starterSellers?: SellerSummary[]
 }) {
   const { globalItems, loading } = useGlobalItems()
   const t = useT()
@@ -78,7 +81,22 @@ export function Experience({
     }, 980)
   }, [])
 
-  const navigate = useCallback((target: ViewId) => transition(target, true), [transition])
+  // A search carried from Sellers into All Items.
+  const [archiveQuery, setArchiveQuery] = useState('')
+  const navigate = useCallback(
+    (target: ViewId) => {
+      setArchiveQuery('')
+      transition(target, true)
+    },
+    [transition],
+  )
+  const searchAll = useCallback(
+    (query: string) => {
+      setArchiveQuery(query)
+      transition('archive', true)
+    },
+    [transition],
+  )
 
   // Keep the browser tab title in sync with the section on screen, in the
   // visitor's language. Next.js writes the (English) metadata title into
@@ -183,13 +201,23 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
-            initialBrand={initialBrand}
-            starter={initialView === 'archive' ? starter : undefined}
+            // A carried search covers every brand, also when the visit began on a brand page.
+            initialBrand={archiveQuery ? undefined : initialBrand}
+            starter={initialView === 'archive' && !archiveQuery ? starter : undefined}
             starterInfo={starterInfo}
+            initialQuery={archiveQuery}
             onBrandChange={setArchiveBrand}
           />
         )}
-        {view === 'sellers' && (loading ? <LoadingScreen /> : <Sellers items={globalItems} onBack={back} />)}
+        {view === 'sellers' && (
+          <Sellers
+            items={globalItems}
+            loading={loading}
+            onBack={back}
+            onSearchAll={searchAll}
+            starter={starterSellers}
+          />
+        )}
         {view === 'manifesto' && <Manifesto onBack={back} />}
         {view === 'socials' && <Socials onBack={back} />}
         {view === 'countdown' && <Countdown onBack={back} />}

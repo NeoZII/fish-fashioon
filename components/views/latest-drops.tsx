@@ -8,6 +8,8 @@ import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
 import { GridSkeleton, ProductGrid } from '@/components/product-grid'
+import { SortPriceSelects } from '@/components/sort-price-selects'
+import { useSortPrice } from '@/hooks/use-sort-price'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 
@@ -27,6 +29,7 @@ export function LatestDrops({
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>('ALL')
   const t = useT()
+  const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: t.sort.newest, newest: false })
   const catLabel = (c: string) => categoryLabel(t, c)
 
   // First narrow to the last-7-days feed (date-sorted, newest first).
@@ -36,13 +39,13 @@ export function LatestDrops({
   const brands = useMemo(() => brandFilters(recent), [recent])
   const categories = useMemo(() => categoryFilters(recent), [recent])
 
+  // The filters first, then the price range and sort order.
   const latest = useMemo(() => {
-    return recent.filter(
-      (i) =>
-        (category === 'ALL' || i.category === category) &&
-        inBrand(i, brand),
+    const matches = recent.filter(
+      (i) => (category === 'ALL' || i.category === category) && inBrand(i, brand),
     )
-  }, [recent, category, brand])
+    return apply(matches)
+  }, [recent, category, brand, apply])
 
   // The first products are in the HTML: show them at once, without entrance animations.
   const early = loading && starter.length > 0
@@ -57,6 +60,7 @@ export function LatestDrops({
       onBack={onBack}
       toolbar={
         <div className="flex flex-col divide-y divide-border">
+          <SortPriceSelects groups={sortGroups} accent="primary" alone />
           <div className="hidden flex-col divide-y divide-border md:flex">
             <FilterBar
               label={t.common.category}
@@ -78,6 +82,7 @@ export function LatestDrops({
             accent="primary"
             resultCount={latest.length}
             groups={[
+              ...sortGroups,
               {
                 id: 'category',
                 label: t.common.category,
@@ -123,7 +128,13 @@ export function LatestDrops({
       {loading && !early ? (
         <GridSkeleton />
       ) : (
-        <ProductGrid items={early ? starter : latest} accent="primary" shuffleItems={false} instant={early} />
+        <ProductGrid
+          items={early ? starter : latest}
+          accent="primary"
+          shuffleItems={false}
+          instant={early}
+          emptyMessage={t.common.emptyDrawer}
+        />
       )}
     </ViewShell>
   )

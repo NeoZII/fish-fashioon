@@ -9,6 +9,8 @@ import { searchItems } from '@/lib/search'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
 import { SearchBar } from '@/components/search-bar'
+import { SortPriceSelects } from '@/components/sort-price-selects'
+import { useSortPrice } from '@/hooks/use-sort-price'
 import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
@@ -24,6 +26,7 @@ export function TheArchive({
   loading = false,
   starter,
   starterInfo,
+  initialQuery = '',
 }: {
   items: Product[]
   onBack: () => void
@@ -37,12 +40,15 @@ export function TheArchive({
   starter?: Product[]
   /** The intro's numbers from the server, used with `starter`. */
   starterInfo?: BrandInfo
+  /** Search carried over from Sellers. */
+  initialQuery?: string
 }) {
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>(initialBrand)
   const [style, setStyle] = useState<string>('ALL')
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const t = useT()
+  const { groups: sortGroups, apply, sorted } = useSortPrice({ defaultLabel: t.sort.mixed })
   const catLabel = (c: string) => categoryLabel(t, c)
 
   // Brand and style chips keep one fixed order (biggest first), like Category.
@@ -62,15 +68,16 @@ export function TheArchive({
   }, [brand, onBrandChange])
 
   // Search the whole catalogue first (its index is cached), best match first,
-  // then apply the category/brand filters.
+  // then apply the category/brand filters and the price range + sort order.
   const filtered = useMemo(() => {
-    return searchItems(items, query).filter(
+    const matches = searchItems(items, query).filter(
       (i) =>
         (category === 'ALL' || i.category === category) &&
         inBrand(i, brand) &&
         (style === 'ALL' || i.style === style),
     )
-  }, [items, category, brand, style, query])
+    return apply(matches)
+  }, [items, category, brand, style, query, apply])
 
   // Picking a brand shows all of its items: Style goes back to ALL.
   const pickBrand = useCallback((value: string) => {
@@ -110,7 +117,17 @@ export function TheArchive({
       onBack={onBack}
       toolbar={
         <div className="flex flex-col divide-y divide-border">
-          <SearchBar onChange={handleSearch} accent="secondary" placeholder={t.common.searchPlaceholder} />
+          <div className="md:flex md:items-center">
+            <div className="flex-1">
+              <SearchBar
+                onChange={handleSearch}
+                accent="secondary"
+                placeholder={t.common.searchPlaceholder}
+                initial={initialQuery}
+              />
+            </div>
+            <SortPriceSelects groups={sortGroups} accent="secondary" />
+          </div>
           <div className="hidden flex-col divide-y divide-border md:flex">
             <FilterBar
               label={t.common.category}
@@ -141,6 +158,7 @@ export function TheArchive({
             accent="secondary"
             resultCount={filtered.length}
             groups={[
+              ...sortGroups,
               {
                 id: 'category',
                 label: t.common.category,
@@ -196,12 +214,12 @@ export function TheArchive({
       ) : (
       <ProductGrid
         items={early && lead ? lead : filtered}
-        lead={query ? undefined : lead}
+        lead={query || sorted ? undefined : lead}
         instant={early}
         accent="secondary"
-        // While searching, keep best-match order instead of shuffling.
-        shuffleItems={!query}
-        showShuffle={!query}
+        // While searching or sorting, keep that order instead of shuffling.
+        shuffleItems={!query && !sorted}
+        showShuffle={!query && !sorted}
         emptyMessage={query ? t.common.noItemsFound : t.common.emptyDrawer}
       />
       )}

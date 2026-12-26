@@ -12,7 +12,7 @@
  * URL if a thumbnail fails to load (see components/product-image.tsx).
  */
 
-export type ThumbSize = 580 | 800
+export type ThumbSize = 200 | 580 | 800
 
 const ALICDN = /(^|\.)alicdn\.com$/i
 const ALICDN_SIZED = /_\d+x\d+/ // already has a size suffix

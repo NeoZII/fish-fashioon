@@ -10,6 +10,7 @@ import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
 import { FavouriteButton } from '@/components/favourite-button'
+import { HaulButton } from '@/components/haul-button'
 import { categoryLabel, type Messages } from '@/lib/i18n'
 import { usePriceFormatter, useT, type DisplayPrice } from '@/lib/prefs'
 
@@ -404,6 +405,7 @@ function ProductCard({
           >
             <Flag className="size-3.5" />
           </button>
+          <HaulButton itemKey={product.key} title={product.title} className="absolute bottom-2 right-2 z-10" />
         </div>
 
         <div className="flex flex-1 flex-col gap-1 p-3" style={{ transform: 'translateZ(24px)' }}>

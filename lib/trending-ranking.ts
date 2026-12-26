@@ -19,8 +19,12 @@ async function readRanking(): Promise<Ranking> {
  * The shared copy, refreshed in the background every RANKING_REVALIDATE
  * seconds. If a refresh fails (throws), the previous copy keeps being served,
  * so a database hiccup can't turn Trending into Latest Drops.
+ *
+ * Next.js builds the cache key from the function's source text, which differs
+ * per route and per build once minified. A bound function has no source text, so
+ * the API, the Trending page and later deployments all share one copy.
  */
-const cachedRanking = unstable_cache(readRanking, ['trending-ranking-v1'], { revalidate: RANKING_REVALIDATE })
+const cachedRanking = unstable_cache(readRanking.bind(null), ['trending-ranking-v2'], { revalidate: RANKING_REVALIDATE })
 
 /**
  * The shared copy only, for pages built ahead of time: null when there is none

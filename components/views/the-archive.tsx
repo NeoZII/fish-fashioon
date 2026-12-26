@@ -13,12 +13,17 @@ import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 
+/** What a brand page's intro says: how many finds, and what they mostly are. */
+export type BrandInfo = { n: number; top: string[] }
+
 export function TheArchive({
   items,
   onBack,
   initialBrand = 'ALL',
   onBrandChange,
   loading = false,
+  starter,
+  starterInfo,
 }: {
   items: Product[]
   onBack: () => void
@@ -28,6 +33,10 @@ export function TheArchive({
   initialBrand?: string
   /** Told about every brand change (the tab title shows the brand). */
   onBrandChange?: (brand: string) => void
+  /** The brand's newest items from the server, shown until the catalogue lands and kept first after. */
+  starter?: Product[]
+  /** The brand's intro numbers from the server, used with `starter`. */
+  starterInfo?: BrandInfo
 }) {
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>(initialBrand)
@@ -72,7 +81,7 @@ export function TheArchive({
   const handleSearch = useCallback((value: string) => setQuery(value), [])
 
   // A brand page opens with a short intro: how many finds and what they mostly are.
-  const brandInfo = useMemo(() => {
+  const liveInfo = useMemo<BrandInfo | null>(() => {
     if (brand === 'ALL') return null
     const counts = new Map<string, number>()
     let n = 0
@@ -85,8 +94,15 @@ export function TheArchive({
     return { n, top }
   }, [items, brand])
 
+  // The first products are in the HTML: show them at once, without entrance animations.
+  const lead = brand === initialBrand ? starter : undefined
+  const early = loading && Boolean(lead?.length)
+  const brandInfo = early && starterInfo ? starterInfo : liveInfo
+  const count = early && starterInfo ? starterInfo.n : filtered.length
+
   return (
     <ViewShell
+      instant={early}
       index="02"
       title={brand === 'ALL' ? t.section.archive : brand}
       subtitle="THE GALLERY"
@@ -158,7 +174,7 @@ export function TheArchive({
     >
       <div className="mb-8 flex items-end justify-between gap-4">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
-          {loading ? (
+          {loading && !early ? (
             <span className="block h-4 w-72 max-w-full animate-pulse rounded bg-muted" aria-hidden />
           ) : brandInfo
             ? t.archive.brandIntro(
@@ -168,18 +184,20 @@ export function TheArchive({
               )
             : t.archive.intro(items.length)}
         </p>
-        {!loading && (
+        {(!loading || early) && (
           <span className="shrink-0 font-mono text-xs tabular-nums text-secondary">
-            {filtered.length < 10 ? '0' : ''}
-            {t.common.items(filtered.length)}
+            {count < 10 ? '0' : ''}
+            {t.common.items(count)}
           </span>
         )}
       </div>
-      {loading ? (
+      {loading && !early ? (
         <GridSkeleton />
       ) : (
       <ProductGrid
-        items={filtered}
+        items={early && lead ? lead : filtered}
+        lead={query ? undefined : lead}
+        instant={early}
         accent="secondary"
         // While searching, keep best-match order instead of shuffling.
         shuffleItems={!query}

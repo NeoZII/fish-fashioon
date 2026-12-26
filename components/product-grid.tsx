@@ -118,6 +118,15 @@ function shuffle<T extends { id: string }>(input: T[], overrideSeed?: number): T
   return [...input].sort((a, b) => seededRank(seed, a.id) - seededRank(seed, b.id))
 }
 
+/** Moves the `lead` products that are in the list to its front, in lead order. */
+function leadFirst(items: Product[], lead?: Product[]): Product[] {
+  if (!lead?.length) return items
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const first = lead.flatMap((item) => byId.get(item.id) ?? [])
+  const taken = new Set(first.map((item) => item.id))
+  return [...first, ...items.filter((item) => !taken.has(item.id))]
+}
+
 export function ProductGrid({
   items,
   accent = 'primary',
@@ -125,6 +134,7 @@ export function ProductGrid({
   showShuffle = false,
   emptyMessage,
   instant = false,
+  lead,
 }: {
   items: Product[]
   accent?: Accent
@@ -136,6 +146,12 @@ export function ProductGrid({
   emptyMessage?: string
   /** Show the first batch without the entrance animation (server-rendered pages, see ViewShell). */
   instant?: boolean
+  /**
+   * Shuffled grids only: products already in the server HTML. They stay first,
+   * so the cards on screen don't jump when the full list arrives. The SHUFFLE
+   * button mixes them in with the rest.
+   */
+  lead?: Product[]
 }) {
   const t = useT()
   const formatPrice = usePriceFormatter()
@@ -173,13 +189,16 @@ export function ProductGrid({
   // (new fetch, category filter, seller switch, or a fresh page load).
   // A manual shuffle seed, if present, is preserved across filter changes.
   useEffect(() => {
-    setShuffled(shuffleItems ? shuffle(items, manualSeed ?? undefined) : null)
+    if (!shuffleItems) setShuffled(null)
+    else if (manualSeed !== null) setShuffled(shuffle(items, manualSeed))
+    else setShuffled(leadFirst(shuffle(items), lead))
     setVisible(BATCH_SIZE)
-  }, [items, shuffleItems, manualSeed])
+  }, [items, shuffleItems, manualSeed, lead])
 
   // A random order can't be decided on the server (it would differ in the
-  // browser), so shuffled grids appear once the browser has shuffled them.
-  const ordered = shuffleItems ? (shuffled ?? []) : items
+  // browser), so shuffled grids start with `lead`, if any, until the browser
+  // has shuffled them.
+  const ordered = shuffleItems ? (shuffled ?? lead ?? []) : items
 
   if (items.length === 0) {
     return (
@@ -350,6 +369,8 @@ function ProductCard({
             alt={product.title}
             // First row loads immediately; the rest only as they scroll into view.
             loading={index < 4 ? 'eager' : 'lazy'}
+            // Already in the HTML: fetch the photos on screen before the scripts.
+            fetchPriority={instant && index < 2 ? 'high' : undefined}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />

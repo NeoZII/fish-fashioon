@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ViewId } from '@/lib/data'
+import type { Product, ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
 import { useGlobalItems } from '@/hooks/use-global-items'
 import { P3Menu } from '@/components/p3-menu'
@@ -13,7 +13,7 @@ import { modalOpen } from '@/lib/modal-open'
 import { LoadingScreen } from '@/components/loading-screen'
 import { TransitionCurtain } from '@/components/transition-curtain'
 import { LatestDrops } from '@/components/views/latest-drops'
-import { TheArchive } from '@/components/views/the-archive'
+import { TheArchive, type BrandInfo } from '@/components/views/the-archive'
 import { Sellers } from '@/components/views/sellers'
 import { Manifesto } from '@/components/views/manifesto'
 import { Socials } from '@/components/views/socials'
@@ -30,10 +30,16 @@ const CommunityHub = dynamic(() => import('@/components/views/community').then((
 export function Experience({
   initialView = 'menu',
   initialBrand,
+  starter,
+  starterInfo,
 }: {
   initialView?: ViewId
   /** Brand pre-selected in All Items (brand pages). */
   initialBrand?: string
+  /** First products of `initialView`, already in the page's HTML: shown until the catalogue lands. */
+  starter?: Product[]
+  /** Item count and top categories of `initialBrand`, for the intro shown with `starter`. */
+  starterInfo?: BrandInfo
 }) {
   const { globalItems, loading } = useGlobalItems()
   const t = useT()
@@ -156,7 +162,14 @@ export function Experience({
         {view === 'menu' && (
           <P3Menu onNavigate={navigate} items={globalItems} onWhatsNew={openGuide} whatsNewUnseen={guideUnseen} />
         )}
-        {view === 'drops' && <LatestDrops items={globalItems} loading={loading} onBack={back} />}
+        {view === 'drops' && (
+          <LatestDrops
+            items={globalItems}
+            loading={loading}
+            onBack={back}
+            starter={initialView === 'drops' ? starter : undefined}
+          />
+        )}
         {view === 'trending' && <Trending items={globalItems} loading={loading} onBack={back} />}
         {view === 'archive' && (
           <TheArchive
@@ -164,6 +177,8 @@ export function Experience({
             loading={loading}
             onBack={back}
             initialBrand={initialBrand}
+            starter={initialView === 'archive' ? starter : undefined}
+            starterInfo={starterInfo}
             onBrandChange={setArchiveBrand}
           />
         )}

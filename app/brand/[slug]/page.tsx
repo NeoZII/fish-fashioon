@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/json-ld'
 import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { brandPath, brandSlug } from '@/lib/brand-path'
-import { brandCounts, inBrand, type Product } from '@/lib/data'
+import { brandCounts, inBrand, STARTER_SIZE, type Product } from '@/lib/data'
 import { linkUrl, SITE_NAME } from '@/lib/site'
 import { brandJsonLd } from '@/lib/structured-data'
 
@@ -35,14 +35,14 @@ const findBrand = cache(async (slug: string): Promise<BrandInfo | null> => {
   const mine = items.filter((item) => inBrand(item, brand))
   const counts = new Map<string, number>()
   for (const item of mine) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1)
-  const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c.toLowerCase())
+  const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c)
   // Newest first; the sheet order (row id) breaks ties and stands in for missing dates.
   const newest = [...mine]
     .sort((a, b) => (b.date_added || '').localeCompare(a.date_added || '') || Number(b.id) - Number(a.id))
     .slice(0, LISTED)
   const count = mine.length
   const intro = `${count} ${brand} ${count === 1 ? 'find' : 'finds'} with direct Kakobuy links${
-    categories.length ? `, mostly ${categories.join(', ')}` : ''
+    categories.length ? `, mostly ${categories.join(', ').toLowerCase()}` : ''
   }. New pieces added every day.`
   return { brand, count, categories, newest, intro }
 })
@@ -91,13 +91,20 @@ export default async function BrandPage({ params }: Props) {
   const found = await findBrand(decodeURIComponent(slug))
   if (!found) notFound()
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
+  // The newest products are in the HTML too, so they show before the whole
+  // catalogue has downloaded.
   // The intro is in the HTML for search engines and screen readers; it shows on
   // screen once the grid has loaded. The page's one h1 is the visible title.
   return (
     <>
       <JsonLd data={brandJsonLd(found.brand, brandPath(found.brand), found.intro, found.newest)} />
       <p className="sr-only">{found.intro}</p>
-      <Experience initialView="archive" initialBrand={found.brand} />
+      <Experience
+        initialView="archive"
+        initialBrand={found.brand}
+        starter={found.newest.slice(0, STARTER_SIZE)}
+        starterInfo={{ n: found.count, top: found.categories }}
+      />
     </>
   )
 }

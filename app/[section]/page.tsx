@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { preload } from 'react-dom'
 import { Experience } from '@/components/experience'
-import type { ViewId } from '@/lib/data'
+import { getCatalogue } from '@/lib/catalogue'
+import { recentItems, STARTER_SIZE, type ViewId } from '@/lib/data'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { offerMeta, PRIVATE_PATHS, SECTION_META, SECTION_SLUGS, VIEW_PATHS, viewFromPath } from '@/lib/sections'
 import { currentSeason } from '@/lib/season'
@@ -59,5 +60,9 @@ export default async function SectionPage({ params }: Props) {
   const view = sectionView(section)
   if (!view) notFound()
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
-  return <Experience initialView={view} />
+  // Latest Drops ships its first products in the HTML, so they show before the
+  // whole catalogue has downloaded. If the sheet is down the list is empty and
+  // the page falls back to its placeholder grid.
+  const starter = view === 'drops' ? recentItems(await getCatalogue()).slice(0, STARTER_SIZE) : undefined
+  return <Experience initialView={view} starter={starter} />
 }

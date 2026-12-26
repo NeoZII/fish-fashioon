@@ -78,7 +78,22 @@ export function Experience({
     }, 980)
   }, [])
 
-  const navigate = useCallback((target: ViewId) => transition(target, true), [transition])
+  // A search carried from Latest Drops or Trending into All Items.
+  const [archiveQuery, setArchiveQuery] = useState('')
+  const navigate = useCallback(
+    (target: ViewId) => {
+      setArchiveQuery('')
+      transition(target, true)
+    },
+    [transition],
+  )
+  const searchAll = useCallback(
+    (query: string) => {
+      setArchiveQuery(query)
+      transition('archive', true)
+    },
+    [transition],
+  )
 
   // Keep the browser tab title in sync with the section on screen, in the
   // visitor's language. Next.js writes the (English) metadata title into
@@ -167,6 +182,7 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
+            onSearchAll={searchAll}
             starter={initialView === 'drops' ? starter : undefined}
           />
         )}
@@ -175,6 +191,7 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
+            onSearchAll={searchAll}
             starter={initialView === 'trending' ? starter : undefined}
           />
         )}
@@ -183,9 +200,11 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
-            initialBrand={initialBrand}
-            starter={initialView === 'archive' ? starter : undefined}
+            // A carried search covers every brand, also when the visit began on a brand page.
+            initialBrand={archiveQuery ? undefined : initialBrand}
+            starter={initialView === 'archive' && !archiveQuery ? starter : undefined}
             starterInfo={starterInfo}
+            initialQuery={archiveQuery}
             onBrandChange={setArchiveBrand}
           />
         )}

@@ -14,13 +14,16 @@ export function SearchBar({
   accent = 'primary',
   placeholder,
   delay = 250,
+  initial = '',
 }: {
   onChange: (value: string) => void
   accent?: 'primary' | 'secondary'
   placeholder?: string
   delay?: number
+  /** Text already searched for when the box appears. */
+  initial?: string
 }) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initial)
   const t = useT()
 
   useEffect(() => {

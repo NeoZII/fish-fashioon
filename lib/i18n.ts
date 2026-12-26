@@ -177,6 +177,20 @@ export type Messages = {
     findSeller: string
     noMatch: (q: string) => string
   }
+  sort: {
+    sort: string
+    price: string
+    /** Names of the pages' own orders. */
+    mixed: string
+    hottest: string
+    newest: string
+    low: string
+    high: string
+    anyPrice: string
+    under: (amount: string) => string
+    /** Runs a Latest Drops / Trending search on the whole catalogue. */
+    searchAll: (query: string) => string
+  }
   item: {
     seller: string
     buyOn: string
@@ -444,6 +458,18 @@ const en: Messages = {
     findBrand: 'Find a brand…',
     findSeller: 'Find a seller…',
     noMatch: (q) => `No matches for “${q}”.`,
+  },
+  sort: {
+    sort: 'SORT',
+    price: 'PRICE',
+    mixed: 'MIXED',
+    hottest: 'MOST WANTED',
+    newest: 'NEWEST',
+    low: 'PRICE: LOW TO HIGH',
+    high: 'PRICE: HIGH TO LOW',
+    anyPrice: 'ANY',
+    under: (x) => `UNDER ${x}`,
+    searchAll: (q) => `SEARCH ALL ITEMS FOR “${q}”`,
   },
   item: {
     seller: 'SELLER',
@@ -759,6 +785,18 @@ const fr: Messages = {
     findBrand: 'Chercher une marque…',
     findSeller: 'Chercher un vendeur…',
     noMatch: (q) => `Aucun résultat pour « ${q} ».`,
+  },
+  sort: {
+    sort: 'TRI',
+    price: 'PRIX',
+    mixed: 'MÉLANGÉ',
+    hottest: 'LES PLUS DEMANDÉS',
+    newest: 'NOUVEAUTÉS',
+    low: 'PRIX CROISSANT',
+    high: 'PRIX DÉCROISSANT',
+    anyPrice: 'TOUS',
+    under: (x) => `MOINS DE ${x}`,
+    searchAll: (q) => `CHERCHER « ${q} » DANS TOUS LES ARTICLES`,
   },
   item: {
     seller: 'VENDEUR',
@@ -1108,6 +1146,18 @@ const ru: Messages = {
     findSeller: 'Найти продавца…',
     noMatch: (q) => `Ничего не найдено по запросу «${q}».`,
   },
+  sort: {
+    sort: 'СОРТИРОВКА',
+    price: 'ЦЕНА',
+    mixed: 'ВПЕРЕМЕШКУ',
+    hottest: 'САМЫЕ ПОПУЛЯРНЫЕ',
+    newest: 'СНАЧАЛА НОВЫЕ',
+    low: 'СНАЧАЛА ДЕШЁВЫЕ',
+    high: 'СНАЧАЛА ДОРОГИЕ',
+    anyPrice: 'ЛЮБАЯ',
+    under: (x) => `ДО ${x}`,
+    searchAll: (q) => `ИСКАТЬ «${q}» ПО ВСЕМ ТОВАРАМ`,
+  },
   item: {
     seller: 'ПРОДАВЕЦ',
     buyOn: 'КУПИТЬ НА KAKOBUY',
@@ -1455,6 +1505,18 @@ const pl: Messages = {
     findBrand: 'Szukaj marki…',
     findSeller: 'Szukaj sprzedawcy…',
     noMatch: (q) => `Brak wyników dla „${q}”.`,
+  },
+  sort: {
+    sort: 'SORTUJ',
+    price: 'CENA',
+    mixed: 'WYMIESZANE',
+    hottest: 'NAJPOPULARNIEJSZE',
+    newest: 'NAJNOWSZE',
+    low: 'CENA ROSNĄCO',
+    high: 'CENA MALEJĄCO',
+    anyPrice: 'DOWOLNA',
+    under: (x) => `PONIŻEJ ${x}`,
+    searchAll: (q) => `SZUKAJ „${q}” WE WSZYSTKICH`,
   },
   item: {
     seller: 'SPRZEDAWCA',

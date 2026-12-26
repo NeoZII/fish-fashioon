@@ -4,6 +4,7 @@ import { brandPath } from '@/lib/brand-path'
 import { brandCounts } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
 import { PRIVATE_PATHS, VIEW_PATHS } from '@/lib/sections'
+import { sellerPath, sellerSummaries } from '@/lib/sellers'
 import { SITE_URL } from '@/lib/site'
 import { addedInWeek, currentWeek, shiftWeek } from '@/lib/weeks'
 
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let items: MetadataRoute.Sitemap = []
   let brands: MetadataRoute.Sitemap = []
+  let sellers: MetadataRoute.Sitemap = []
   const weeks: MetadataRoute.Sitemap = []
   try {
     const catalogue = await getCatalogue()
@@ -28,6 +30,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     brands = Array.from(brandCounts(catalogue))
       .filter(([, n]) => n >= 3)
       .map(([brand]) => ({ url: `${SITE_URL}${brandPath(brand)}`, changeFrequency: 'daily' as const, priority: 0.7 }))
+    sellers = sellerSummaries(catalogue)
+      .filter((s) => s.n >= 3)
+      .map((s) => ({ url: `${SITE_URL}${sellerPath(s.name)}`, changeFrequency: 'weekly' as const, priority: 0.6 }))
     // The last 12 weekly pages that have at least one drop.
     const now = currentWeek()
     for (let i = 0; i < 12; i++) {
@@ -51,5 +56,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Sheet unavailable: still serve the section URLs.
   }
 
-  return [...sections, ...brands, ...weeks, ...items]
+  return [...sections, ...brands, ...sellers, ...weeks, ...items]
 }

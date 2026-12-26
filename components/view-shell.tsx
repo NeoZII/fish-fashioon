@@ -21,6 +21,7 @@ export function ViewShell({
   shareTitle,
   sharePreview,
   instant = false,
+  backLabel,
 }: {
   /** Menu position (e.g. "02"); accepted for compatibility, not rendered. */
   index?: string
@@ -45,6 +46,8 @@ export function ViewShell({
    * HTML, so it shows at once instead of staying hidden until the script runs.
    */
   instant?: boolean
+  /** Text of the back button (default: MENU). */
+  backLabel?: string
 }) {
   const t = useT()
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
@@ -62,7 +65,7 @@ export function ViewShell({
             className="group -my-3 -ml-2 flex min-h-[44px] items-center gap-2 px-2 font-mono text-xs tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
-            {t.common.menu}
+            {backLabel ?? t.common.menu}
           </button>
           <div className="flex items-center gap-2">
             <PrefsSwitch />

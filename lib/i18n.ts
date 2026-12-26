@@ -114,7 +114,13 @@ export type Messages = {
     /** Intro on a brand page: brand, item count, its top categories (already translated). */
     brandIntro: (brand: string, n: number, categories: string) => string
   }
-  sellers: { intro: string }
+  sellers: {
+    intro: string
+    /** Heading above the smaller sellers. */
+    more: string
+    /** Seller page: name, item count, top categories (already translated). */
+    pageIntro: (seller: string, n: number, categories: string) => string
+  }
   grid: {
     shuffle: string
     shuffleAria: string
@@ -193,6 +199,7 @@ export type Messages = {
   }
   item: {
     seller: string
+    added: (date: string) => string
     buyOn: string
     note: string
     eurNote: string
@@ -398,7 +405,12 @@ const en: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('en', n)} ${brand} ${n === 1 ? 'find' : 'finds'} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. New pieces added every day.`,
   },
-  sellers: { intro: 'Every plug in one place, every seller verified before they touch the feed.' },
+  sellers: {
+    intro: 'Every plug in one place, every seller verified before they touch the feed.',
+    more: 'MORE SELLERS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('en', n)} ${n === 1 ? 'find' : 'finds'} from ${seller} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. Newest first.`,
+  },
   grid: {
     shuffle: 'SHUFFLE',
     shuffleAria: 'Shuffle products',
@@ -473,6 +485,7 @@ const en: Messages = {
   },
   item: {
     seller: 'SELLER',
+    added: (d) => `ADDED ${d}`,
     buyOn: 'BUY ON KAKOBUY',
     note: 'Price is the seller’s listing converted by Kakobuy. Shipping is paid separately once your haul reaches the warehouse.',
     eurNote: 'Prices in € are an estimate at today’s exchange rate.',
@@ -721,7 +734,12 @@ const fr: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('fr', n)} ${n > 1 ? 'trouvailles' : 'trouvaille'} ${brand} avec liens Kakobuy directs${categories ? `, surtout : ${categories}` : ''}. De nouvelles pièces chaque jour.`,
   },
-  sellers: { intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.' },
+  sellers: {
+    intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.',
+    more: 'AUTRES VENDEURS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('fr', n)} ${n === 1 ? 'article' : 'articles'} de ${seller} avec liens Kakobuy directs${categories ? `, surtout ${categories}` : ''}. Les plus récents d’abord.`,
+  },
   grid: {
     shuffle: 'MÉLANGER',
     shuffleAria: 'Mélanger les articles',
@@ -800,6 +818,7 @@ const fr: Messages = {
   },
   item: {
     seller: 'VENDEUR',
+    added: (d) => `AJOUTÉ LE ${d}`,
     buyOn: 'ACHETER SUR KAKOBUY',
     note: 'Prix de l’annonce du vendeur, converti par Kakobuy. La livraison se paie à part, une fois ton colis arrivé à l’entrepôt.',
     eurNote: 'Les prix en € sont une estimation au taux de change du jour.',
@@ -1084,7 +1103,12 @@ const ru: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))} с прямыми ссылками на Kakobuy${categories ? `, чаще всего ${categories}` : ''}. Новые вещи каждый день.`,
   },
-  sellers: { intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.' },
+  sellers: {
+    intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.',
+    more: 'ДРУГИЕ ПРОДАВЦЫ',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('ru', n)} ${plural('ru', n, ruForms('товар', 'товара', 'товаров'))} от ${seller} с прямыми ссылками на Kakobuy${categories ? `, в основном ${categories}` : ''}. Сначала новые.`,
+  },
   grid: {
     shuffle: 'ПЕРЕМЕШАТЬ',
     shuffleAria: 'Перемешать товары',
@@ -1160,6 +1184,7 @@ const ru: Messages = {
   },
   item: {
     seller: 'ПРОДАВЕЦ',
+    added: (d) => `ДОБАВЛЕНО ${d}`,
     buyOn: 'КУПИТЬ НА KAKOBUY',
     note: 'Цена продавца, пересчитанная Kakobuy. Доставка оплачивается отдельно, когда посылка придёт на склад.',
     eurNote: 'Цены в € — примерный пересчёт по сегодняшнему курсу.',
@@ -1444,7 +1469,12 @@ const pl: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('pl', n)} ${plural('pl', n, plForms('znalezisko', 'znaleziska', 'znalezisk'))} z bezpośrednimi linkami do Kakobuy${categories ? `, głównie ${categories}` : ''}. Nowe rzeczy codziennie.`,
   },
-  sellers: { intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.' },
+  sellers: {
+    intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.',
+    more: 'INNI SPRZEDAWCY',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('pl', n)} ${plural('pl', n, { one: 'produkt', few: 'produkty', many: 'produktów', other: 'produktu' })} od ${seller} z bezpośrednimi linkami Kakobuy${categories ? `, głównie ${categories}` : ''}. Najnowsze na początku.`,
+  },
   grid: {
     shuffle: 'WYMIESZAJ',
     shuffleAria: 'Wymieszaj produkty',
@@ -1520,6 +1550,7 @@ const pl: Messages = {
   },
   item: {
     seller: 'SPRZEDAWCA',
+    added: (d) => `DODANO ${d}`,
     buyOn: 'KUP NA KAKOBUY',
     note: 'Cena z oferty sprzedawcy przeliczona przez Kakobuy. Za wysyłkę płacisz osobno, gdy paczka dotrze do magazynu.',
     eurNote: 'Ceny w € to szacunek według dzisiejszego kursu.',

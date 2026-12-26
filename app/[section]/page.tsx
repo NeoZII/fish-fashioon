@@ -6,6 +6,7 @@ import { getCatalogue } from '@/lib/catalogue'
 import { pickRandom, recentItems, STARTER_SIZE, type Product, type ViewId } from '@/lib/data'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { offerMeta, PRIVATE_PATHS, SECTION_META, SECTION_SLUGS, VIEW_PATHS, viewFromPath } from '@/lib/sections'
+import { sellerSummaries } from '@/lib/sellers'
 import { currentSeason } from '@/lib/season'
 import { linkUrl, SITE_NAME } from '@/lib/site'
 import { getSharedRanking } from '@/lib/trending-ranking'
@@ -81,7 +82,14 @@ export default async function SectionPage({ params }: Props) {
   if (!view) notFound()
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
   const { starter, total } = await starterItems(view)
+  // Sellers ships its whole directory (names, counts and one photo each).
+  const starterSellers = view === 'sellers' ? sellerSummaries(await getCatalogue()) : undefined
   return (
-    <Experience initialView={view} starter={starter} starterInfo={total === undefined ? undefined : { n: total, top: [] }} />
+    <Experience
+      initialView={view}
+      starter={starter}
+      starterInfo={total === undefined ? undefined : { n: total, top: [] }}
+      starterSellers={starterSellers}
+    />
   )
 }

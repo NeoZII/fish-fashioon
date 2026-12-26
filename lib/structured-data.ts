@@ -64,19 +64,25 @@ export function productJsonLd(item: Product): Record<string, unknown> {
 }
 
 /**
- * A brand page as a collection: its name, address and up to 24 of its newest
- * items, so search engines see what the page lists before any script runs.
+ * A brand or seller page as a collection: its name, address and up to 24 of
+ * its newest items, so search engines see what the page lists before any
+ * script runs.
  */
-export function brandJsonLd(brand: string, path: string, description: string, items: Product[]): Record<string, unknown> {
+function collectionJsonLd(
+  about: { '@type': 'Brand' | 'Organization'; name: string },
+  path: string,
+  description: string,
+  items: Product[],
+): Record<string, unknown> {
   const url = `${SITE_URL}${path}`
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `${brand} · ${SITE_NAME}`,
+    name: `${about.name} · ${SITE_NAME}`,
     url,
     description,
     isPartOf: { '@id': `${SITE_URL}/#website` },
-    about: { '@type': 'Brand', name: brand },
+    about,
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: items.length,
@@ -88,4 +94,12 @@ export function brandJsonLd(brand: string, path: string, description: string, it
       })),
     },
   }
+}
+
+export function brandJsonLd(brand: string, path: string, description: string, items: Product[]) {
+  return collectionJsonLd({ '@type': 'Brand', name: brand }, path, description, items)
+}
+
+export function sellerJsonLd(seller: string, path: string, description: string, items: Product[]) {
+  return collectionJsonLd({ '@type': 'Organization', name: seller }, path, description, items)
 }

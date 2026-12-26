@@ -8,9 +8,10 @@ import { useEffect } from 'react'
 import type { Product } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
 import { brandPath } from '@/lib/brand-path'
+import { sellerPath } from '@/lib/sellers'
 import { onBuyClick } from '@/lib/buy-gate'
 import { categoryLabel } from '@/lib/i18n'
-import type { FxRates } from '@/lib/money'
+import { localeFor, type FxRates, type LocaleLang } from '@/lib/money'
 import { setRates, usePrefs, usePriceFormatter, useT } from '@/lib/prefs'
 import { ProductImage } from '@/components/product-image'
 import { ShareButton } from '@/components/share-button'
@@ -18,6 +19,19 @@ import { isLandingPage } from '@/components/landing-tracker'
 import { FavouriteButton } from '@/components/favourite-button'
 import { FavouritesLink } from '@/components/favourites-link'
 import { PrefsSwitch } from '@/components/prefs-switch'
+
+/** "22 Dec 2026" in the visitor's language; null for missing or placeholder dates. */
+function addedDate(raw: string, lang: LocaleLang): string | null {
+  const date = new Date(raw)
+  if (Number.isNaN(date.getTime()) || date.getFullYear() <= 2020) return null
+  // The sheet's dates are midnight in Brussels.
+  return new Intl.DateTimeFormat(localeFor(lang), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Europe/Brussels',
+  }).format(date)
+}
 
 export function ItemView({
   item,
@@ -33,7 +47,8 @@ export function ItemView({
 }) {
   const router = useRouter()
   const t = useT()
-  const { currency } = usePrefs()
+  const { currency, lang } = usePrefs()
+  const added = addedDate(item.date_added, lang)
   const formatPrice = usePriceFormatter()
   const price = formatPrice(item.price)
   const mainPrice = price.main ?? (price.cny ? null : price.raw || null)
@@ -132,9 +147,18 @@ export function ItemView({
                 )}
               </div>
             )}
-            {item.seller && (
-              <p className="mt-2 font-mono text-xs tracking-[0.2em] text-muted-foreground">
-                {t.item.seller} · {item.seller}
+            {(item.seller || added) && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-5 font-mono text-xs tracking-[0.2em] text-muted-foreground">
+                {item.seller && (
+                  <Link
+                    href={sellerPath(item.seller)}
+                    prefetch={false}
+                    className="inline-flex min-h-[40px] items-center gap-2 text-foreground underline underline-offset-4 hover:text-primary"
+                  >
+                    {t.item.seller} · {item.seller}
+                  </Link>
+                )}
+                {added && <span>{t.item.added(added)}</span>}
               </p>
             )}
 

@@ -300,9 +300,13 @@ export type Messages = {
     haveAccount: string
     howItWorks: string
     kickerDone: string
-    titleDone: string
+    titleDone: (item: string) => string
     bodyDone: string
-    openItem: string
+    yesOpen: (item: string) => string
+    notYet: string
+    savedTitle: string
+    finishSignup: string
+    signedUp: string
   }
   whatsNew: {
     button: string
@@ -588,16 +592,20 @@ const en: Messages = {
   },
   gate: {
     kicker: 'BEFORE YOU BUY',
-    title: 'FIRST TIME ON KAKOBUY?',
-    body: `Kakobuy buys the item in China and ships it to you. Create your account with our link first: new accounts get $${COUPON_VALUE}+ in coupons.`,
+    title: 'TWO STEPS TO GET THIS ITEM',
+    body: `First make a free Kakobuy account with our link: new accounts get $${COUPON_VALUE}+ in coupons. Then come back here and we’ll open your item.`,
     newHere: 'I’M NEW · CREATE MY ACCOUNT',
     newHereSub: `+ $${COUPON_VALUE}+ in coupons, then come back here`,
     haveAccount: 'I ALREADY HAVE AN ACCOUNT',
     howItWorks: 'HOW IT WORKS (VIDEO)',
     kickerDone: 'NEXT STEP',
-    titleDone: 'ACCOUNT READY?',
+    titleDone: (item) => `ACCOUNT MADE? OPEN YOUR ${item}`,
     bodyDone: 'Once you’ve signed up in the other tab, open the item: it’ll be waiting for you on Kakobuy.',
-    openItem: 'OPEN THE ITEM',
+    yesOpen: (item) => `YES, OPEN MY ${item}`,
+    notYet: 'NOT YET, FINISH SIGNUP',
+    savedTitle: 'YOUR ITEM IS STILL SAVED',
+    finishSignup: 'FINISH SIGNUP',
+    signedUp: 'I’VE SIGNED UP, OPEN IT',
   },
   whatsNew: {
     button: 'WHAT’S NEW',
@@ -899,16 +907,20 @@ const fr: Messages = {
   },
   gate: {
     kicker: 'AVANT D’ACHETER',
-    title: 'PREMIÈRE FOIS SUR KAKOBUY ?',
-    body: `Kakobuy achète l’article en Chine et te l’envoie. Crée d’abord ton compte avec notre lien : les nouveaux comptes reçoivent plus de ${COUPON_VALUE} $ de coupons.`,
+    title: 'DEUX ÉTAPES POUR AVOIR CET ARTICLE',
+    body: `Crée d’abord un compte Kakobuy gratuit avec notre lien : les nouveaux comptes reçoivent plus de ${COUPON_VALUE} $ de coupons. Reviens ensuite ici et on ouvrira ton article.`,
     newHere: 'JE SUIS NOUVEAU · CRÉER MON COMPTE',
     newHereSub: `+ ${COUPON_VALUE} $ de coupons, puis reviens ici`,
     haveAccount: 'J’AI DÉJÀ UN COMPTE',
     howItWorks: 'COMMENT ÇA MARCHE (VIDÉO)',
     kickerDone: 'ÉTAPE SUIVANTE',
-    titleDone: 'COMPTE CRÉÉ ?',
+    titleDone: (item) => `COMPTE CRÉÉ ? OUVRE TON ARTICLE : ${item}`,
     bodyDone: 'Une fois inscrit dans l’autre onglet, ouvre l’article : il t’attend sur Kakobuy.',
-    openItem: 'OUVRIR L’ARTICLE',
+    yesOpen: () => 'OUI, OUVRIR MON ARTICLE',
+    notYet: 'PAS ENCORE, FINIR L’INSCRIPTION',
+    savedTitle: 'TON ARTICLE EST TOUJOURS LÀ',
+    finishSignup: 'FINIR L’INSCRIPTION',
+    signedUp: 'JE SUIS INSCRIT, OUVRIR L’ARTICLE',
   },
   whatsNew: {
     button: 'NOUVEAUTÉS DU SITE',
@@ -1243,16 +1255,20 @@ const ru: Messages = {
   },
   gate: {
     kicker: 'ПЕРЕД ПОКУПКОЙ',
-    title: 'ВПЕРВЫЕ НА KAKOBUY?',
-    body: `Kakobuy выкупает товар в Китае и отправляет его тебе. Сначала создай аккаунт по нашей ссылке: новые аккаунты получают купоны на $${COUPON_VALUE}+.`,
+    title: 'ДВА ШАГА ДО ЭТОГО ТОВАРА',
+    body: `Сначала создай бесплатный аккаунт Kakobuy по нашей ссылке: новые аккаунты получают купоны на $${COUPON_VALUE}+. Потом вернись сюда, и мы откроем твой товар.`,
     newHere: 'Я НОВИЧОК · СОЗДАТЬ АККАУНТ',
     newHereSub: `+ купоны на $${COUPON_VALUE}+, потом вернись сюда`,
     haveAccount: 'У МЕНЯ УЖЕ ЕСТЬ АККАУНТ',
     howItWorks: 'КАК ЭТО РАБОТАЕТ (ВИДЕО)',
     kickerDone: 'СЛЕДУЮЩИЙ ШАГ',
-    titleDone: 'АККАУНТ ГОТОВ?',
+    titleDone: (item) => `АККАУНТ ГОТОВ? ОТКРОЙ СВОЙ ТОВАР: ${item}`,
     bodyDone: 'Когда зарегистрируешься в другой вкладке, открой товар: он будет ждать тебя на Kakobuy.',
-    openItem: 'ОТКРЫТЬ ТОВАР',
+    yesOpen: () => 'ДА, ОТКРЫТЬ МОЙ ТОВАР',
+    notYet: 'ЕЩЁ НЕТ, ЗАКОНЧИТЬ РЕГИСТРАЦИЮ',
+    savedTitle: 'ТВОЙ ТОВАР ВСЁ ЕЩЁ СОХРАНЁН',
+    finishSignup: 'ЗАКОНЧИТЬ РЕГИСТРАЦИЮ',
+    signedUp: 'АККАУНТ ГОТОВ, ОТКРЫТЬ ТОВАР',
   },
   whatsNew: {
     button: 'ЧТО НОВОГО',
@@ -1587,16 +1603,20 @@ const pl: Messages = {
   },
   gate: {
     kicker: 'ZANIM KUPISZ',
-    title: 'PIERWSZY RAZ NA KAKOBUY?',
-    body: `Kakobuy kupuje produkt w Chinach i wysyła go do ciebie. Najpierw załóż konto przez nasz link: nowe konta dostają kupony o wartości $${COUPON_VALUE}+.`,
+    title: 'DWA KROKI DO TEGO PRODUKTU',
+    body: `Najpierw załóż darmowe konto Kakobuy przez nasz link: nowe konta dostają kupony o wartości $${COUPON_VALUE}+. Potem wróć tutaj, a otworzymy twój produkt.`,
     newHere: 'JESTEM NOWY · ZAŁÓŻ KONTO',
     newHereSub: `+ kupony o wartości $${COUPON_VALUE}+, potem wróć tutaj`,
     haveAccount: 'MAM JUŻ KONTO',
     howItWorks: 'JAK TO DZIAŁA (WIDEO)',
     kickerDone: 'NASTĘPNY KROK',
-    titleDone: 'KONTO GOTOWE?',
+    titleDone: (item) => `KONTO GOTOWE? OTWÓRZ SWÓJ PRODUKT: ${item}`,
     bodyDone: 'Gdy zarejestrujesz się w drugiej karcie, otwórz produkt: będzie na ciebie czekał na Kakobuy.',
-    openItem: 'OTWÓRZ PRODUKT',
+    yesOpen: () => 'TAK, OTWÓRZ MÓJ PRODUKT',
+    notYet: 'JESZCZE NIE, DOKOŃCZ REJESTRACJĘ',
+    savedTitle: 'TWÓJ PRODUKT NADAL CZEKA',
+    finishSignup: 'DOKOŃCZ REJESTRACJĘ',
+    signedUp: 'MAM JUŻ KONTO, OTWÓRZ PRODUKT',
   },
   whatsNew: {
     button: 'CO NOWEGO',

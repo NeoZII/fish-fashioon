@@ -5,6 +5,7 @@ import { categoryFilters, type Product } from '@/lib/data'
 import type { FxRates } from '@/lib/money'
 import { setRates, useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
+import { sellerPicture } from '@/lib/seller-pictures'
 import { searchItems } from '@/lib/search'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useSortPrice } from '@/hooks/use-sort-price'
@@ -18,6 +19,7 @@ import { ProductGrid } from '@/components/product-grid'
 /** One seller's items, newest first. The page carries them itself, so it never downloads the full catalogue. */
 export function SellerView({ seller, items, rates }: { seller: string; items: Product[]; rates: FxRates | null }) {
   const goBack = useGoBack('/sellers')
+  const picture = sellerPicture(seller, 200)
   const t = useT()
   const [category, setCategory] = useState('ALL')
   const [query, setQuery] = useState('')
@@ -87,11 +89,17 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
         </div>
       }
     >
-      <div className="mb-8 flex items-end justify-between gap-4">
-        <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
-          {t.sellers.pageIntro(seller, items.length, top)}
-        </p>
-        <span className="shrink-0 font-mono text-xs tabular-nums text-primary">{t.common.items(shown.length)}</span>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4">
+          {picture && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={picture} alt="" width={80} height={80} className="size-20 shrink-0 rounded-md border border-border object-cover" />
+          )}
+          <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
+            {t.sellers.pageIntro(seller, items.length, top)}
+          </p>
+        </div>
+        <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-primary">{t.common.items(shown.length)}</span>
       </div>
       <ProductGrid
         items={shown}

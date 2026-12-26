@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import type { Product } from '@/lib/data'
 import { labelMatches } from '@/lib/search'
+import { sellerPicture } from '@/lib/seller-pictures'
 import { sellerPath, sellerSummaries, type SellerSummary } from '@/lib/sellers'
 import { ViewShell } from '@/components/view-shell'
 import { SearchBar } from '@/components/search-bar'
@@ -22,7 +23,7 @@ function speciality(t: Messages, s: SellerSummary): string {
   return (s.brand ? [s.brand, categories[0]] : categories).filter(Boolean).join(' · ')
 }
 
-/** Seller directory: every seller with a photo and what they do, linking to their page. */
+/** Seller directory: every seller with a picture and what they do, linking to their page. */
 export function Sellers({
   items,
   onBack,
@@ -88,9 +89,9 @@ export function Sellers({
                   prefetch={false}
                   className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-primary focus-visible:border-primary"
                 >
-                  <span className="relative block aspect-[4/5] overflow-hidden">
+                  <span className="relative block aspect-square overflow-hidden">
                     <ProductImage
-                      src={s.image}
+                      src={sellerPicture(s.name, 640) ?? s.image}
                       alt=""
                       loading={i < 4 ? 'eager' : 'lazy'}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -122,7 +123,12 @@ export function Sellers({
                   <li key={s.name} className="border-b border-border">
                     <Link href={sellerPath(s.name)} prefetch={false} className="group flex items-center gap-4 py-3">
                       <span className="relative block size-14 shrink-0 overflow-hidden rounded-sm bg-card">
-                        <ProductImage src={s.image} alt="" size={200} className="absolute inset-0 h-full w-full object-cover" />
+                        <ProductImage
+                          src={sellerPicture(s.name, 200) ?? s.image}
+                          alt=""
+                          size={200}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="font-display text-lg italic leading-none tracking-wide text-foreground [overflow-wrap:anywhere] group-hover:text-primary">

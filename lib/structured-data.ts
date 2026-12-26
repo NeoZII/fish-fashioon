@@ -103,3 +103,16 @@ export function brandJsonLd(brand: string, path: string, description: string, it
 export function sellerJsonLd(seller: string, path: string, description: string, items: Product[]) {
   return collectionJsonLd({ '@type': 'Organization', name: seller }, path, description, items)
 }
+
+/** Questions and answers of the FAQ page. */
+export function faqJsonLd(items: { q: string; a: string }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }
+}

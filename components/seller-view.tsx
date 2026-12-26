@@ -1,12 +1,12 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { categoryFilters, type Product } from '@/lib/data'
 import type { FxRates } from '@/lib/money'
 import { setRates, useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 import { searchItems } from '@/lib/search'
+import { useGoBack } from '@/hooks/use-go-back'
 import { useSortPrice } from '@/hooks/use-sort-price'
 import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
@@ -14,11 +14,10 @@ import { MobileFilters } from '@/components/mobile-filters'
 import { SearchBar } from '@/components/search-bar'
 import { SortPriceSelects } from '@/components/sort-price-selects'
 import { ProductGrid } from '@/components/product-grid'
-import { isLandingPage } from '@/components/landing-tracker'
 
 /** One seller's items, newest first. The page carries them itself, so it never downloads the full catalogue. */
 export function SellerView({ seller, items, rates }: { seller: string; items: Product[]; rates: FxRates | null }) {
-  const router = useRouter()
+  const goBack = useGoBack('/sellers')
   const t = useT()
   const [category, setCategory] = useState('ALL')
   const [query, setQuery] = useState('')
@@ -35,11 +34,6 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
     [items, query, category, apply],
   )
   const handleSearch = useCallback((value: string) => setQuery(value), [])
-
-  const goBack = () => {
-    if (isLandingPage()) router.push('/sellers')
-    else router.back()
-  }
 
   const top = categories.slice(1)
     .map((c) => ({ c, n: items.filter((i) => i.category === c).length }))

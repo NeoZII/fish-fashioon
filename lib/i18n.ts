@@ -183,6 +183,20 @@ export type Messages = {
     findSeller: string
     noMatch: (q: string) => string
   }
+  /** My Haul button and shortcut (the page's own texts are in lib/tools-text.ts). */
+  haul: {
+    title: string
+    add: string
+    added: string
+    addAria: (title: string) => string
+    removeAria: (title: string) => string
+    full: (max: number) => string
+    /** Links to the haul, shipping and FAQ pages. */
+    planCard: string
+    shippingCard: string
+    faqCard: string
+    addFavourites: string
+  }
   sort: {
     sort: string
     price: string
@@ -470,6 +484,18 @@ const en: Messages = {
     findBrand: 'Find a brand…',
     findSeller: 'Find a seller…',
     noMatch: (q) => `No matches for “${q}”.`,
+  },
+  haul: {
+    title: 'MY HAUL',
+    add: 'ADD TO HAUL',
+    added: 'IN MY HAUL',
+    addAria: (x) => `Add ${x} to My Haul`,
+    removeAria: (x) => `Remove ${x} from My Haul`,
+    full: (n) => `My Haul is full (${n} items)`,
+    planCard: 'Plan a whole haul',
+    shippingCard: 'What will shipping cost?',
+    faqCard: 'Questions and answers',
+    addFavourites: 'ADD ALL TO MY HAUL',
   },
   sort: {
     sort: 'SORT',
@@ -803,6 +829,18 @@ const fr: Messages = {
     findBrand: 'Chercher une marque…',
     findSeller: 'Chercher un vendeur…',
     noMatch: (q) => `Aucun résultat pour « ${q} ».`,
+  },
+  haul: {
+    title: 'MON HAUL',
+    add: 'AJOUTER AU HAUL',
+    added: 'DANS MON HAUL',
+    addAria: (x) => `Ajouter ${x} à Mon Haul`,
+    removeAria: (x) => `Retirer ${x} de Mon Haul`,
+    full: (n) => `Mon Haul est plein (${n} articles)`,
+    planCard: 'Préparer tout un haul',
+    shippingCard: 'Combien coûtera la livraison ?',
+    faqCard: 'Questions et réponses',
+    addFavourites: 'TOUT AJOUTER À MON HAUL',
   },
   sort: {
     sort: 'TRI',
@@ -1170,6 +1208,18 @@ const ru: Messages = {
     findSeller: 'Найти продавца…',
     noMatch: (q) => `Ничего не найдено по запросу «${q}».`,
   },
+  haul: {
+    title: 'МОЙ ЗАКАЗ',
+    add: 'В ЗАКАЗ',
+    added: 'В ЗАКАЗЕ',
+    addAria: (x) => `Добавить в заказ: ${x}`,
+    removeAria: (x) => `Убрать из заказа: ${x}`,
+    full: (n) => `Заказ заполнен (${n} товаров)`,
+    planCard: 'Собрать большой заказ',
+    shippingCard: 'Сколько будет стоить доставка?',
+    faqCard: 'Вопросы и ответы',
+    addFavourites: 'ДОБАВИТЬ ВСЁ В ЗАКАЗ',
+  },
   sort: {
     sort: 'СОРТИРОВКА',
     price: 'ЦЕНА',
@@ -1535,6 +1585,18 @@ const pl: Messages = {
     findBrand: 'Szukaj marki…',
     findSeller: 'Szukaj sprzedawcy…',
     noMatch: (q) => `Brak wyników dla „${q}”.`,
+  },
+  haul: {
+    title: 'MÓJ HAUL',
+    add: 'DODAJ DO HAULA',
+    added: 'W HAULU',
+    addAria: (x) => `Dodaj do haula: ${x}`,
+    removeAria: (x) => `Usuń z haula: ${x}`,
+    full: (n) => `Haul jest pełny (${n} produktów)`,
+    planCard: 'Zaplanuj cały haul',
+    shippingCard: 'Ile będzie kosztować wysyłka?',
+    faqCard: 'Pytania i odpowiedzi',
+    addFavourites: 'DODAJ WSZYSTKO DO HAULA',
   },
   sort: {
     sort: 'SORTUJ',

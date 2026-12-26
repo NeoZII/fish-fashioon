@@ -20,6 +20,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === '/' ? 1 : 0.8,
   }))
 
+  const tools: MetadataRoute.Sitemap = ['/faq', '/shipping'].map((path) => ({
+    url: `${SITE_URL}${path}`,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }))
+
   let items: MetadataRoute.Sitemap = []
   let brands: MetadataRoute.Sitemap = []
   let sellers: MetadataRoute.Sitemap = []
@@ -56,5 +62,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Sheet unavailable: still serve the section URLs.
   }
 
-  return [...sections, ...brands, ...sellers, ...weeks, ...items]
+  return [...sections, ...tools, ...brands, ...sellers, ...weeks, ...items]
 }

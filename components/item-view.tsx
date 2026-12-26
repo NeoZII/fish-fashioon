@@ -17,6 +17,8 @@ import { ProductImage } from '@/components/product-image'
 import { ShareButton } from '@/components/share-button'
 import { isLandingPage } from '@/components/landing-tracker'
 import { FavouriteButton } from '@/components/favourite-button'
+import { HaulButton } from '@/components/haul-button'
+import { HaulPill } from '@/components/haul-pill'
 import { FavouritesLink } from '@/components/favourites-link'
 import { PrefsSwitch } from '@/components/prefs-switch'
 
@@ -175,6 +177,7 @@ export function ItemView({
                 <ArrowUpRight className="size-4" />
               </a>
               <FavouriteButton itemKey={item.key} title={item.title} variant="large" />
+              <HaulButton itemKey={item.key} title={item.title} variant="large" />
               <ShareButton url={shareUrl} title={item.title} text={shareText} previewImage={`${itemPath(item)}/opengraph-image`} />
             </div>
 
@@ -228,6 +231,8 @@ export function ItemView({
           </section>
         )}
       </main>
+
+      <HaulPill raised />
 
       {/* phones: price + BUY always within thumb reach */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden">

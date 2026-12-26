@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
+import { HaulPill } from '@/components/haul-pill'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ export function ViewShell({
   sharePreview,
   instant = false,
   backLabel,
+  hideHaul = false,
 }: {
   /** Menu position (e.g. "02"); accepted for compatibility, not rendered. */
   index?: string
@@ -48,6 +50,8 @@ export function ViewShell({
   instant?: boolean
   /** Text of the back button (default: MENU). */
   backLabel?: string
+  /** On My Haul itself: no floating shortcut, and no Share (the list is per-browser). */
+  hideHaul?: boolean
 }) {
   const t = useT()
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
@@ -71,7 +75,7 @@ export function ViewShell({
             <PrefsSwitch />
             {/* Favourites are per-browser, so that page has no shortcut or share. */}
             {!hideFavouritesLink && <FavouritesLink />}
-            {!hideFavouritesLink && (
+            {!hideFavouritesLink && !hideHaul && (
               <ShareButton
                 url={shareUrl}
                 title={shareTitle ?? `${title} · Fashion Sea`}
@@ -109,6 +113,7 @@ export function ViewShell({
       >
         {children}
       </motion.main>
+      {!hideHaul && <HaulPill />}
     </div>
   )
 }

@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import Link from 'next/link'
 import { ViewShell } from '@/components/view-shell'
 import { onSignupClick, SIGNUP_URL } from '@/lib/buy-gate'
 import { HowToBuyVideo } from '@/components/how-to-buy-video'
@@ -76,6 +77,24 @@ export function Manifesto({ onBack }: { onBack: () => void }) {
         ))}
       </div>
       </div>
+
+      <nav className="mt-14 grid gap-3 sm:grid-cols-3" aria-label={t.section.manifesto}>
+        {[
+          { href: '/shipping', label: t.haul.shippingCard },
+          { href: '/haul', label: t.haul.planCard },
+          { href: '/faq', label: t.haul.faqCard },
+        ].map((c) => (
+          <Link
+            key={c.href}
+            href={c.href}
+            prefetch={false}
+            className="group flex min-h-[72px] items-center justify-between gap-4 border border-border bg-card px-5 py-4 font-display text-xl italic leading-tight tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            {c.label}
+            <ArrowRight className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
+        ))}
+      </nav>
     </ViewShell>
   )
 }

@@ -23,6 +23,19 @@ async function readRanking(): Promise<Ranking> {
 const cachedRanking = unstable_cache(readRanking, ['trending-ranking-v1'], { revalidate: RANKING_REVALIDATE })
 
 /**
+ * The shared copy only, for pages built ahead of time: null when there is none
+ * yet. Never asks the database outside the cache, so it can't slow a page down
+ * or add database commands.
+ */
+export async function getSharedRanking(): Promise<Ranking | null> {
+  try {
+    return await cachedRanking()
+  } catch {
+    return null
+  }
+}
+
+/**
  * Most-tapped items of the last 7 days, best first: the shared copy, else one
  * more try, else the last ranking this instance saw. Throws only if there has
  * never been a good read to fall back on.

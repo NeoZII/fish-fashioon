@@ -23,9 +23,9 @@ const ACCENT = {
     button: 'bg-primary text-primary-foreground hover:bg-foreground hover:text-background',
   },
   secondary: {
-    tag: 'bg-secondary text-secondary-foreground',
+    tag: 'bg-secondary-fill text-secondary-foreground',
     price: 'text-secondary',
-    button: 'bg-secondary text-secondary-foreground hover:bg-foreground hover:text-background',
+    button: 'bg-secondary-fill text-secondary-foreground hover:bg-foreground hover:text-background',
   },
   fav: {
     tag: 'bg-fav text-fav-foreground',
@@ -135,6 +135,7 @@ export function ProductGrid({
   emptyMessage,
   instant = false,
   lead,
+  cardHeading = 'h2',
 }: {
   items: Product[]
   accent?: Accent
@@ -152,6 +153,8 @@ export function ProductGrid({
    * button mixes them in with the rest.
    */
   lead?: Product[]
+  /** Heading level of the item names: h3 where the grid sits under its own h2. */
+  cardHeading?: 'h2' | 'h3'
 }) {
   const t = useT()
   const formatPrice = usePriceFormatter()
@@ -219,7 +222,7 @@ export function ProductGrid({
             type="button"
             onClick={handleShuffle}
             aria-label={t.grid.shuffleAria}
-            className="group relative flex items-center gap-2.5 skew-x-[-8deg] overflow-hidden bg-secondary px-6 py-3 font-mono text-xs font-bold tracking-[0.3em] text-secondary-foreground transition-all duration-300 hover:shadow-[0_0_28px_-4px_var(--color-secondary)] active:scale-95"
+            className="group relative flex items-center gap-2.5 skew-x-[-8deg] overflow-hidden bg-secondary-fill px-6 py-3 font-mono text-xs font-bold tracking-[0.3em] text-secondary-foreground transition-all duration-300 hover:shadow-[0_0_28px_-4px_var(--color-secondary)] active:scale-95"
           >
             {/* sheen swipe on hover */}
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
@@ -242,6 +245,7 @@ export function ProductGrid({
             product={item}
             index={i % BATCH_SIZE}
             instant={instant && i < BATCH_SIZE}
+            Heading={cardHeading}
             accent={accent}
             t={t}
             price={formatPrice(item.price)}
@@ -305,6 +309,7 @@ function ProductCard({
   price,
   trendingRank,
   instant,
+  Heading,
   onReport,
 }: {
   product: Product
@@ -315,6 +320,7 @@ function ProductCard({
   /** 1-based rank in Trending (shown as a flame badge for the top ones). */
   trendingRank?: number
   instant: boolean
+  Heading: 'h2' | 'h3'
   onReport: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -404,11 +410,11 @@ function ProductCard({
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
             {product.label || product.brand}
           </span>
-          <h3 className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
+          <Heading className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
             <Link href={itemPath(product)} prefetch={false} className="hover:text-primary">
               {product.title}
             </Link>
-          </h3>
+          </Heading>
           {/* Phones/small tablets: price line, then a full-width BUY (prices in €
               and longer BUY labels don't fit side by side in a half-width card). */}
           <div className="mt-auto flex flex-col gap-2.5 pt-3 md:flex-row md:items-end md:justify-between md:gap-2">

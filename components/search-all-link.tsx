@@ -3,7 +3,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useT } from '@/lib/prefs'
 
-/** Under a search on Latest Drops or Trending: run the same search on every item. */
+/** Under a search on Sellers: run the same search on every item. */
 export function SearchAllLink({ query, onSearchAll }: { query: string; onSearchAll: (query: string) => void }) {
   const t = useT()
   if (!query) return null

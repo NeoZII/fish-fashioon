@@ -105,6 +105,10 @@ export function HaulView() {
             <p className="font-mono text-sm tracking-[0.25em] text-muted-foreground" role="status">
               {t.common.loading}
             </p>
+          ) : haul.length && !globalItems.length ? (
+            <p className="max-w-md font-mono text-sm leading-relaxed text-foreground" role="alert">
+              {x.loadFailed}
+            </p>
           ) : (
             <>
               <ShoppingBag className="size-10 text-primary" aria-hidden />

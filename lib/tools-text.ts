@@ -13,6 +13,8 @@ type ToolsText = {
     title: string
     intro: string
     empty: string
+    /** Items are saved, but the catalogue didn't load. */
+    loadFailed: string
     emptyHow: string
     fromFavourites: (n: number) => string
     browse: string
@@ -64,6 +66,7 @@ const en: ToolsText = {
     title: 'MY HAUL',
     intro: 'Everything you plan to order together, with the total and a shipping estimate. Saved in this browser.',
     empty: 'YOUR HAUL IS EMPTY',
+    loadFailed: 'Your items are saved, but the site couldn’t load them. Refresh the page to try again.',
     emptyHow: 'Tap the bag on any item to add it here.',
     fromFavourites: (n) => `ADD MY ${n} ${n === 1 ? 'FAVOURITE' : 'FAVOURITES'}`,
     browse: 'BROWSE ALL ITEMS',
@@ -151,6 +154,7 @@ const fr: ToolsText = {
     title: 'MON HAUL',
     intro: 'Tout ce que tu veux commander ensemble, avec le total et une estimation de la livraison. Enregistré dans ce navigateur.',
     empty: 'TON HAUL EST VIDE',
+    loadFailed: 'Tes articles sont bien enregistrés, mais le site n’a pas pu les charger. Actualise la page pour réessayer.',
     emptyHow: 'Touche le sac sur un article pour l’ajouter ici.',
     fromFavourites: (n) => (n === 1 ? 'AJOUTER MON FAVORI' : `AJOUTER MES ${n} FAVORIS`),
     browse: 'VOIR TOUS LES ARTICLES',
@@ -238,6 +242,7 @@ const ru: ToolsText = {
     title: 'МОЙ ЗАКАЗ',
     intro: 'Всё, что ты хочешь заказать вместе, с суммой и примерной доставкой. Хранится в этом браузере.',
     empty: 'ЗДЕСЬ ПОКА ПУСТО',
+    loadFailed: 'Товары сохранены, но сайт не смог их загрузить. Обнови страницу, чтобы попробовать ещё раз.',
     emptyHow: 'Нажми на сумку на любом товаре, чтобы добавить его сюда.',
     fromFavourites: (n) => `ДОБАВИТЬ ИЗБРАННОЕ (${n})`,
     browse: 'СМОТРЕТЬ ВСЕ ТОВАРЫ',
@@ -325,6 +330,7 @@ const pl: ToolsText = {
     title: 'MÓJ HAUL',
     intro: 'Wszystko, co chcesz zamówić razem, z sumą i szacunkiem wysyłki. Zapisane w tej przeglądarce.',
     empty: 'TWÓJ HAUL JEST PUSTY',
+    loadFailed: 'Twoje produkty są zapisane, ale strona nie mogła ich wczytać. Odśwież stronę, aby spróbować ponownie.',
     emptyHow: 'Dotknij torby na produkcie, aby dodać go tutaj.',
     fromFavourites: (n) => `DODAJ ULUBIONE (${n})`,
     browse: 'ZOBACZ WSZYSTKO',

@@ -2,31 +2,25 @@
 
 import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { categoryFilters, brandFilters, inBrand, recentItems, type Product } from '@/lib/data'
 import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
 import { GridSkeleton, ProductGrid } from '@/components/product-grid'
-import { SearchBar } from '@/components/search-bar'
-import { SearchAllLink } from '@/components/search-all-link'
 import { SortPriceSelects } from '@/components/sort-price-selects'
 import { useSortPrice } from '@/hooks/use-sort-price'
-import { searchItems } from '@/lib/search'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
 
 export function LatestDrops({
   items,
   onBack,
-  onSearchAll,
   loading = false,
   starter = [],
 }: {
   items: Product[]
   onBack: () => void
-  /** Continue a search in All Items. */
-  onSearchAll: (query: string) => void
   /** Catalogue still downloading: the grid is a placeholder. */
   loading?: boolean
   /** Newest finds from the server, shown until the catalogue lands (see app/[section]/page.tsx). */
@@ -34,7 +28,6 @@ export function LatestDrops({
 }) {
   const [category, setCategory] = useState<string>('ALL')
   const [brand, setBrand] = useState<string>('ALL')
-  const [query, setQuery] = useState('')
   const t = useT()
   const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: t.sort.newest, newest: false })
   const catLabel = (c: string) => categoryLabel(t, c)
@@ -46,15 +39,13 @@ export function LatestDrops({
   const brands = useMemo(() => brandFilters(recent), [recent])
   const categories = useMemo(() => categoryFilters(recent), [recent])
 
-  // Search first (its index is cached per list), then the filters, then the sort order.
+  // The filters first, then the price range and sort order.
   const latest = useMemo(() => {
-    const matches = searchItems(recent, query).filter(
+    const matches = recent.filter(
       (i) => (category === 'ALL' || i.category === category) && inBrand(i, brand),
     )
     return apply(matches)
-  }, [recent, category, brand, query, apply])
-
-  const handleSearch = useCallback((value: string) => setQuery(value), [])
+  }, [recent, category, brand, apply])
 
   // The first products are in the HTML: show them at once, without entrance animations.
   const early = loading && starter.length > 0
@@ -69,12 +60,7 @@ export function LatestDrops({
       onBack={onBack}
       toolbar={
         <div className="flex flex-col divide-y divide-border">
-          <div className="md:flex md:items-center">
-            <div className="flex-1">
-              <SearchBar onChange={handleSearch} accent="primary" placeholder={t.common.searchPlaceholder} />
-            </div>
-            <SortPriceSelects groups={sortGroups} accent="primary" />
-          </div>
+          <SortPriceSelects groups={sortGroups} accent="primary" alone />
           <div className="hidden flex-col divide-y divide-border md:flex">
             <FilterBar
               label={t.common.category}
@@ -139,7 +125,6 @@ export function LatestDrops({
           </span>
         </div>
       </div>
-      <SearchAllLink query={query} onSearchAll={onSearchAll} />
       {loading && !early ? (
         <GridSkeleton />
       ) : (
@@ -148,7 +133,7 @@ export function LatestDrops({
           accent="primary"
           shuffleItems={false}
           instant={early}
-          emptyMessage={query ? t.common.noItemsFound : t.common.emptyDrawer}
+          emptyMessage={t.common.emptyDrawer}
         />
       )}
     </ViewShell>

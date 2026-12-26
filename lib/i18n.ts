@@ -208,7 +208,7 @@ export type Messages = {
     high: string
     anyPrice: string
     under: (amount: string) => string
-    /** Runs a Latest Drops / Trending search on the whole catalogue. */
+    /** Continues a Sellers search in All Items. */
     searchAll: (query: string) => string
   }
   item: {

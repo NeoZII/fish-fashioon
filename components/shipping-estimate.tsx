@@ -26,7 +26,8 @@ export function useShipCountry(): [string, (country: string) => void] {
     } catch {
       // storage blocked
     }
-    const regions = navigator.languages.map((l) => l.split('-').pop()?.toUpperCase() ?? '')
+    // "fr-BE" → BE, "de" → DE. Catalan ("ca") is not Canada.
+    const regions = navigator.languages.map((l) => (l === 'ca' ? 'ES' : (l.split('-').pop() ?? '').toUpperCase()))
     const found = [saved ?? '', ...regions].find((c) => SHIPPING_COUNTRIES.includes(c))
     if (found) setCountry(found)
   }, [])

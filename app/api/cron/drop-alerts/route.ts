@@ -39,7 +39,11 @@ export async function GET(req: Request) {
   if (dry || !webhook) return Response.json({ ok: true, dry: true, day, items: items.length, post })
 
   const claimId = `discord-drops:${day}`
-  if (!(await claimOnce(claimId, 3 * 24 * 3600))) {
+  const claimed = await claimOnce(claimId, 3 * 24 * 3600).catch((err) => {
+    console.log('[drop-alerts] database refused:', err)
+    return false
+  })
+  if (!claimed) {
     return Response.json({ ok: false, reason: 'already posted today (or the database is not connected)' })
   }
   try {
@@ -52,7 +56,7 @@ export async function GET(req: Request) {
     if (!res.ok) throw new Error(`Discord answered ${res.status}: ${(await res.text()).slice(0, 200)}`)
     return Response.json({ ok: true, day, items: items.length })
   } catch (err) {
-    await releaseOnce(claimId) // let the next call retry
+    await releaseOnce(claimId).catch(() => {}) // let the next call retry
     console.log('[drop-alerts] failed:', err)
     return Response.json({ ok: false, reason: 'Discord did not accept the post (see the logs)' }, { status: 502 })
   }

@@ -81,7 +81,7 @@ export function Experience({
     }, 980)
   }, [])
 
-  // A search carried from Latest Drops or Trending into All Items.
+  // A search carried from Sellers into All Items.
   const [archiveQuery, setArchiveQuery] = useState('')
   const navigate = useCallback(
     (target: ViewId) => {
@@ -185,7 +185,6 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
-            onSearchAll={searchAll}
             starter={initialView === 'drops' ? starter : undefined}
           />
         )}
@@ -194,7 +193,6 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
-            onSearchAll={searchAll}
             starter={initialView === 'trending' ? starter : undefined}
           />
         )}

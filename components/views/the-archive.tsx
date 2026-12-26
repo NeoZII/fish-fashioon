@@ -40,7 +40,7 @@ export function TheArchive({
   starter?: Product[]
   /** The intro's numbers from the server, used with `starter`. */
   starterInfo?: BrandInfo
-  /** Search carried over from Latest Drops or Trending. */
+  /** Search carried over from Sellers. */
   initialQuery?: string
 }) {
   const [category, setCategory] = useState<string>('ALL')

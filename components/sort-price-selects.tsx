@@ -3,11 +3,19 @@
 import { ChevronDown } from 'lucide-react'
 import type { FilterGroup } from '@/components/mobile-filters'
 
-/** Desktop: one compact dropdown per group, next to the search box. */
-export function SortPriceSelects({ groups, accent = 'primary' }: { groups: FilterGroup[]; accent?: 'primary' | 'secondary' }) {
+/** Desktop: one compact dropdown per group, next to the search box or in a row of their own (`alone`). */
+export function SortPriceSelects({
+  groups,
+  accent = 'primary',
+  alone = false,
+}: {
+  groups: FilterGroup[]
+  accent?: 'primary' | 'secondary'
+  alone?: boolean
+}) {
   const activeClass = accent === 'primary' ? 'border-primary text-primary' : 'border-secondary text-secondary'
   return (
-    <div className="hidden shrink-0 items-center gap-3 py-2 pr-10 md:flex">
+    <div className={`hidden shrink-0 items-center gap-3 py-2 pr-10 md:flex ${alone ? 'pl-10' : ''}`}>
       {groups.map((g) => (
         <label
           key={g.id}

@@ -260,7 +260,7 @@ export function BuyGate() {
         <aside
           aria-labelledby="signup-reminder-title"
           className={`fixed inset-x-3 z-[75] border-2 border-primary bg-card p-3 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300 sm:left-auto sm:right-6 sm:w-[380px] ${
-            onItemPage ? 'bottom-24 md:bottom-6' : 'bottom-3 sm:bottom-6'
+            onItemPage ? 'bottom-24 md:bottom-6' : 'bottom-[72px] md:bottom-6'
           }`}
         >
           <h2

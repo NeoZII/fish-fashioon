@@ -269,7 +269,7 @@ export function ProductGrid({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4"
+            className="fixed inset-x-0 bottom-20 z-[60] md:bottom-6 flex justify-center px-4"
             role="status"
             aria-live="polite"
           >

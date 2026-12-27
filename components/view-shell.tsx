@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
+import { QuickBar } from '@/components/quick-bar'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
@@ -70,7 +71,12 @@ export function ViewShell({
           <div className="flex items-center gap-2">
             <PrefsSwitch />
             {/* Favourites are per-browser, so that page has no shortcut or share. */}
-            {!hideFavouritesLink && <FavouritesLink />}
+            {!hideFavouritesLink && (
+              // Phones have it in the bottom bar.
+              <span className="hidden md:block">
+                <FavouritesLink />
+              </span>
+            )}
             {!hideFavouritesLink && (
               <ShareButton
                 url={shareUrl}
@@ -105,10 +111,11 @@ export function ViewShell({
         initial={instant ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15 }}
-        className="relative z-10 px-4 pb-24 pt-5 md:px-10 md:pt-8"
+        className="relative z-10 px-4 pb-28 pt-5 md:px-10 md:pb-24 md:pt-8"
       >
         {children}
       </motion.main>
+      <QuickBar />
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUpRight, Bell, Gift, ImageIcon, Sparkles, Vote } from '
 import { ViewShell } from '@/components/view-shell'
 import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
-import { useWishlistEvent, WISHLIST_TILE_ID } from '@/lib/wishlist-event'
+import { useWishlistEvent } from '@/lib/wishlist-event'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
@@ -32,7 +32,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
       <div className="mb-16 grid max-w-4xl gap-4 sm:grid-cols-2">
         {wishlistOn && (
           <motion.a
-            id={WISHLIST_TILE_ID}
+            data-wishlist-event=""
             href={DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"

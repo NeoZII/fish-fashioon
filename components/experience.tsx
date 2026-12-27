@@ -37,7 +37,7 @@ export function Experience({
   initialView?: ViewId
   /** Brand pre-selected in All Items (brand pages). */
   initialBrand?: string
-  /** First products of `initialView`, already in the page's HTML: shown until the catalogue lands. */
+  /** First products of `initialView`, already in the page's HTML: shown until the catalogue lands. The menu's are its phone photos. */
   starter?: Product[]
   /** Item count (and a brand's top categories), for the intro shown with `starter`. */
   starterInfo?: BrandInfo
@@ -178,7 +178,13 @@ export function Experience({
       <TransitionCurtain show={curtain} />
       <div key={view}>
         {view === 'menu' && (
-          <P3Menu onNavigate={navigate} items={globalItems} onWhatsNew={openGuide} whatsNewUnseen={guideUnseen} />
+          <P3Menu
+            onNavigate={navigate}
+            items={globalItems}
+            photos={initialView === 'menu' ? starter : undefined}
+            onWhatsNew={openGuide}
+            whatsNewUnseen={guideUnseen}
+          />
         )}
         {view === 'drops' && (
           <LatestDrops

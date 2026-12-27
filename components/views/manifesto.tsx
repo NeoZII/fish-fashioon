@@ -78,11 +78,10 @@ export function Manifesto({ onBack }: { onBack: () => void }) {
       </div>
       </div>
 
-      <nav className="mt-14 grid gap-3 sm:grid-cols-3" aria-label={t.section.manifesto}>
+      <nav className="mt-14 grid gap-3 sm:grid-cols-2" aria-label={t.section.manifesto}>
         {[
-          { href: '/shipping', label: t.haul.shippingCard },
-          { href: '/haul', label: t.haul.planCard },
-          { href: '/faq', label: t.haul.faqCard },
+          { href: '/shipping', label: t.tools.shippingCard },
+          { href: '/faq', label: t.tools.faqCard },
         ].map((c) => (
           <Link
             key={c.href}

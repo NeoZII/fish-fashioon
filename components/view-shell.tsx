@@ -5,7 +5,6 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
-import { HaulPill } from '@/components/haul-pill'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
@@ -23,7 +22,6 @@ export function ViewShell({
   sharePreview,
   instant = false,
   backLabel,
-  hideHaul = false,
 }: {
   /** Menu position (e.g. "02"); accepted for compatibility, not rendered. */
   index?: string
@@ -50,8 +48,6 @@ export function ViewShell({
   instant?: boolean
   /** Text of the back button (default: MENU). */
   backLabel?: string
-  /** On My Haul itself: no floating shortcut, and no Share (the list is per-browser). */
-  hideHaul?: boolean
 }) {
   const t = useT()
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
@@ -75,7 +71,7 @@ export function ViewShell({
             <PrefsSwitch />
             {/* Favourites are per-browser, so that page has no shortcut or share. */}
             {!hideFavouritesLink && <FavouritesLink />}
-            {!hideFavouritesLink && !hideHaul && (
+            {!hideFavouritesLink && (
               <ShareButton
                 url={shareUrl}
                 title={shareTitle ?? `${title} · Fashion Sea`}
@@ -90,7 +86,7 @@ export function ViewShell({
       </div>
 
       {/* big tilted title */}
-      <div className="relative overflow-hidden px-4 pb-2 pt-10 md:px-10 md:pt-16">
+      <div className="relative overflow-hidden px-4 pb-2 pt-6 md:px-10 md:pt-16">
         <motion.h1
           initial={instant ? false : { opacity: 0, x: -60, skewX: -8 }}
           animate={{ opacity: 1, x: 0, skewX: -6 }}
@@ -109,11 +105,10 @@ export function ViewShell({
         initial={instant ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15 }}
-        className="relative z-10 px-4 pb-24 pt-8 md:px-10"
+        className="relative z-10 px-4 pb-24 pt-5 md:px-10 md:pt-8"
       >
         {children}
       </motion.main>
-      {!hideHaul && <HaulPill />}
     </div>
   )
 }

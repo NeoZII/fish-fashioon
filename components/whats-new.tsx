@@ -42,7 +42,6 @@ const ICONS: Record<WhatsNewCard, LucideIcon> = {
   trending: Flame,
   weekly: CalendarDays,
   sellers: Store,
-  haul: ShoppingBag,
   shipping: Truck,
   sort: ArrowDownUp,
   faq: HelpCircle,

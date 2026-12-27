@@ -116,8 +116,8 @@ export function TheArchive({
       accent="secondary"
       onBack={onBack}
       toolbar={
-        <div className="flex flex-col divide-y divide-border">
-          <div className="md:flex md:items-center">
+        <div className="flex flex-wrap items-center md:block md:divide-y md:divide-border">
+          <div className="min-w-0 flex-1 md:flex md:items-center">
             <div className="flex-1">
               <SearchBar
                 onChange={handleSearch}
@@ -155,6 +155,7 @@ export function TheArchive({
             />
           </div>
           <MobileFilters
+            besideSearch
             accent="secondary"
             resultCount={filtered.length}
             groups={[
@@ -190,7 +191,7 @@ export function TheArchive({
         </div>
       }
     >
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
           {loading && !early ? (
             <span className="block h-4 w-72 max-w-full animate-pulse rounded bg-muted" aria-hidden />

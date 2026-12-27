@@ -182,6 +182,11 @@ export function categoryGrams(category: string): number {
   return CATEGORY_GRAMS[category] ?? OTHER_GRAMS
 }
 
+/** Whether we have a weight for this category (an address can hold anything). */
+export function hasCategoryWeight(category: string): boolean {
+  return Object.hasOwn(CATEGORY_GRAMS, category)
+}
+
 /** Estimated parcel weight for some items, packaging included. */
 export function parcelGrams(items: { category: Product['category']; quantity: number }[]): number {
   return Math.round(items.reduce((sum, i) => sum + categoryGrams(i.category) * i.quantity, 0) * PACKAGING)

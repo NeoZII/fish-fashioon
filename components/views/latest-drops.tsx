@@ -105,11 +105,11 @@ export function LatestDrops({
         </div>
       }
     >
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-8">
         <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">
           {t.drops.intro}
         </p>
-        <div className="flex shrink-0 flex-col items-end gap-3">
+        <div className="flex w-full shrink-0 items-center justify-between gap-3 md:w-auto md:flex-col md:items-end">
           <Link
             href="/week"
             className="flex min-h-[40px] items-center gap-2 border border-border px-3 font-mono text-[10px] font-bold tracking-[0.2em] text-foreground hover:border-primary hover:text-primary"

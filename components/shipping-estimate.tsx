@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatMoney, localeFor } from '@/lib/money'
 import { usePrefs } from '@/lib/prefs'
 import {
@@ -53,12 +53,15 @@ export function ShippingEstimate({
   onCountry,
   grams,
   onGrams,
+  children,
 }: {
   country: string
   onCountry: (country: string) => void
   /** Parcel weight, already clamped (clampWeight). */
   grams: number
   onGrams: (grams: number) => void
+  /** Shown between the country and the weight. */
+  children?: ReactNode
 }) {
   const { lang, currency, rates } = usePrefs()
   const x = useToolsText()
@@ -93,6 +96,8 @@ export function ShippingEstimate({
           ))}
         </select>
       </label>
+
+      {children}
 
       <label className="flex flex-col gap-2 font-mono text-[11px] font-bold tracking-[0.2em] text-muted-foreground">
         <span className="flex items-baseline justify-between">

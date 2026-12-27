@@ -6,7 +6,7 @@ export const revalidate = 21600
 
 export const metadata = toolMetadata(
   '/shipping',
-  'Kakobuy Shipping Cost',
+  'Kakobuy Shipping Estimate',
   'Estimate Kakobuy shipping by country and weight: price and delivery time per line for the US, UK, Europe, Canada and Australia.',
 )
 

@@ -57,7 +57,6 @@ type Step = { title: string; body: string }
 
 export type WhatsNewCard =
   | 'sellers'
-  | 'haul'
   | 'shipping'
   | 'sort'
   | 'faq'
@@ -188,19 +187,12 @@ export type Messages = {
     findSeller: string
     noMatch: (q: string) => string
   }
-  /** My Haul button and shortcut (the page's own texts are in lib/tools-text.ts). */
-  haul: {
-    title: string
-    add: string
-    added: string
-    addAria: (title: string) => string
-    removeAria: (title: string) => string
-    full: (max: number) => string
-    /** Links to the haul, shipping and FAQ pages. */
-    planCard: string
+  /** Links to the shipping estimate and the FAQ. */
+  tools: {
     shippingCard: string
     faqCard: string
-    addFavourites: string
+    /** On an item page: opens the estimate for that kind of item. */
+    estimate: string
   }
   sort: {
     sort: string
@@ -490,17 +482,10 @@ const en: Messages = {
     findSeller: 'Find a seller…',
     noMatch: (q) => `No matches for “${q}”.`,
   },
-  haul: {
-    title: 'MY HAUL',
-    add: 'ADD TO HAUL',
-    added: 'IN MY HAUL',
-    addAria: (x) => `Add ${x} to My Haul`,
-    removeAria: (x) => `Remove ${x} from My Haul`,
-    full: (n) => `My Haul is full (${n} items)`,
-    planCard: 'Plan a whole haul',
+  tools: {
     shippingCard: 'What will shipping cost?',
     faqCard: 'Questions and answers',
-    addFavourites: 'ADD ALL TO MY HAUL',
+    estimate: 'SHIPPING ESTIMATE',
   },
   sort: {
     sort: 'SORT',
@@ -689,8 +674,7 @@ const en: Messages = {
     open: 'OPEN',
     cards: {
       sellers: { title: 'SELLER PAGES', body: 'Every seller now has a picture and a page with all their finds.' },
-      haul: { title: 'MY HAUL', body: 'Tap the bag on the items you want. See the total with shipping, then open them on Kakobuy one by one.' },
-      shipping: { title: 'SHIPPING COST', body: 'Pick your country and weight to see what your parcel will cost.' },
+      shipping: { title: 'SHIPPING ESTIMATE', body: 'Tap what you’re ordering, pick your country and see what the parcel will cost.' },
       sort: { title: 'SORT BY PRICE', body: 'Lowest or highest first, or only the price range you want.' },
       faq: { title: 'QUESTIONS AND ANSWERS', body: 'Ordering, shipping and returns, answered in one place.' },
       find: { title: 'FIND A PIECE', body: 'Latest Drops shows the week’s new finds. All Items has everything, with search and filters.' },
@@ -840,17 +824,10 @@ const fr: Messages = {
     findSeller: 'Chercher un vendeur…',
     noMatch: (q) => `Aucun résultat pour « ${q} ».`,
   },
-  haul: {
-    title: 'MON HAUL',
-    add: 'AJOUTER AU HAUL',
-    added: 'DANS MON HAUL',
-    addAria: (x) => `Ajouter ${x} à Mon Haul`,
-    removeAria: (x) => `Retirer ${x} de Mon Haul`,
-    full: (n) => `Mon Haul est plein (${n} articles)`,
-    planCard: 'Préparer tout un haul',
+  tools: {
     shippingCard: 'Combien coûtera la livraison ?',
     faqCard: 'Questions et réponses',
-    addFavourites: 'TOUT AJOUTER À MON HAUL',
+    estimate: 'ESTIMER LA LIVRAISON',
   },
   sort: {
     sort: 'TRI',
@@ -1039,8 +1016,7 @@ const fr: Messages = {
     open: 'OUVRIR',
     cards: {
       sellers: { title: 'UNE PAGE PAR VENDEUR', body: 'Chaque vendeur a maintenant une photo et une page avec tous ses articles.' },
-      haul: { title: 'MON HAUL', body: 'Touche le sac sur les articles qui te plaisent. Vois le total avec la livraison, puis ouvre-les un par un sur Kakobuy.' },
-      shipping: { title: 'PRIX DE LA LIVRAISON', body: 'Choisis ton pays et le poids pour voir combien coûtera ton colis.' },
+      shipping: { title: 'ESTIMER LA LIVRAISON', body: 'Touche ce que tu commandes, choisis ton pays et vois combien coûtera le colis.' },
       sort: { title: 'TRI PAR PRIX', body: 'Du moins cher au plus cher, l’inverse, ou seulement la gamme de prix que tu veux.' },
       faq: { title: 'QUESTIONS ET RÉPONSES', body: 'Commande, livraison et retours, tout au même endroit.' },
       find: { title: 'TROUVE UNE PIÈCE', body: 'Nouveautés montre les trouvailles de la semaine. Le Catalogue contient tout, avec recherche et filtres.' },
@@ -1223,17 +1199,10 @@ const ru: Messages = {
     findSeller: 'Найти продавца…',
     noMatch: (q) => `Ничего не найдено по запросу «${q}».`,
   },
-  haul: {
-    title: 'МОЙ ЗАКАЗ',
-    add: 'В ЗАКАЗ',
-    added: 'В ЗАКАЗЕ',
-    addAria: (x) => `Добавить в заказ: ${x}`,
-    removeAria: (x) => `Убрать из заказа: ${x}`,
-    full: (n) => `Заказ заполнен (${n} товаров)`,
-    planCard: 'Собрать большой заказ',
+  tools: {
     shippingCard: 'Сколько будет стоить доставка?',
     faqCard: 'Вопросы и ответы',
-    addFavourites: 'ДОБАВИТЬ ВСЁ В ЗАКАЗ',
+    estimate: 'РАССЧИТАТЬ ДОСТАВКУ',
   },
   sort: {
     sort: 'СОРТИРОВКА',
@@ -1422,8 +1391,7 @@ const ru: Messages = {
     open: 'ОТКРЫТЬ',
     cards: {
       sellers: { title: 'СТРАНИЦЫ ПРОДАВЦОВ', body: 'У каждого продавца теперь есть картинка и страница со всеми его товарами.' },
-      haul: { title: 'МОЙ ЗАКАЗ', body: 'Нажимай на сумку у нужных вещей. Посмотри сумму с доставкой и открывай их на Kakobuy по одной.' },
-      shipping: { title: 'СТОИМОСТЬ ДОСТАВКИ', body: 'Выбери страну и вес, чтобы узнать, сколько будет стоить посылка.' },
+      shipping: { title: 'РАСЧЁТ ДОСТАВКИ', body: 'Отметь, что заказываешь, выбери страну и узнай, сколько будет стоить посылка.' },
       sort: { title: 'СОРТИРОВКА ПО ЦЕНЕ', body: 'Сначала дешёвые, сначала дорогие или только нужный диапазон цен.' },
       faq: { title: 'ВОПРОСЫ И ОТВЕТЫ', body: 'Заказ, доставка и возврат: всё в одном месте.' },
       find: { title: 'НАЙДИ ВЕЩЬ', body: 'В Новинках — находки этой недели. В Каталоге — всё сразу, с поиском и фильтрами.' },
@@ -1606,17 +1574,10 @@ const pl: Messages = {
     findSeller: 'Szukaj sprzedawcy…',
     noMatch: (q) => `Brak wyników dla „${q}”.`,
   },
-  haul: {
-    title: 'MÓJ HAUL',
-    add: 'DODAJ DO HAULA',
-    added: 'W HAULU',
-    addAria: (x) => `Dodaj do haula: ${x}`,
-    removeAria: (x) => `Usuń z haula: ${x}`,
-    full: (n) => `Haul jest pełny (${n} produktów)`,
-    planCard: 'Zaplanuj cały haul',
+  tools: {
     shippingCard: 'Ile będzie kosztować wysyłka?',
     faqCard: 'Pytania i odpowiedzi',
-    addFavourites: 'DODAJ WSZYSTKO DO HAULA',
+    estimate: 'OBLICZ KOSZT WYSYŁKI',
   },
   sort: {
     sort: 'SORTUJ',
@@ -1805,8 +1766,7 @@ const pl: Messages = {
     open: 'OTWÓRZ',
     cards: {
       sellers: { title: 'STRONY SPRZEDAWCÓW', body: 'Każdy sprzedawca ma teraz zdjęcie i stronę ze wszystkimi swoimi produktami.' },
-      haul: { title: 'MÓJ HAUL', body: 'Kliknij torbę przy rzeczach, które chcesz. Zobacz sumę z wysyłką i otwieraj je na Kakobuy jedna po drugiej.' },
-      shipping: { title: 'KOSZT WYSYŁKI', body: 'Wybierz kraj i wagę, aby zobaczyć, ile będzie kosztować paczka.' },
+      shipping: { title: 'KOSZT WYSYŁKI', body: 'Zaznacz, co zamawiasz, wybierz kraj i zobacz, ile będzie kosztować paczka.' },
       sort: { title: 'SORTOWANIE PO CENIE', body: 'Od najtańszych, od najdroższych albo tylko wybrany zakres cen.' },
       faq: { title: 'PYTANIA I ODPOWIEDZI', body: 'Zamówienia, wysyłka i zwroty w jednym miejscu.' },
       find: { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'W Nowościach są znaleziska z tego tygodnia. W Katalogu jest wszystko, z wyszukiwarką i filtrami.' },

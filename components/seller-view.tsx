@@ -52,8 +52,8 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
       onBack={goBack}
       backLabel={t.common.back}
       toolbar={
-        <div className="flex flex-col divide-y divide-border">
-          <div className="md:flex md:items-center">
+        <div className="flex flex-wrap items-center md:block md:divide-y md:divide-border">
+          <div className="min-w-0 flex-1 md:flex md:items-center">
             <div className="flex-1">
               <SearchBar onChange={handleSearch} accent="primary" placeholder={t.common.searchPlaceholder} />
             </div>
@@ -72,6 +72,7 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
             </div>
           )}
           <MobileFilters
+            besideSearch
             accent="primary"
             resultCount={shown.length}
             groups={[
@@ -89,7 +90,7 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
         </div>
       }
     >
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-8">
         <div className="flex items-center gap-4">
           {picture && (
             // eslint-disable-next-line @next/next/no-img-element

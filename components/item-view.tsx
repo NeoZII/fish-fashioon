@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Truck } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
@@ -17,8 +17,6 @@ import { ProductImage } from '@/components/product-image'
 import { ShareButton } from '@/components/share-button'
 import { isLandingPage } from '@/components/landing-tracker'
 import { FavouriteButton } from '@/components/favourite-button'
-import { HaulButton } from '@/components/haul-button'
-import { HaulPill } from '@/components/haul-pill'
 import { FavouritesLink } from '@/components/favourites-link'
 import { PrefsSwitch } from '@/components/prefs-switch'
 
@@ -164,22 +162,32 @@ export function ItemView({
               </p>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-8">
+              {/* Phones have BUY in the bar at the bottom. */}
               <a
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
                 onClick={(e) => onBuyClick(e, item)}
-                className="flex min-h-[52px] items-center gap-2 bg-foreground px-7 font-mono text-sm font-bold tracking-[0.25em] text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="hidden min-h-[52px] items-center gap-2 bg-foreground px-7 md:flex font-mono text-sm font-bold tracking-[0.25em] text-background transition-colors hover:bg-primary hover:text-primary-foreground"
                 style={{ transform: 'skewX(-8deg)' }}
               >
                 {t.item.buyOn}
                 <ArrowUpRight className="size-4" />
               </a>
               <FavouriteButton itemKey={item.key} title={item.title} variant="large" />
-              <HaulButton itemKey={item.key} title={item.title} variant="large" />
               <ShareButton url={shareUrl} title={item.title} text={shareText} previewImage={`${itemPath(item)}/opengraph-image`} />
             </div>
+
+            <Link
+              href={`/shipping?with=${encodeURIComponent(item.category)}`}
+              prefetch={false}
+              className="group mt-6 flex min-h-[48px] max-w-md items-center gap-3 border-y border-border font-mono text-xs font-bold tracking-[0.15em] text-foreground hover:text-primary"
+            >
+              <Truck className="size-4 shrink-0 text-primary" aria-hidden />
+              {t.tools.estimate}
+              <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
 
             <p className="mt-6 max-w-md font-mono text-[11px] leading-relaxed tracking-wide text-muted-foreground">
               {t.item.note}
@@ -231,8 +239,6 @@ export function ItemView({
           </section>
         )}
       </main>
-
-      <HaulPill raised />
 
       {/* phones: price + BUY always within thumb reach */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden">

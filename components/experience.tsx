@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Product, ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
@@ -13,6 +13,7 @@ import { hasSeenRelease, isReturningVisitor, markReleaseSeen, PROMO_CLOSED_EVENT
 import { modalOpen } from '@/lib/modal-open'
 import { CURTAIN_MS, TransitionCurtain, type CurtainPhase } from '@/components/transition-curtain'
 import { NavContext } from '@/components/nav-context'
+import { OPEN_SECTION_EVENT } from '@/components/section-link'
 import type { BrandInfo } from '@/components/views/the-archive'
 import { lazyView } from '@/lib/lazy-view'
 import { OpenPageContext } from '@/components/page-link'
@@ -153,10 +154,10 @@ export function Experience({
   const t = useT()
   const season = useSeason()
   // When this component remounts after a client-side navigation (e.g. Back
-  // from an item page), trust the address bar over the route's default view.
-  const [view, setView] = useState<ViewId>(() =>
-    typeof window === 'undefined' ? initialView : (viewFromPath(window.location.pathname) ?? initialView),
-  )
+  // from an item page), trust the address over the route's default view. Not
+  // window.location: during a link's navigation it still holds the old page.
+  const pathname = usePathname()
+  const [view, setView] = useState<ViewId>(() => viewFromPath(pathname) ?? initialView)
   const [archiveBrand, setArchiveBrand] = useState(initialBrand ?? 'ALL')
   const [curtain, setCurtain] = useState<CurtainPhase | null>(null)
   const lock = useRef(false)
@@ -173,9 +174,7 @@ export function Experience({
 
   // Item and seller pages open over the section, which stays as it was (search,
   // filters, scroll position) for when the visitor comes back.
-  const [page, setPage] = useState<InPlacePage | null>(() =>
-    typeof window === 'undefined' ? null : findPage(window.location.pathname, globalItems),
-  )
+  const [page, setPage] = useState<InPlacePage | null>(() => findPage(pathname, globalItems))
   /** Item or seller page to show when a running curtain transition ends (Back pressed meanwhile). */
   const pageAfter = useRef<InPlacePage | null>(null)
   const pageRef = useRef(page)
@@ -316,6 +315,16 @@ export function Experience({
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [transition, showPage, globalItems])
+
+  // Section links outside this component, e.g. in the BUY pop-up.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      e.preventDefault()
+      navigate((e as CustomEvent<ViewId>).detail)
+    }
+    window.addEventListener(OPEN_SECTION_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_SECTION_EVENT, onOpen)
+  }, [navigate])
 
   const back = useCallback(() => navigate('menu'), [navigate])
 

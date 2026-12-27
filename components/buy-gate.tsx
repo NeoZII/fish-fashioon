@@ -1,10 +1,10 @@
 'use client'
 
 import { ArrowUpRight, Play, Sparkles, X } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ProductImage } from '@/components/product-image'
+import { SectionLink } from '@/components/section-link'
 import {
   BUY_GATE_EVENT,
   dueOnReturn,
@@ -189,14 +189,14 @@ export function BuyGate() {
                     </a>
                   </div>
 
-                  <Link
-                    href="/how-to-buy"
+                  <SectionLink
+                    view="manifesto"
                     onClick={close}
                     className="mt-4 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.2em] text-muted-foreground hover:text-primary"
                   >
                     <Play className="size-3.5" aria-hidden />
                     {t.gate.howItWorks}
-                  </Link>
+                  </SectionLink>
                 </div>
               ) : (
                 <div className="px-5 pb-5 pt-6 sm:px-7">

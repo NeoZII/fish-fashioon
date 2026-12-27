@@ -84,15 +84,15 @@ export function P3Menu({
         <span aria-hidden className="hidden font-display text-[26px] tracking-wide md:block">
           FASHION SEA
         </span>
-        {/* Offer banner (opens /burberry); its look and text follow the season */}
+        {/* Offer banner (opens /burberry); its icons and text follow the season */}
         <button
           type="button"
           onClick={() => onNavigate('countdown')}
           aria-label={t.offer[season].aria}
-          className={`${look.ribbon} group relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2.5 overflow-hidden px-5 py-2 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] md:min-h-13 md:px-8`}
+          className={`menu-offer group relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2.5 overflow-hidden px-5 py-2 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] md:min-h-13 md:px-8`}
           style={{ clipPath: 'polygon(3% 0, 100% 0, 97% 100%, 0 100%)' }}
         >
-          {look.dust && <span className={`${look.dust} pointer-events-none absolute inset-0`} aria-hidden />}
+          {look.dust && <span className="menu-offer-dust pointer-events-none absolute inset-0" aria-hidden />}
           <look.Left className={`relative size-4 shrink-0 md:size-5 ${look.leftClass}`} aria-hidden />
           <span className="relative text-balance font-display text-[15px] leading-tight tracking-wide md:text-xl">
             {t.offer[season].banner}
@@ -105,11 +105,11 @@ export function P3Menu({
             <button
               type="button"
               onClick={onWhatsNew}
-              className={`relative hidden min-h-[44px] items-center gap-1.5 border border-border bg-background/60 px-3 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground transition-colors hover:border-fav hover:text-fav md:flex ${FOCUS}`}
+              className={`relative hidden min-h-[44px] items-center gap-1.5 border border-border bg-background/60 px-3 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground transition-colors hover:border-primary hover:text-primary md:flex ${FOCUS}`}
               style={{ transform: 'skewX(-8deg)' }}
             >
               <span className="flex items-center gap-1.5" style={{ transform: 'skewX(8deg)' }}>
-                <Sparkles className={`size-4 ${whatsNewUnseen ? 'text-fav' : ''}`} aria-hidden />
+                <Sparkles className={`size-4 ${whatsNewUnseen ? 'text-primary' : ''}`} aria-hidden />
                 {t.whatsNew.button}
               </span>
               {whatsNewUnseen && <UnseenDot className="-right-1.5 -top-1.5" />}
@@ -159,7 +159,7 @@ export function P3Menu({
                         {word.id === 'trending' && (
                           <Flame
                             aria-hidden
-                            className={`size-[0.62em] shrink-0 ${isActive ? 'text-orange-600' : 'text-orange-400'}`}
+                            className={`size-[0.62em] shrink-0 ${isActive ? 'text-destructive' : 'text-primary'}`}
                             fill="currentColor"
                             strokeWidth={0}
                           />
@@ -193,7 +193,7 @@ export function P3Menu({
         >
           <span className="flex min-w-0 flex-col items-start gap-2.5 md:gap-3.5 short:gap-2">
             {eventOn && (
-              <span className="flex items-center gap-1.5 whitespace-nowrap bg-[#c8102e] px-2 py-1 font-mono text-[11px] font-bold leading-none tracking-wide text-white">
+              <span className="flex items-center gap-1.5 whitespace-nowrap bg-destructive px-2 py-1 font-mono text-[11px] font-bold leading-none tracking-wide text-white">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex size-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
                   <span className="relative inline-flex size-2 rounded-full bg-white" />
@@ -214,14 +214,12 @@ export function P3Menu({
         <div className="order-2 flex gap-3 px-0.5 md:order-1 md:gap-6">
           <Tile
             Icon={Heart}
-            fill="bg-fav text-fav-foreground"
             title={t.section.favourites}
             sub={favCount > 0 ? t.menu.savedCount(favCount) : t.menu.savedNone}
             onClick={() => onNavigate('favourites')}
           />
           <Tile
             Icon={Truck}
-            fill="bg-primary text-primary-foreground"
             title={t.menu.shipping}
             sub={t.menu.shippingSub}
             href="/shipping"
@@ -250,8 +248,8 @@ export function P3Menu({
 function UnseenDot({ className }: { className: string }) {
   return (
     <span className={`absolute flex size-2.5 ${className}`} aria-hidden>
-      <span className="absolute inline-flex size-full rounded-full bg-fav opacity-75 motion-safe:animate-ping" />
-      <span className="relative inline-flex size-2.5 rounded-full bg-fav" />
+      <span className="absolute inline-flex size-full rounded-full bg-primary opacity-75 motion-safe:animate-ping" />
+      <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
     </span>
   )
 }
@@ -271,13 +269,11 @@ function Go({ href, onClick, className, children }: { href?: string; onClick?: (
 
 function Tile({
   Icon,
-  fill,
   title,
   sub,
   ...go
 }: {
   Icon: LucideIcon
-  fill: string
   title: string
   sub: string
   href?: string
@@ -286,12 +282,12 @@ function Tile({
   return (
     <Go
       {...go}
-      className={`flex min-h-[60px] min-w-0 flex-1 basis-0 items-center gap-2.5 px-3 py-2.5 text-left transition-[filter] [transform:skewX(-5deg)] hover:brightness-110 md:min-h-[76px] md:gap-4 short:min-h-[60px] md:px-5 ${fill} ${FOCUS}`}
+      className={`flex min-h-[60px] min-w-0 flex-1 basis-0 items-center gap-2.5 px-3 py-2.5 border border-primary/45 bg-[#06212a] text-left text-foreground transition-colors [transform:skewX(-5deg)] hover:border-primary hover:bg-[#0a3442] md:min-h-[76px] md:gap-4 short:min-h-[60px] md:px-5 ${FOCUS}`}
     >
-      <Icon className="size-5 shrink-0 [transform:skewX(5deg)] md:size-6" aria-hidden />
+      <Icon className="size-5 shrink-0 text-primary [transform:skewX(5deg)] md:size-6" aria-hidden />
       <span className="flex min-w-0 flex-col gap-1 [transform:skewX(5deg)]">
         <span className="font-display text-[17px] leading-[1.15] tracking-wide md:text-2xl">{title}</span>
-        <span className="font-mono text-xs font-bold leading-snug">{sub}</span>
+        <span className="font-mono text-xs font-bold leading-snug text-foreground/75">{sub}</span>
       </span>
     </Go>
   )

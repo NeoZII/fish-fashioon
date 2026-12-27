@@ -19,9 +19,9 @@ function Present({ box, side, ribbon, className }: { box: string; side: string; 
 export function GiftPile() {
   return (
     <span aria-hidden className="relative block aspect-[122/98] w-[clamp(84px,31vw,122px)] shrink-0 md:w-[168px] short:w-[136px]">
-      <Present box="#1f8a4c" side="#14653a" ribbon="#f6d27a" className="left-0 top-[26%] w-[42%] -rotate-6" />
-      <Present box="#f7f4ec" side="#d8d2c2" ribbon="#c8102e" className="right-0 top-[22%] w-[44%] rotate-6" />
-      <Present box="#c8102e" side="#8f0a20" ribbon="#ffffff" className="left-[24%] top-0 w-[56%]" />
+      <Present box="#00a6c8" side="#007a96" ribbon="#ffffff" className="left-0 top-[26%] w-[42%] -rotate-6" />
+      <Present box="#f4fafc" side="#cfdfe4" ribbon="#00a6c8" className="right-0 top-[22%] w-[44%] rotate-6" />
+      <Present box="var(--destructive)" side="#8f0a20" ribbon="#ffffff" className="left-[24%] top-0 w-[56%]" />
     </span>
   )
 }

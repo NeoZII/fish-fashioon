@@ -180,7 +180,25 @@ html:lang(pl) .font-sans {
 .menu-glow {
   background:
     radial-gradient(circle at 90% 28%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 46%),
-    radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--fav) 13%, transparent), transparent 42%);
+    radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--secondary) 18%, transparent), transparent 42%);
+}
+
+/* Offer banner on the menu: the site's cyan in every season, so it belongs to
+   the menu. The offer page itself keeps its seasonal colours. */
+.menu-offer {
+  color: var(--primary-foreground);
+  background: linear-gradient(100deg, var(--primary), oklch(0.88 0.09 212) 50%, var(--primary));
+}
+.menu-offer::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #0a0a0c 0 8px, #fff 8px 16px);
+  pointer-events: none;
+}
+.menu-offer-dust {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.8) 1px, transparent 1.5px) 0 0 / 28px 28px;
 }
 
 /* Promo modal — subtle glow on the header banner */

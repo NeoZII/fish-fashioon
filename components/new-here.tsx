@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ViewId } from '@/lib/data'
 import { useT } from '@/lib/prefs'
 
-const STEP_COLOR = ['bg-foreground', 'bg-[#f2bd3f]', 'bg-primary']
+const STEP_COLOR = ['bg-foreground', 'bg-[#8fdcf0]', 'bg-primary']
 const ROW = 'group flex min-h-[64px] w-full items-center gap-3 bg-muted/60 pr-3 text-left transition-colors hover:bg-muted focus-visible:bg-muted'
 
 /** Small "New here?" tab on the menu: opens how the site works in three steps. */
@@ -49,7 +49,7 @@ export function NewHere({ onNavigate }: { onNavigate: (id: Exclude<ViewId, 'menu
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex min-h-11 items-center gap-2 font-mono text-[13px] font-bold text-[#f2bd3f] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-11 items-center gap-2 font-mono text-[13px] font-bold text-primary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="block border border-current bg-background/60 px-2.5 py-1.5" style={{ transform: 'skewX(-8deg)' }}>
           <span className="flex items-center gap-2" style={{ transform: 'skewX(8deg)' }}>

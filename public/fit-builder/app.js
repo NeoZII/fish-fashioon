@@ -14,7 +14,7 @@ const PIECES = Object.values(P), OWN = [], MODES = ['free', 'budget', 'lock'], B
 const PRICE = {low: p => p < 30, mid: p => p >= 30 && p <= 60, high: p => p > 60, left: (p, s) => p <= BUDGET - total(fit()) + (s === 'extra' ? 0 : fit().items.reduce((a, i) => a + (slot(i) === s ? P[i.id].p : 0), 0))}; // a new top takes the place of the old one, so that money comes back
 const day = new Intl.DateTimeFormat(lang, {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(SITE.prices));
 const phone = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', pace: 1.6, fps: 60, card: true, zone: false, fits: [newFit()]};
+let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', pace: 1.6, fps: 60, card: false, zone: false, fits: [newFit()]};
 let tab = 'outer', pane = 'clothes', sel = null, undo = [], redo = [], hue = '', price = '', photo = null, busy = null, playing = 0, drag = null, need = false, every = false, k = 1;
 const fit = () => st.fits[st.cur];
 const total = f => f.items.reduce((a, i) => a + (P[i.id]?.p || 0), 0), pick = a => a[Math.random() * a.length | 0];
@@ -348,7 +348,8 @@ dn.addEventListener('click', () => $('save').scrollIntoView({block: 'center', be
 
 // Video. The preview and the file use the same scene().
 async function code() { // the QR on the end card opens these fits. Short enough to scan from a phone screen
-  if (!st.card) return null; const {encode: qr} = await import('./uqr.mjs'), c = packAll(st, P, 150); return qr(SITE.link + (c ? '/fit/' + c : '/fit-builder'), {ecc: 'L', border: 0}).data;
+  if (!st.card || st.ratio === '9:16') return null; // TikTok keeps most videos with a QR code out of the For You feed
+  const {encode: qr} = await import('./uqr.mjs'), c = packAll(st, P, 150); return qr(SITE.link + (c ? '/fit/' + c : '/fit-builder'), {ecc: 'L', border: 0}).data;
 }
 async function play() {
   stop(); sel = null; const me = playing = performance.now(); $('sel').hidden = $('empty').hidden = true; sums(); const [qr] = await Promise.all([code(), ...st.fits.map(ready)]); if (playing !== me) return;

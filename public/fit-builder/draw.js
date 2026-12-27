@@ -100,9 +100,10 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   g.restore(); if (stamp) mark(g, fit, ratio, k, {photo, back});
 }
 
-// "Made on fashionsea.online". In a video it is drawn last, so it stays put and sharp while the clothes move.
+// "made using fashionsea": small, see-through text in the colour of the name. In a video it is drawn last, so it stays put and sharp while the clothes move.
 export function mark(g, {L}, ratio, k, {photo, back = true} = {}) {
-  if (!L.mark) return; const {end, edge: x} = frame(ratio, L), y = end - 22, ink = inkOn(back ? L : {...L, bg: 'none'}, back && L.bg === 'photo' ? photo : null);
-  const a = say('made') + ' ', b = SITE.show, small = '500 23px ' + FONT, bold = '650 23px ' + FONT; g.save(); g.scale(k, k); g.globalAlpha = 1; g.textAlign = 'left'; g.font = small; const wa = g.measureText(a).width; g.font = bold; const w = wa + g.measureText(b).width + 36;
-  g.fillStyle = ink; g.beginPath(); g.roundRect(x, y - 22, w, 44, 22); g.fill(); g.fillStyle = ink === INK ? '#ffffff' : INK; g.fillText(b, x + 18 + wa, y + 8); g.font = small; g.globalAlpha = .72; g.fillText(a, x + 18, y + 8); g.restore();
+  if (!L.mark) return; const {end, edge: x} = frame(ratio, L), ph = back && L.bg === 'photo' ? photo : null, ink = inkOn(back ? L : {...L, bg: 'none'}, ph);
+  const a = say('made') + ' ', small = '500 25px ' + FONT; g.save(); g.scale(k, k); g.textAlign = 'left'; g.fillStyle = ink; g.globalAlpha = ph ? .82 : .62;
+  if (ph) { g.shadowColor = ink === INK ? 'rgba(255,255,255,.55)' : 'rgba(12,26,31,.55)'; g.shadowBlur = 8 * k; } // a photo can be light and dark in the same corner
+  g.font = small; const w = g.measureText(a).width; g.fillText(a, x, end - 13); g.font = '650 25px ' + FONT; g.fillText(SITE.mark, x + w, end - 13); g.restore();
 }

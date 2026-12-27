@@ -20,7 +20,7 @@ const en = {
   'fits.one': '{n} fit', 'fits.other': '{n} fits', 'seconds': '{n} seconds', 'play': 'Play', 'stop': 'Stop', 'make': 'Make video', 'cancel': 'Cancel', 'making': 'Keep this page open', 'cancelled': 'Cancelled', 'noVideo': 'This browser could not make the video. Try the latest Chrome, Edge or Safari.',
   // Look and video panels
   'h.shadow': 'Shadow', 'strength': 'Strength', 'size': 'Size', 'direction': 'Direction', 'colour': 'Colour', 'h.bg': 'Background', 'gradient': 'Gradient', 'none': 'None', 'photo': 'Your photo', 'anyColour': 'Any background colour',
-  'h.ratio': 'Picture size', 'h.arrange': 'Arrange', 'h.text': 'Text', 'nameThis': 'Name this fit', 'x.name': 'Name', 'x.total': 'Total price', 'x.tags': 'Price on each piece', 'x.mark': 'Made on Fashion Sea',
+  'h.ratio': 'Picture size', 'h.arrange': 'Arrange', 'h.text': 'Text', 'nameThis': 'Name this fit', 'x.name': 'Name', 'x.total': 'Total price', 'x.tags': 'Price on each piece', 'x.mark': 'Made using fashionsea',
   'h.fits': 'Fits in the video', 'moveLeft': 'Move left', 'moveRight': 'Move right', 'sameLook': 'Same look on all', 'newFit': 'New fit', 'fitN': 'Fit {n}', 'h.motion': 'Motion', 'perFit': 'Per fit', 'h.quality': 'Size and quality', 'r.916': 'TikTok, Reels 9:16', 'fps': '{n} fps', 'x.card': 'End card', 'x.zone': 'Show app buttons', 'more': 'Show more options',
   // Finished
   'nameFit': 'Name your fit', 'total': 'Total', 'noBg': 'Without background', 'send': 'Send to Discord', 'savePic': 'Save picture', 'sharePic': 'Share picture', 'copyPic': 'Copy picture', 'copyLink': 'Copy link', 'keepEditing': 'Keep editing', 'saveShare': 'Save or share', 'yourFit': 'Your finished fit',
@@ -31,7 +31,7 @@ const en = {
   // Someone else's fit
   'remix': 'Remixing {t}. Change anything.', 'remixGone.one': '{n} piece has left the catalogue.', 'remixGone.other': '{n} pieces have left the catalogue.', 'built': 'Built on Fashion Sea', 'badLink': 'That link is not complete. Start with this fit instead.', 'close': 'Close', 'shareText': 'Remix my fit',
   // Printed on pictures and videos
-  'untitled': 'Untitled', 'made': 'Made on', 'card.title': 'Build yours free', 'card.link': 'Link in bio',
+  'untitled': 'Untitled', 'made': 'made using', 'card.title': 'Build yours free', 'card.link': 'Link in bio',
 };
 const ALL = {en};
 export let lang = 'en';

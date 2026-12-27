@@ -13,6 +13,12 @@
 <style>
 @font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(hanken-grotesk-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fit Heavy";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/anton.woff2) format("woff2")}
+@font-face{font-family:"Fit Bubble";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/bagel.woff2) format("woff2")}
+@font-face{font-family:"Fit Serif";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/serif.woff2) format("woff2")}
+@font-face{font-family:"Fit Marker";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/marker.woff2) format("woff2")}
+@font-face{font-family:"Fit Gothic";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/gothic.woff2) format("woff2")}
+@font-face{font-family:"Fit Pixel";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixel.woff2) format("woff2")}
 :root{color-scheme:light;--sea:#06323e;--ink:#0c1a1f;--soft:#66767b;--fill:#eef2f2;--e:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;height:100dvh;overscroll-behavior:none}
@@ -37,8 +43,8 @@ h1{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0 auto 0 4px}
 #panes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 12px 6px}
 #panes button{color:var(--soft);font-weight:600}#panes button:not([aria-pressed=true]):hover{background:#f6f8f8}#panes [aria-pressed=true]{color:#fff;background:var(--ink)}
 #clothes{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
-#look,#video{overflow-y:auto;padding:6px 18px 20px;scrollbar-width:thin;scrollbar-color:#0c1a1f26 transparent}
-#look h2,#video h2{font-size:15px;font-weight:600;margin:18px 0 8px}#look h2:first-child,#video h2:first-child{margin-top:4px}
+#look,#video,#add{overflow-y:auto;padding:6px 18px 20px;scrollbar-width:thin;scrollbar-color:#0c1a1f26 transparent}
+#look h2,#video h2,#add h2{font-size:15px;font-weight:600;margin:18px 0 8px}#look h2:first-child,#video h2:first-child,#add h2:first-child{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--fill);padding:0 14px;font-size:15px}.chips button:not([aria-pressed=true]):hover{background:#dfe6e6}.chips [aria-pressed=true]{background:var(--ink);color:#fff}
 .shs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.shs button{padding:4px 2px 8px;border-radius:14px;font-size:14px;color:var(--soft)}.shs button:hover{background:#f6f8f8}.shs [aria-pressed=true]{background:var(--fill);color:var(--ink)}
 .shs canvas{display:block;width:100%;aspect-ratio:1}
@@ -154,11 +160,17 @@ h1{margin-left:0}
 @media(prefers-reduced-motion:reduce){.it img{transition:none}}
 /* Post: openings, animations, separate pictures */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--fill);border-radius:99px;padding:4px;margin:6px 0 4px}.seg button{min-height:40px;border-radius:99px;font-weight:500;padding:0 10px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
-#scopeBox{margin-top:22px}h3{font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}.nm textarea{width:100%;border:0;border-radius:14px;background:var(--fill);padding:12px 14px;font:inherit;font-size:17px;line-height:1.3;resize:none;color:inherit;display:block;margin-bottom:8px}
+h3{font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}.nm textarea{width:100%;border:0;border-radius:14px;background:var(--fill);padding:12px 14px;font:inherit;font-size:17px;line-height:1.3;resize:none;color:inherit;display:block;margin-bottom:8px}
 .rail{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}.rail button{flex:none}#lines{margin-bottom:6px}#lines button{height:auto;min-height:40px;padding:8px 14px;text-align:left;line-height:1.25}
 #each{margin:12px 0 4px}#each summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}#each summary::before{content:"+";width:22px;font-size:20px}#each[open] summary::before{content:"\2212"}#each[open]{animation:none}.pc{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px}.pc img{width:38px;height:38px;object-fit:contain;flex:none}.pc span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc select{flex:none;height:40px;max-width:46%;border:0;border-radius:99px;background:var(--fill);padding:0 12px;font-size:16px;color:inherit}
 #opics{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:16px;width:100%;max-height:min(calc(100dvh - 24px),760px);overflow:auto;align-content:start}#opics button{padding:0;height:auto;min-height:0;border-radius:12px;overflow:hidden;background:none;position:relative}#owrap #opics img{width:100%;max-height:none;border-radius:12px}#opics i{position:absolute;left:8px;top:8px;min-width:26px;height:26px;border-radius:99px;background:var(--ink);color:#fff;font-style:normal;font-size:14px;display:grid;place-items:center}
 @media(max-width:699px){#lines{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#lines button{flex:none}#opics{max-height:48dvh;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));padding:12px}}
+.sec{border-top:1px solid #0c1a1f14;margin-top:14px}.sec+.sec{margin-top:0}.sec[open],#each[open]{animation:none;padding-bottom:12px}.sec>summary{display:flex;align-items:center;min-height:52px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}.sec>summary::-webkit-details-marker{display:none}.sec>summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;margin:-4px 6px 0 auto;transform:rotate(45deg);transition:transform .2s}.sec[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+#styles button{height:48px;padding:0 16px;font-size:17px;border-radius:14px}#styles button:hover{filter:brightness(.96)}#surprise{background:var(--ink)!important;color:#fff;font-size:15px!important}
+#faces button,#wfaces button{font-size:18px}.wide{width:100%;min-height:46px;margin-top:8px}#stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}#stickers button{padding:6px;aspect-ratio:1;height:auto;border-radius:14px;background:var(--fill)}#stickers canvas{width:100%;display:block}
+#add{overflow-y:auto;overscroll-behavior:contain}#pen[aria-pressed=true]{background:#1c7288;color:#fff}.tap{display:flex;align-items:center;gap:12px;margin-top:6px}#bpm{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}#board.pen,#board.pen *{cursor:crosshair}
+@media(max-width:699px){#panes button{padding:0 4px;font-size:15px}#styles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#styles button{flex:none;height:44px}#stickers{display:flex;overflow-x:auto;scrollbar-width:none}#stickers button{flex:0 0 56px}#add{padding:4px 14px 14px}}
+#panes{grid-template-columns:repeat(4,1fr)}#panes button{padding:0 4px}
 </style></head><body>
 <div id="app">
 <header><a id="home" href="/"><img src="favicon.png" alt="" width="30" height="30"><span data-t="home">Fashion Sea</span></a><h1 data-t="title">Fit builder</h1><div id="modes" role="group" aria-label="Round"></div></header>
@@ -176,28 +188,43 @@ h1{margin-left:0}
 <label class="rng" id="r-sc"><span data-t="colour">Colour</span><span></span><input id="sc" type="color"></label>
 <h2 data-t="h.bg">Background</h2><div class="sws" id="sws"></div>
 <div class="chips"><button id="grad" aria-pressed="false" data-t="gradient">Gradient</button><button id="none" aria-pressed="false" data-t="none">None</button><button id="photo" data-t="photo">Your photo</button></div><input id="bgfile" type="file" accept="image/*" hidden>
+<h3 data-t="h.pat">Pattern</h3><div class="chips" id="pats"></div>
 <h2 data-t="h.ratio">Picture size</h2><div class="chips" id="ratios"></div>
 <h2 data-t="h.arrange">Arrange</h2><div class="chips" id="arrs"></div>
 <h2 data-t="h.text">Text</h2><label class="nm"><span class="sr" data-t="nameThis">Name this fit</span><input id="nm" maxlength="28" autocomplete="off" placeholder="Name this fit" data-t-hint="nameThis"></label><label class="nm"><span class="sr" data-t="h.cap">Text above this fit</span><input class="cap" id="cap1" maxlength="60" autocomplete="off" placeholder="Text above this fit" data-t-hint="h.cap"></label><label class="chk"><span data-t="x.name">Name</span><input id="x-name" type="checkbox"></label><label class="chk"><span data-t="x.total">Total price</span><input id="x-total" type="checkbox"></label><label class="chk"><span data-t="x.tags">Price on each piece</span><input id="x-tags" type="checkbox"></label><label class="chk"><span data-t="x.mark">Made using fashionsea</span><input id="x-mark" type="checkbox"></label>
 </div>
+<div id="add" hidden>
+<h2 data-t="h.colour">Colour</h2><div class="sws" id="inks"></div>
+<h2 data-t="h.words">Text anywhere</h2><label class="nm"><span class="sr" data-t="wordsHint">Type something for on the fit</span><textarea id="wt" rows="2" maxlength="120" placeholder="Type something for on the fit" data-t-hint="wordsHint"></textarea></label>
+<div class="chips rail" id="wfaces"></div><div class="chips rail" id="wmodes"></div><div class="sws" id="wtints"></div><button id="wadd" class="go wide" data-t="addText">Add text</button>
+<h2 data-t="h.stickers">Stickers</h2><div id="stickers"></div>
+<h2 data-t="h.draw">Draw</h2><button id="pen" class="line wide"></button><label class="rng"><span data-t="thick">Thickness</span><input id="pw" type="range" min="4" max="60"></label>
+</div>
 <div id="video" hidden>
 <div class="seg" id="kinds"></div>
+<h2 data-t="h.styles">Style in one tap</h2><div class="chips" id="styles"></div>
 <h2 data-t="h.fits">Your post</h2><div id="slides"></div>
 <div class="chips" style="margin-top:10px"><button id="left" data-t="moveLeft">Move left</button><button id="right" data-t="moveRight">Move right</button><button id="del" data-t="remove">Remove</button><button id="same" data-t="sameLook">Same look on all</button></div>
-<div id="capBox"><h2 data-t="h.cap">Text above this fit</h2><label class="nm"><span class="sr" data-t="h.cap">Text above this fit</span><input class="cap" id="cap2" maxlength="60" autocomplete="off" placeholder="Anything you like" data-t-hint="capHint"></label></div>
-<h2 data-t="h.open">Opening</h2><label class="chk"><span data-t="x.open">Start with an opening</span><input id="x-open" type="checkbox"></label>
+<div id="capBox"><h3 data-t="h.cap">Text above this fit</h3><label class="nm"><span class="sr" data-t="h.cap">Text above this fit</span><input class="cap" id="cap2" maxlength="60" autocomplete="off" placeholder="Anything you like" data-t-hint="capHint"></label></div>
+<details class="sec" open><summary data-t="h.edges">Opening and ending</summary>
+<div class="seg" id="edges"></div><label class="chk"><span id="edgeOn"></span><input id="x-edge" type="checkbox"></label>
 <div id="openBox"><label class="nm"><span class="sr" data-t="openWrite">Write your own, or pick a line below</span><textarea id="ot" rows="2" maxlength="90" placeholder="Write your own, or pick a line below" data-t-hint="openWrite"></textarea></label>
 <div class="chips rail" id="cats"></div><div class="chips" id="lines"></div>
-<label class="chk"><span data-t="x.by">Add "using fashionsea"</span><input id="x-by" type="checkbox"></label>
-<h3 data-t="h.oLook">Opening style</h3><div class="chips" id="looks"></div>
-<div class="film"><h3 data-t="h.oFx">Text animation</h3><div class="chips" id="fxs"></div><label class="rng"><span data-t="stays">Stays for</span><input id="secs" type="range" min="1.2" max="4" step="0.1"><b id="secsb"></b></label></div></div>
-<div class="film"><div id="scopeBox" class="seg"></div>
-<h2 data-t="h.trans">Between fits</h2><div class="chips" id="transes"></div>
-<h2 data-t="h.motion">How the clothes come in</h2><div class="chips" id="motions"></div>
+<label class="chk"><span id="byWord"></span><input id="x-by" type="checkbox"></label>
+<h3 data-t="h.oLook">What is behind the text</h3><div class="chips" id="looks"></div>
+<div class="film"><h3 data-t="h.oFx">Text animation</h3><div class="chips" id="fxs"></div><label class="rng"><span data-t="stays">Stays for</span><input id="secs" type="range" min="1.2" max="4" step="0.1"><b id="secsb"></b></label></div></div></details>
+<details class="sec"><summary data-t="h.type">Lettering</summary><div class="chips" id="faces"></div><h3 data-t="h.letters">Letter style</h3><div class="chips" id="letters"></div><h3 data-t="h.tint">Accent colour</h3><div class="sws" id="tints"></div></details>
+<details class="sec film"><summary data-t="h.anim">Animations</summary><div id="scopeBox" class="seg"></div>
+<h3 data-t="h.trans">Between fits</h3><div class="chips" id="transes"></div>
+<h3 data-t="h.motion">How the clothes come in</h3><div class="chips" id="motions"></div>
 <details id="each"><summary data-t="eachPiece">Choose per piece</summary><div id="eachList"></div></details>
-<label class="rng"><span data-t="perFit">Per fit</span><input id="pace" type="range" min="0.4" max="4" step="0.1"><b id="paceb"></b></label></div>
-<h2 data-t="h.quality">Size and quality</h2><div class="chips" id="sizes"></div><div class="chips film" id="speeds" style="margin-top:6px"></div>
-<label class="chk" id="zoneRow" style="margin-top:8px"><span data-t="x.zone">Show app buttons</span><input id="x-zone" type="checkbox"></label><label class="chk"><span data-t="x.card">End card</span><input id="x-card" type="checkbox"></label>
+<h3 data-t="h.idle">After that they</h3><div class="chips" id="idles"></div>
+<h3 data-t="h.count">The price</h3><div class="chips" id="counts"></div>
+<label class="rng"><span data-t="perFit">Per fit</span><input id="pace" type="range" min="0.4" max="4" step="0.01"><b id="paceb"></b></label>
+<div class="tap"><button id="tap" class="line" data-t="tap">Tap the beat of your sound</button><span id="bpm" role="status"></span></div></details>
+<details class="sec"><summary data-t="h.fx">Effects</summary><div class="chips" id="effects"></div><label class="chk film"><span data-t="x.drift">Moving background pattern</span><input id="x-drift" type="checkbox"></label></details>
+<details class="sec"><summary data-t="h.quality">Size and quality</summary><div class="chips" id="sizes"></div><div class="chips film" id="speeds" style="margin-top:6px"></div>
+<label class="chk" id="zoneRow" style="margin-top:8px"><span data-t="x.zone">Show app buttons</span><input id="x-zone" type="checkbox"></label></details>
 </div>
 <div id="sum"><div id="prog" hidden><i></i></div><button id="more" class="down" aria-label="Show more options" data-t-label="more" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 5 5 5-5M5 10.5l5 5 5-5"/></svg></button><div class="tot"><strong id="total"></strong><span id="info" role="status"></span></div><button id="shuf" class="line" data-t="shuffle">Shuffle</button><button id="done" class="go" data-t="finish">Finish</button><button id="play" class="line" hidden>Play</button><button id="mk" class="go" hidden>Make video</button></div></section>
 </div>

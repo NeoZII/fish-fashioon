@@ -6,11 +6,14 @@ export const SLOTS = ['outer', 'top', 'bottom', 'shoes', 'head', 'extra', 'own']
 export const SHADOWS = ['none', 'soft', 'lifted', 'hard', 'long', 'cast', 'glow', 'sticker'];
 export const ARR = ['collage', 'worn', 'grid', 'scatter'];
 // New motions go at the end: links store the position in this list.
-export const MOTION = ['pop', 'drop', 'slide', 'zoom', 'cut', 'whip', 'flip', 'layers', 'rise', 'spin', 'fade'];
+export const MOTION = ['pop', 'drop', 'slide', 'zoom', 'cut', 'whip', 'flip', 'layers', 'rise', 'spin', 'fade', 'stamp', 'swing', 'burst', 'turn', 'glitch', 'orbit'];
 // From one fit to the next. Flow: the old clothes leave while the new ones come in.
-export const TRANS = ['flow', 'cut', 'fade', 'push', 'up', 'cover', 'whip', 'zoom', 'circle', 'blinds', 'flash'];
+export const TRANS = ['flow', 'cut', 'fade', 'push', 'up', 'cover', 'whip', 'zoom', 'circle', 'blinds', 'flash', 'rip', 'glitch', 'pixel', 'doors', 'turn', 'spin', 'slices'];
+export const PATTERNS = ['none', 'grid', 'dots', 'check', 'stripes', 'rays', 'fade', 'stars', 'paper'];
+// Text, stickers and drawings are pieces too, with their own kind of id. They have no price and are never counted.
+export const isBit = id => id[0] === 'b';
 export const GROUND = ['#ffffff', '#e3ecee', '#efe7dc', '#d5d8d9', '#e9d3d0', '#b9c8d6', '#1b2a30'];
-export const LOOK = {sh: 'soft', sa: 40, sd: 45, dir: 90, sc: INK, gc: '#4fc3e8', bg: 'solid', c: '#ffffff', name: true, total: true, tags: false, mark: true};
+export const LOOK = {sh: 'soft', sa: 40, sd: 45, dir: 90, sc: INK, gc: '#4fc3e8', bg: 'solid', c: '#ffffff', name: true, total: true, tags: false, mark: true, pat: 'none'};
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const newFit = (o = {}) => ({items: [], name: 'Low tide', lock: null, L: {...LOOK}, arr: 'collage', ...o});
 
@@ -37,7 +40,7 @@ export const chance = (seed, n) => { let h = Math.imul(seed * 7919 + n * 104729 
 
 // Places every piece the person has not moved by hand.
 export function layout(f, P) {
-  const slot = i => P[i.id].s, has = s => f.items.some(i => slot(i) === s), n = {}, free = f.items.filter(i => !i.moved);
+  const slot = i => P[i.id].s, has = s => f.items.some(i => slot(i) === s), n = {}, free = f.items.filter(i => !i.moved && !isBit(i.id));
   if (f.arr === 'grid') {
     const c = free.length > 4 ? 3 : 2, rows = Math.ceil(free.length / c), w = 800 / c, h = Math.min(1000 / rows, w * 1.45), top = (1000 - h * rows) / 2;
     [...free].sort((a, b) => SLOTS.indexOf(slot(a)) - SLOTS.indexOf(slot(b))).forEach((i, q) => {

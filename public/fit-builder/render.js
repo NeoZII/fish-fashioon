@@ -17,7 +17,7 @@ export async function codecFor(size, fps, rate) {
   return null;
 }
 
-// need(n): loads the pictures of fit n (-1 is the opening) and lets go of the ones before it.
+// need(n): loads the pictures of fit n (-1 is the opening, one past the last fit is the ending) and lets go of the ones before it.
 export async function encode({ctx, cfg, need, tell, stopped}) {
   const {st} = ctx, size = SIZE[st.ratio], fps = cfg.framerate, N = Math.round(length(st) * fps), c = canvas(...size), g = c.getContext('2d', {alpha: false}), k = size[0] / RATIOS[st.ratio][0];
   const {Muxer, ArrayBufferTarget} = await import('./mp4-muxer.mjs'), mux = new Muxer({target: new ArrayBufferTarget, video: {codec: 'avc', width: size[0], height: size[1], frameRate: fps}, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
@@ -25,7 +25,7 @@ export async function encode({ctx, cfg, need, tell, stopped}) {
   try {
     enc.configure(cfg);
     for (let n = 0; n < N; n++) {
-      if (bad) throw bad; if (stopped()) return null; const t = n / fps, at = where(st, t).n, f = at === 'card' ? st.fits.length - 1 : at; let first = false;
+      if (bad) throw bad; if (stopped()) return null; const t = n / fps, f = where(st, t).n; let first = false;
       if (f !== fit) { await need(f); fit = f; first = true; }
       if (first || !same(t, n ? (n - 1) / fps : -1, st)) scene(g, t, k, ctx);
       const v = new VideoFrame(c, {timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps)}); if (first || n - key >= fps * 2) key = n;

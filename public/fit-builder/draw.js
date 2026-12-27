@@ -1,7 +1,8 @@
 // Draws a fit. The board, the saved picture and the video all use this file, so they always match.
 // It also runs inside the video worker, where there is no page: only OffscreenCanvas.
-import {INK, RATIOS, CAP, frame} from './fit.js';
+import {INK, RATIOS, CAP, frame, chance, isBit} from './fit.js';
 import {SITE} from './site.js';
+import {face, lead, letter} from './words.js';
 import {t as say} from './text.js';
 export {INK, RATIOS, frame};
 export const FONT = '"Hanken Grotesk",system-ui,sans-serif';
@@ -69,23 +70,37 @@ function spriteOf(i, im, pieceRatio, s, L, k) {
 // After a video: hand the memory back at once instead of waiting for the browser.
 export function forget() { for (const [q, o] of cache) if (o !== live.v) { cache.delete(q); held -= o.width * o.height; o.width = o.height = 0; } }
 
-export function background(g, L, W, H, photo) {
+// Patterns over the background colour. t moves them in a video.
+export function pattern(g, L, W, H, t = 0) {
+  if (!L.pat || L.pat === 'none') return; const ink = inkOn(L), al = g.globalAlpha, line = (x, y, u, v) => { g.moveTo(x, y); g.lineTo(u, v); }, on = n => { g.globalAlpha = al * n; };
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.beginPath(); g.fillStyle = g.strokeStyle = ink;
+  if (L.pat === 'grid') { on(.15); g.lineWidth = 2; const d = t * 40 % 62; for (let x = d; x < W; x += 62) line(x, 0, x, H); for (let y = d; y < H; y += 62) line(0, y, W, y); g.stroke(); }
+  if (L.pat === 'dots') { on(.2); const d = t * 40 % 50; for (let y = d - 25; y < H + 9; y += 50) for (let x = d - 25; x < W + 9; x += 50) { g.moveTo(x + 5, y); g.arc(x, y, 5, 0, 7); } g.fill(); }
+  if (L.pat === 'check') { on(.11); const d = t * 60 % 200; for (let y = d - 200, r = 0; y < H; y += 100, r++) for (let x = d - 200 + (r % 2) * 100; x < W; x += 200) g.rect(x, y, 100, 100); g.fill(); }
+  if (L.pat === 'stripes') { on(.1); const d = t * 50 % 120; for (let x = -H + d - 120; x < W; x += 120) { g.moveTo(x, H); g.lineTo(x + H, 0); g.lineTo(x + H + 60, 0); g.lineTo(x + 60, H); } g.fill(); }
+  if (L.pat === 'rays') { on(.12); const cx = W / 2, cy = H * .44, R = Math.hypot(W, H); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + t * .16; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a + Math.PI / 14) * R, cy + Math.sin(a + Math.PI / 14) * R); } g.fill(); }
+  if (L.pat === 'fade') { on(.28); for (let y = 20, r = 0; y < H + 20; y += 36, r++) for (let x = (r % 2) * 18; x < W + 20; x += 36) { const s = 17 * Math.max(0, y / H - .35 + .1 * Math.sin(t * 2 + x / 160)); if (s > .6) { g.moveTo(x + s, y); g.arc(x, y, s, 0, 7); } } g.fill(); }
+  if (L.pat === 'stars') { on(.3); for (let i = 0; i < 46; i++) { const x = chance(11, i) * W, y = (chance(12, i) * H + t * 30) % H, s = 8 + 20 * chance(13, i); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4, d = q % 2 ? s * .26 : s; g[q ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } g.closePath(); } g.fill(); }
+  if (L.pat === 'paper') { on(.1); for (let i = 0; i < 420; i++) g.rect(chance(14, i) * W, chance(15, i) * H, 1.5 + 3 * chance(16, i), 1.5 + 2 * chance(17, i)); g.fill(); on(.09); for (const [x, y, u, v] of [[0, H * .5, W, H * .5], [W * .5, 0, W * .5, H]]) { const q = x === u ? g.createLinearGradient(x - 26, 0, x + 26, 0) : g.createLinearGradient(0, y - 26, 0, y + 26); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.49, '#000'); q.addColorStop(.51, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; if (x === u) g.fillRect(x - 26, 0, 52, H); else g.fillRect(0, y - 26, W, 52); } }
+  g.restore();
+}
+export function background(g, L, W, H, photo, t) {
   if (L.bg === 'none') return;
   if (L.bg === 'photo' && photo) { const z = Math.max(W / photo.im.width, H / photo.im.height), w = photo.im.width * z, h = photo.im.height * z; g.drawImage(photo.im, (W - w) / 2, (H - h) / 2, w, h); return; }
   if (L.bg === 'grad') { const q = g.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, Math.hypot(W, H) * .62); q.addColorStop(0, L.c); q.addColorStop(1, shade(L.c)); g.fillStyle = q; } else g.fillStyle = L.c;
-  g.fillRect(0, 0, W, H);
+  g.fillRect(0, 0, W, H); pattern(g, L, W, H, t);
 }
 
 // over: the background is already there. part: only the 'clothes', or only the 'foot' (name and price).
 // k: canvas pixels per picture unit. move(n, count, item) can shift a piece for the video.
-export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, back = true, over = false, part, stamp = true, sums}) {
+export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, back = true, over = false, part, stamp = true, sums, type}) {
   const L = fit.L, {W, H, s, ox, oy} = frame(ratio, L), P = pieces; g.save(); g.scale(k, k); g.imageSmoothingQuality = 'high';
   const ph = L.bg === 'photo' ? photo : null, seen = back || over; if (back) background(g, L, W, H, ph);
   const items = part === 'foot' ? [] : [...fit.items].sort((a, b) => a.z - b.z);
   items.forEach((i, n) => {
     const im = image(i.id); if (!im) return; const v = spriteOf(i, im, P[i.id].r, s, L, k), held = live.v === v, m = held ? {rot: (i.a - live.a) * Math.PI / 180, sc: i.w / live.w} : move?.(n, items.length, i), w = v.width / k, h = v.height / k;
     let x = ox + i.x * s, y = oy + i.y * s; g.save(); if (m) { x += m.dx || 0; y += m.dy || 0; g.globalAlpha = m.al ?? 1; }
-    if (m && ((m.sc ?? 1) !== 1 || m.rot)) { g.translate(x, y); g.rotate(m.rot || 0); g.scale(m.sc ?? 1, m.sc ?? 1); g.drawImage(v, -w / 2, -h / 2, w, h); }
+    if (m && ((m.sc ?? 1) !== 1 || m.rot || (m.sx ?? 1) !== 1)) { g.translate(x, y); g.rotate(m.rot || 0); g.scale((m.sc ?? 1) * (m.sx ?? 1), m.sc ?? 1); g.drawImage(v, -w / 2, -h / 2, w, h); }
     else g.drawImage(v, Math.round((x - w / 2) * k) / k, Math.round((y - h / 2) * k) / k, w, h);
     g.restore();
   });
@@ -93,21 +108,21 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   if (L.tags) for (const i of items) { const p = P[i.id].p; if (!p || !image(i.id)) continue; const t = money(p), h = i.w * s / P[i.id].r; g.font = '600 24px ' + FONT; const w = g.measureText(t).width + 28, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, ox + i.x * s + i.w * s * .28)), y = Math.min(H - 30, oy + i.y * s + h * .36); g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(12,26,31,.25)'; g.shadowBlur = 10 * k; g.shadowOffsetY = 3 * k; g.beginPath(); g.roundRect(x - w / 2, y - 20, w, 40, 20); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = INK; g.textAlign = 'center'; g.fillText(t, x, y + 8.5); }
   // Under the clothes: name and price, then the badge and the number of pieces
   if (part === 'clothes') { g.restore(); return; }
-  if (L.cap) g.fillStyle = ink, caption(g, L.cap, W, frame(ratio, L).top);
-  const {base, end, edge: m} = frame(ratio, L), low = end - 22; g.fillStyle = ink; let room = W - 2 * m; const t = money(sums(fit));
+  if (L.cap) g.fillStyle = ink, caption(g, L.cap, W, frame(ratio, L).top, ink, k, type);
+  const {base, end, edge: m} = frame(ratio, L), low = end - 22; g.fillStyle = ink; let room = W - 2 * m; const t = typeof sums(fit) === 'string' ? sums(fit) : money(sums(fit));
   if (L.total) { g.font = '600 46px ' + FONT; g.textAlign = 'right'; g.fillText(t, W - m, base); room -= g.measureText(t).width + 30; }
   if (L.name) { const n = fit.name || say('untitled'); let z = 46; g.textAlign = 'left'; g.font = `600 ${z}px ` + FONT; while (g.measureText(n).width > room && z > 20) g.font = `600 ${--z}px ` + FONT; g.fillText(n, m, base); }
-  if (L.total) { g.globalAlpha = text * .66; g.font = '500 25px ' + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.length}), W - m, low + 9); }
+  if (L.total) { g.globalAlpha = text * .66; g.font = '500 25px ' + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.filter(i => !isBit(i.id)).length}), W - m, low + 9); }
   g.restore(); if (stamp) mark(g, fit, ratio, k, {photo, back});
 }
 
 // Your own words above the clothes, on one line or two
-function caption(g, text, W, top) {
-  const w = W - 200, words = text.trim().split(/\s+/); g.textAlign = 'center';
+function caption(g, text, W, top, ink, k, {face: F = 'clean', mode = 'plain', tint} = {}) {
+  const w = W - 200, words = text.trim().split(/\s+/), high = lead(F, mode);
   for (let z = 50; ; z -= 2) {
-    g.font = `600 ${z}px ` + FONT; const rows = []; for (const s of words) { const l = rows.length && rows[rows.length - 1] + ' ' + s; if (l && g.measureText(l).width <= w) rows[rows.length - 1] = l; else rows.push(s); }
+    g.font = face(F, z); const rows = []; for (const s of words) { const l = rows.length && rows[rows.length - 1] + ' ' + s; if (l && g.measureText(l).width <= w) rows[rows.length - 1] = l; else rows.push(s); }
     if (z > 22 && (rows.length > 2 || rows.some(r => g.measureText(r).width > w))) continue;
-    rows.slice(0, 3).forEach((r, n) => g.fillText(r, W / 2, top - CAP / 2 + z * .35 + (n - (rows.length - 1) / 2) * z * 1.06, w)); return;
+    rows.slice(0, 3).forEach((r, n) => { const q = g.measureText(r).width; letter(g, r, W / 2 - q / 2, top - CAP / 2 + z * .35 + (n - (rows.length - 1) / 2) * z * high, z, {mode, ink, tint, k, w: q}); }); return;
   }
 }
 

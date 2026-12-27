@@ -3,6 +3,7 @@ import {RATIOS, canvas, draw, mark, background} from './draw.js';
 import {INK, chance, frame} from './fit.js';
 import {edge, openFor, endFor, edgeIds, STILL} from './opening.js';
 import {camera, effect} from './effects.js';
+import {dressOrder, nowOn} from './film.js';
 import {c01, mix, POP, LAND, REST, GLIDE, LEAVE, BOTH, WHIP} from './ease.js';
 
 export const length = st => openFor(st) + st.fits.length * st.pace + endFor(st);
@@ -23,7 +24,7 @@ export const transOf = (st, n) => { if (!n && !openFor(st)) return 'cut'; const 
 
 // How long the clothes of one fit take to arrive, in seconds.
 function arrive(st, n) {
-  const m = motionOf(st, n), d = st.pace, q = Math.min({pop: .62, drop: .78, slide: .62, zoom: .45, cut: .3, flip: 0, layers: 1.35, rise: .7, spin: .7, fade: .55, stamp: .8, swing: .9, burst: .6, turn: .7, glitch: .55, orbit: .85}[m], d * (m === 'layers' ? .72 : .55));
+  const m = motionOf(st, n), d = st.pace; if (st.steps) return d * .8; const q = Math.min({pop: .62, drop: .78, slide: .62, zoom: .45, cut: .3, flip: 0, layers: 1.35, rise: .7, spin: .7, fade: .55, stamp: .8, swing: .9, burst: .6, turn: .7, glitch: .55, orbit: .85}[m], d * (m === 'layers' ? .72 : .55));
   return st.fits[n].items.some(i => i.m) ? Math.max(q, Math.min(.7, d * .55)) : q;
 }
 // How long the change to fit n takes, and when its clothes start to come in.
@@ -46,7 +47,7 @@ const MOVES = {
   orbit: (p, i, W, H) => { const q = 1 - GLIDE(p), a = q * 4 + i; return {al: c01(p * 4), dx: Math.cos(a) * q * W * .6, dy: Math.sin(a) * q * W * .6, rot: q * 3, sc: 1 - .5 * q}; },
   layers: (p, i, W, H) => ({al: c01(p * 4), sc: 1 + .22 * (1 - LAND(p)), dy: -(1 - LAND(p)) * H * .1}),
 };
-const DRESS = ['bottom', 'top', 'outer', 'shoes', 'head', 'extra', 'own']; // the way you get dressed
+const DRESS = dressOrder; // the way you get dressed
 
 // --- One moment --------------------------------------------------------------------------------
 // ctx: {st, qr, shots, opts}. opts is what draw() needs. shots keeps whole pictures for the changes between fits.
@@ -84,7 +85,10 @@ function fitAt(g, u, k, ctx, n, flow) {
   const centred = (q, fn) => { g.save(); g.translate(cx, cy); g.scale(q, q); g.translate(-cx, -cy); fn(); g.restore(); };
   const ground = (x, al) => { g.save(); g.globalAlpha = al; if (x.L.bg === 'none') { g.fillStyle = '#fff'; g.fillRect(0, 0, W * k, H * k); } else { g.scale(k, k); background(g, x.L, W, H, opts.photo, st.drift ? ctx.now : 0); } g.restore(); };
   const shown = x => x !== f || !st.count || st.count === 'plain' ? opts.sums(x) : st.count === 'count' ? opts.sums(x) * GLIDE(c01(u / Math.min(1.1, d * .7))) : u < d * .6 ? '$???' : opts.sums(x); // the price counts up, or stays secret for a while
-  const clothes = (x, o) => draw(g, x, st.ratio, k, {...opts, sums: shown, back: false, over: true, stamp: false, ...o}), foot = (x, text) => clothes(x, {part: 'foot', text});
+  const clothes = (x, o) => draw(g, x, st.ratio, k, {...opts, sums: shown, back: false, over: true, stamp: false, ...o}), foot = (x, text) => { // Build with me: the name of the piece that lands now, and the price so far
+    if (!st.steps || x !== f) return clothes(x, {part: 'foot', text}); const on = nowOn(f.items, opts.pieces), at = Math.min(on.length, Math.floor(c01(u / tr) * on.length * 1.001 + .95)), all = at >= on.length && u > tr; if (!at) return;
+    clothes({...x, name: all ? x.name : opts.pieces[on[at - 1].id].t || x.name, items: on.slice(0, at)}, {part: 'foot', text: 1, sums: st.count === 'guess' ? shown : opts.sums});
+  };
 
   const out = Math.min(.3, tr * .5), swap = old ? BOTH(c01(u / Math.min(.5, tr * .8))) : 1; // the last fit is gone before the new one is complete
   ground(old && swap < 1 ? old : f, 1); if (old && swap < 1) ground(f, swap);
@@ -96,7 +100,7 @@ function fitAt(g, u, k, ctx, n, flow) {
 
   // When each piece starts, and how long it takes
   const layers = m === 'layers', line = [...f.items].sort((a, b) => (layers ? DRESS.indexOf(opts.pieces[a.id].s) - DRESS.indexOf(opts.pieces[b.id].s) : 0) || a.z - b.z), wait = layers && old ? out * .6 : 0;
-  const each = layers ? Math.min(.42, tr * .5) : tr * .62, step = line.length > 1 ? (tr - wait - each) / (line.length - 1) : 0, when = i => each ? c01((u - wait - line.indexOf(i) * step) / each) : 1;
+  const each = layers ? Math.min(.42, tr * (st.steps ? .8 / Math.max(2, line.length) : .5)) : tr * .62, step = line.length > 1 ? (tr - wait - each) / (line.length - 1) : 0, when = i => each ? c01((u - wait - line.indexOf(i) * step) / each) : 1;
   const beat = u * 10 + 1e-6 | 0, quick = Math.max(1, Math.ceil(f.items.length / Math.max(1, d * 10 * .55))); // Flipbook: laid down one per beat, and trembling like paper
   const from = i => [(400 - i.x) * F.s, (500 - i.y) * F.s]; // the way from the middle, for Burst
   const enter = (i, count, item) => {

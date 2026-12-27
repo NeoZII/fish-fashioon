@@ -88,7 +88,7 @@ export function background(g, L, W, H, photo, t) {
   if (L.bg === 'none') return;
   if (L.bg === 'photo' && photo) { const z = Math.max(W / photo.im.width, H / photo.im.height), w = photo.im.width * z, h = photo.im.height * z; g.drawImage(photo.im, (W - w) / 2, (H - h) / 2, w, h); return; }
   if (L.bg === 'grad') { const q = g.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, Math.hypot(W, H) * .62); q.addColorStop(0, L.c); q.addColorStop(1, shade(L.c)); g.fillStyle = q; } else g.fillStyle = L.c;
-  g.fillRect(0, 0, W, H); pattern(g, L, W, H, t);
+  g.fillRect(0, 0, W, H); if (L.split?.c) { g.fillStyle = L.split.c; if (L.split.tall) g.fillRect(0, L.split.mid, W, H - L.split.mid); else g.fillRect(L.split.mid, 0, W - L.split.mid, H); } pattern(g, L, W, H, t);
 }
 
 // over: the background is already there. part: only the 'clothes', or only the 'foot' (name and price).
@@ -113,13 +113,25 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   if (L.total) { g.font = '600 46px ' + FONT; g.textAlign = 'right'; g.fillText(t, W - m, base); room -= g.measureText(t).width + 30; }
   if (L.name) { const n = fit.name || say('untitled'); let z = 46; g.textAlign = 'left'; g.font = `600 ${z}px ` + FONT; while (g.measureText(n).width > room && z > 20) g.font = `600 ${--z}px ` + FONT; g.fillText(n, m, base); }
   if (L.total) { g.globalAlpha = text * .66; g.font = '500 25px ' + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.filter(i => !isBit(i.id)).length}), W - m, low + 9); }
+  if (fit.vs) versus(g, fit, L, W, H, sums, k);
   g.restore(); if (stamp) mark(g, fit, ratio, k, {photo, back});
+}
+
+// This or that: a number and a price for each half, and VS where they meet
+function versus(g, fit, L, W, H, sums, k) {
+  const {spots, fits, from} = fit.vs, {tall, mid, c} = L.split, pill = (x, y, t, z, a, ink, on) => { g.font = `650 ${z}px ` + FONT; const w = Math.max(z * 1.9, g.measureText(t).width + z * 1.1); g.fillStyle = ink; g.beginPath(); g.roundRect(a === 'left' ? x : x - w / 2, y - z * .95, w, z * 1.9, z); g.fill(); g.fillStyle = on; g.textAlign = 'center'; g.fillText(t, a === 'left' ? x + w / 2 : x, y + z * .35); };
+  fits.forEach((f, q) => {
+    const S = spots[q], ink = inkOn(q && c ? {...L, bg: 'solid', c} : L), on = ink === INK ? '#ffffff' : INK, v = sums(f), t = typeof v === 'string' ? v : v ? money(v) : '';
+    if (tall) { pill(70, S.y - 60, String(from + q + 1), 54, 'left', ink, on); if (t) { g.fillStyle = ink; g.textAlign = 'left'; g.font = '600 38px ' + FONT; g.fillText(t, 70, S.y + 52); } }
+    else { pill(S.x, 74, String(from + q + 1), 40, 'mid', ink, on); if (t) { g.fillStyle = ink; g.textAlign = 'center'; g.font = '600 40px ' + FONT; g.fillText(t, S.x, H - 74); } }
+  });
+  const x = W / 2, y = tall ? mid : H / 2; g.shadowColor = 'rgba(12,26,31,.35)'; g.shadowBlur = 22 * k; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 56, 0, 7); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = INK; g.textAlign = 'center'; g.font = '700 46px ' + FONT; g.fillText('VS', x, y + 16);
 }
 
 // Your own words above the clothes, on one line or two
 function caption(g, text, W, top, ink, k, {face: F = 'clean', mode = 'plain', tint} = {}) {
   const w = W - 200, words = text.trim().split(/\s+/), high = lead(F, mode);
-  for (let z = 50; ; z -= 2) {
+  for (let z = /^#\d+$/.test(text) ? 88 : 50; ; z -= 2) {
     g.font = face(F, z); const rows = []; for (const s of words) { const l = rows.length && rows[rows.length - 1] + ' ' + s; if (l && g.measureText(l).width <= w) rows[rows.length - 1] = l; else rows.push(s); }
     if (z > 22 && (rows.length > 2 || rows.some(r => g.measureText(r).width > w))) continue;
     rows.slice(0, 3).forEach((r, n) => { const q = g.measureText(r).width; letter(g, r, W / 2 - q / 2, top - CAP / 2 + z * .35 + (n - (rows.length - 1) / 2) * z * high, z, {mode, ink, tint, k, w: q}); }); return;
@@ -128,7 +140,7 @@ function caption(g, text, W, top, ink, k, {face: F = 'clean', mode = 'plain', ti
 
 // "made using fashionsea": small, see-through text in the colour of the name. In a video it is drawn last, so it stays put and sharp while the clothes move.
 export function mark(g, {L}, ratio, k, {photo, back = true} = {}) {
-  if (!L.mark) return; const {end, edge: x} = frame(ratio, L), ph = back && L.bg === 'photo' ? photo : null, ink = inkOn(back ? L : {...L, bg: 'none'}, ph);
+  if (!L.mark) return; const {end, edge: x} = frame(ratio, L), ph = back && L.bg === 'photo' ? photo : null, ink = inkOn(back ? L.split?.tall && L.split.c ? {...L, bg: 'solid', c: L.split.c} : L : {...L, bg: 'none'}, ph);
   const a = say('made') + ' ', small = '500 25px ' + FONT; g.save(); g.scale(k, k); g.textAlign = 'left'; g.fillStyle = ink; g.globalAlpha = ph ? .82 : .62;
   if (ph) { g.shadowColor = ink === INK ? 'rgba(255,255,255,.55)' : 'rgba(12,26,31,.55)'; g.shadowBlur = 8 * k; } // a photo can be light and dark in the same corner
   g.font = small; const w = g.measureText(a).width; g.fillText(a, x, end - 13); g.font = '650 25px ' + FONT; g.fillText(SITE.mark, x + w, end - 13); g.restore();

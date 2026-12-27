@@ -26,4 +26,4 @@ export const doneTyping = () => { const e = field(); if (e) e.blur(); };
 addEventListener('focusout', settle); addEventListener('focusin', () => { if (field()) layout(); });
 addEventListener('scroll', () => field() ? layout() : settle(), {passive: true}); addEventListener('orientationchange', settle); addEventListener('pageshow', settle);
 V?.addEventListener('resize', () => { layout(); if (!field()) settle(); }); V?.addEventListener('scroll', () => field() ? layout() : settle());
-addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing && ev.target.matches?.('input')) doneTyping(); });
+addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing && ev.target.matches?.('input') && !ev.target.form) doneTyping(); });

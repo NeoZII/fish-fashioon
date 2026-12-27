@@ -18,12 +18,12 @@ export async function codecFor(size, fps, rate) {
 }
 
 // need(n): loads the pictures of fit n (-1 is the opening, one past the last fit is the ending) and lets go of the ones before it.
-export async function encode({ctx, cfg, need, tell, stopped}) {
+export async function encode({ctx, cfg, sound, need, tell, stopped}) {
   const {st} = ctx, size = SIZE[st.ratio], fps = cfg.framerate, N = Math.round(length(st) * fps), c = canvas(...size), g = c.getContext('2d', {alpha: false}), k = size[0] / RATIOS[st.ratio][0];
-  const {Muxer, ArrayBufferTarget} = await import('./mp4-muxer.mjs'), mux = new Muxer({target: new ArrayBufferTarget, video: {codec: 'avc', width: size[0], height: size[1], frameRate: fps}, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
+  const {Muxer, ArrayBufferTarget} = await import('./mp4-muxer.mjs'), mux = new Muxer({target: new ArrayBufferTarget, video: {codec: 'avc', width: size[0], height: size[1], frameRate: fps}, ...(sound && {audio: {codec: 'aac', numberOfChannels: sound.channels, sampleRate: sound.rate}}), fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
   let bad = null, fit = null, key = 0; const enc = new VideoEncoder({output: (a, b) => { try { mux.addVideoChunk(a, b); } catch (e) { bad = e; } }, error: e => bad = e});
   try {
-    enc.configure(cfg);
+    enc.configure(cfg); sound?.chunks.forEach((c, n) => mux.addAudioChunkRaw(c.data, c.type, c.at, c.long, n ? undefined : {decoderConfig: sound.info}));
     for (let n = 0; n < N; n++) {
       if (bad) throw bad; if (stopped()) return null; const t = n / fps, f = where(st, t).n; let first = false;
       if (f !== fit) { await need(f); fit = f; first = true; }

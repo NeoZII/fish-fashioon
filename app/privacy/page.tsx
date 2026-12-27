@@ -9,15 +9,16 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy" updated="December 25, 2026" other="terms">
+    <LegalPage title="Privacy policy" updated="December 27, 2026" other="terms">
       <p>
         This page covers the Fashion Sea website and Fit Builder, on the web and as an app inside Discord. In short: no accounts, no ads, we don&apos;t sell
         data, and your pictures and videos are made on your own device.
       </p>
       <h2>Fit Builder: what stays on your device</h2>
       <p>
-        Pictures and videos are made in your browser. They are not uploaded to us, and neither are photos you add. Your fits and settings are saved in your
-        browser so you find them again next time. Photos you add are not saved after you close the page.
+        Pictures and videos are made in your browser. They are not uploaded to us, and neither are photos you add. Your posts, your
+        settings, and the photos and sounds you add are saved in your own browser, on this device, so you find them again next time. You can delete photos and
+        posts in the app, or everything at once by clearing this site&apos;s data in your browser.
       </p>
       <h2>When you share a link to a fit</h2>
       <p>

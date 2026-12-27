@@ -39,7 +39,7 @@ function six(st) {
 }
 const three = st => st.fits.filter(f => f.items.length).slice(0, 3);
 const under = (st, e) => st.fits[e === 'end' ? st.fits.length - 1 : 0]; // the fit whose background it borrows
-export const edgeIds = (st, e) => ({plain: () => [], wall: () => [], pieces: () => six(st).map(i => i.id), cards: () => three(st).flatMap(f => f.items.map(i => i.id)), over: () => under(st, e).items.map(i => i.id)})[st[e].look]();
+export const edgeIds = (seen, e) => edgeUses(seen.src || seen, e), edgeUses = (st, e) => ({plain: () => [], wall: () => [], pieces: () => six(st).map(i => i.id), cards: () => three(st).flatMap(f => f.items.map(i => i.id)), over: () => under(st, e).items.map(i => i.id)})[st[e].look]();
 
 // The biggest letters with which the text fits in the box
 function setText(g, text, w, h, most, F, mode) {
@@ -57,7 +57,8 @@ const WORD = {
 };
 
 // e: 'open' or 'end'. u: seconds since it began.
-export function edge(g, u, k, {st, opts, shots, now = 0}, e = 'open') {
+export function edge(g, u, k, {st: seen, opts, shots, now = 0}, e = 'open') {
+  const st = seen.src || seen; // the fits themselves, not the way a format shows them
   const o = st[e], f = under(st, e), [W, H] = RATIOS[st.ratio], wide = st.ratio === '16:9', bare = {name: false, total: false, tags: false, mark: false, cap: ''}, none = {...f.L, ...bare}, F = st.face || 'clean', mode = st.letters || 'plain', tint = st.tint;
   const {s, ox, oy, end, edge: side} = frame(st.ratio, none), top = st.ratio === '9:16' ? 195 : 45, tall = end - top, at = i => c01((u - i * .06) / .5), clear = f.L.bg === 'none';
   g.save(); g.scale(k, k); if (clear) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); } else background(g, f.L, W, H, opts.photo, st.drift ? now : 0);

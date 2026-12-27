@@ -1,13 +1,16 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Bell, ImageIcon, Sparkles, Vote } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Bell, Gift, ImageIcon, Sparkles, Vote } from 'lucide-react'
 import { ViewShell } from '@/components/view-shell'
+import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
+import { useWishlistEvent, WISHLIST_TILE_ID } from '@/lib/wishlist-event'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
 const IC_ANCHOR = 'interest-checks'
+const DISCORD_URL = SOCIALS.find((s) => s.label === 'DISCORD')?.href ?? '/socials'
 
 /**
  * Community Hub (/community): tiles for each community section, then the
@@ -17,6 +20,7 @@ const IC_ANCHOR = 'interest-checks'
 export function CommunityHub({ onBack }: { onBack: () => void }) {
   const t = useT()
   const c = t.community
+  const wishlistOn = useWishlistEvent()
 
   const openIc = () => document.getElementById(IC_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
@@ -26,6 +30,27 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
 
       {/* Hub tiles */}
       <div className="mb-16 grid max-w-4xl gap-4 sm:grid-cols-2">
+        {wishlistOn && (
+          <motion.a
+            id={WISHLIST_TILE_ID}
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1 }}
+            className="group relative flex min-h-[132px] flex-col justify-between gap-4 overflow-hidden bg-[#c8102e] p-6 text-left text-white transition-colors hover:bg-foreground hover:text-background"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
+          >
+            <Gift className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-20" aria-hidden />
+            <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.wishTile}</span>
+            <span className="flex items-end justify-between gap-4">
+              <span className="font-mono text-xs leading-relaxed">{c.wishTileSub}</span>
+              <ArrowUpRight className="size-5 shrink-0" aria-hidden />
+            </span>
+          </motion.a>
+        )}
+
         <motion.button
           type="button"
           onClick={openIc}
@@ -43,20 +68,23 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           </span>
         </motion.button>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.18 }}
-          className="relative flex min-h-[132px] flex-col justify-between gap-4 border border-dashed border-border p-6 text-muted-foreground"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
-          aria-disabled
-        >
-          <span className="font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.soonTile}</span>
-          <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed">{c.soonTileSub}</span>
-            <Sparkles className="size-5 shrink-0" aria-hidden />
-          </span>
-        </motion.div>
+        {/* The event takes this place while it runs. */}
+        {!wishlistOn && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.18 }}
+            className="relative flex min-h-[132px] flex-col justify-between gap-4 border border-dashed border-border p-6 text-muted-foreground"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }}
+            aria-disabled
+          >
+            <span className="font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.soonTile}</span>
+            <span className="flex items-end justify-between gap-4">
+              <span className="font-mono text-xs leading-relaxed">{c.soonTileSub}</span>
+              <Sparkles className="size-5 shrink-0" aria-hidden />
+            </span>
+          </motion.div>
+        )}
       </div>
 
       {/* Interest Checks Vote */}

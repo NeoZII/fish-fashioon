@@ -56,6 +56,7 @@ type SectionId =
 type Step = { title: string; body: string }
 
 export type WhatsNewCard =
+  | 'wishlist'
   | 'sellers'
   | 'shipping'
   | 'sort'
@@ -237,6 +238,9 @@ export type Messages = {
     /** Community Hub (/community): intro under the title. */
     intro: string
     /** Hub tiles: the live one, and the placeholder for what comes next. */
+    /** Shown while the event runs (lib/wishlist-event.ts). */
+    wishTile: string
+    wishTileSub: string
     icTile: string
     icTileSub: string
     soonTile: string
@@ -551,6 +555,8 @@ const en: Messages = {
   offerSignup: 'Create your Kakobuy account',
   community: {
     intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
+    wishTile: 'WIN YOUR WISHLIST',
+    wishTileSub: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).',
     icTile: 'INTEREST CHECKS VOTE',
     icTileSub: 'Vote for your grails so the sellers make them',
     soonTile: 'MORE SOON',
@@ -673,6 +679,7 @@ const en: Messages = {
     gotIt: 'GOT IT',
     open: 'OPEN',
     cards: {
+      wishlist: { title: 'WIN YOUR WISHLIST', body: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).' },
       sellers: { title: 'SELLER PAGES', body: 'Every seller now has a picture and a page with all their finds.' },
       shipping: { title: 'SHIPPING ESTIMATE', body: 'Tap what you’re ordering, pick your country and see what the parcel will cost.' },
       sort: { title: 'SORT BY PRICE', body: 'Lowest or highest first, or only the price range you want.' },
@@ -893,6 +900,8 @@ const fr: Messages = {
   offerSignup: 'Crée ton compte Kakobuy',
   community: {
     intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
+    wishTile: 'GAGNE TA WISHLIST',
+    wishTileSub: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).',
     icTile: 'VOTES INTEREST CHECKS',
     icTileSub: 'Vote pour tes grails pour que les vendeurs les produisent',
     soonTile: 'BIENTÔT PLUS',
@@ -1015,6 +1024,7 @@ const fr: Messages = {
     gotIt: 'COMPRIS',
     open: 'OUVRIR',
     cards: {
+      wishlist: { title: 'GAGNE TA WISHLIST', body: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).' },
       sellers: { title: 'UNE PAGE PAR VENDEUR', body: 'Chaque vendeur a maintenant une photo et une page avec tous ses articles.' },
       shipping: { title: 'ESTIMER LA LIVRAISON', body: 'Touche ce que tu commandes, choisis ton pays et vois combien coûtera le colis.' },
       sort: { title: 'TRI PAR PRIX', body: 'Du moins cher au plus cher, l’inverse, ou seulement la gamme de prix que tu veux.' },
@@ -1268,6 +1278,8 @@ const ru: Messages = {
   offerSignup: 'Создай аккаунт Kakobuy',
   community: {
     intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
+    wishTile: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ',
+    wishTileSub: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).',
     icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
     icTileSub: 'Голосуй за свои грейлы, чтобы продавцы их сделали',
     soonTile: 'СКОРО ЕЩЁ',
@@ -1390,6 +1402,7 @@ const ru: Messages = {
     gotIt: 'ПОНЯТНО',
     open: 'ОТКРЫТЬ',
     cards: {
+      wishlist: { title: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ', body: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).' },
       sellers: { title: 'СТРАНИЦЫ ПРОДАВЦОВ', body: 'У каждого продавца теперь есть картинка и страница со всеми его товарами.' },
       shipping: { title: 'РАСЧЁТ ДОСТАВКИ', body: 'Отметь, что заказываешь, выбери страну и узнай, сколько будет стоить посылка.' },
       sort: { title: 'СОРТИРОВКА ПО ЦЕНЕ', body: 'Сначала дешёвые, сначала дорогие или только нужный диапазон цен.' },
@@ -1643,6 +1656,8 @@ const pl: Messages = {
   offerSignup: 'Załóż konto Kakobuy',
   community: {
     intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
+    wishTile: 'WYGRAJ SWOJĄ WISHLISTĘ',
+    wishTileSub: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).',
     icTile: 'GŁOSOWANIE NA INTEREST CHECKI',
     icTileSub: 'Głosuj na swoje graile, żeby sprzedawcy je zrobili',
     soonTile: 'WIĘCEJ WKRÓTCE',
@@ -1765,6 +1780,7 @@ const pl: Messages = {
     gotIt: 'ROZUMIEM',
     open: 'OTWÓRZ',
     cards: {
+      wishlist: { title: 'WYGRAJ SWOJĄ WISHLISTĘ', body: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).' },
       sellers: { title: 'STRONY SPRZEDAWCÓW', body: 'Każdy sprzedawca ma teraz zdjęcie i stronę ze wszystkimi swoimi produktami.' },
       shipping: { title: 'KOSZT WYSYŁKI', body: 'Zaznacz, co zamawiasz, wybierz kraj i zobacz, ile będzie kosztować paczka.' },
       sort: { title: 'SORTOWANIE PO CENIE', body: 'Od najtańszych, od najdroższych albo tylko wybrany zakres cen.' },

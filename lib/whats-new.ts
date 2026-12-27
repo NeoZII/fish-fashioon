@@ -23,7 +23,9 @@ const RETURNING_KEYS = [
 ]
 
 export const CARDS_NEW: WhatsNewCard[] = ['find', 'trending', 'favs', 'buy', 'codes', 'weekly', 'prefs', 'shareFavs']
+/** 'wishlist' is left out once the event is over. */
 export const CARDS_RETURNING: WhatsNewCard[] = [
+  'wishlist',
   'shipping',
   'sellers',
   'sort',
@@ -47,6 +49,7 @@ export const CARD_TARGET: Partial<Record<WhatsNewCard, Exclude<ViewId, 'menu'>>>
   search: 'archive',
   items: 'archive',
   sellers: 'sellers',
+  wishlist: 'community',
   sort: 'archive',
 }
 

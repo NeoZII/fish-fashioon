@@ -1,91 +1,126 @@
 // The slideshow. scene(g, t) draws the moment t, for the preview and for the file.
 import {RATIOS, FONT, canvas, draw, mark, background} from './draw.js';
-import {INK, clamp, chance, frame} from './fit.js';
+import {INK, chance, frame} from './fit.js';
 import {SITE} from './site.js';
 import {t as say} from './text.js';
+import {opening, openFor, openIds, STILL} from './opening.js';
+import {c01, mix, POP, LAND, REST, GLIDE, LEAVE, BOTH, WHIP} from './ease.js';
+export {openFor, openIds};
 
 export const CARD = 1.5; // seconds the end card stays
-export const length = st => st.fits.length * st.pace + (st.card ? CARD : 0);
-
-// --- Easing ------------------------------------------------------------------------------------
-const c01 = t => clamp(t, 0, 1), c2 = v => Math.round(v), mix = (a, b, p) => a + (b - a) * p;
-// The same curves as CSS cubic-bezier()
-function bezier(x1, y1, x2, y2) {
-  const f = (a, b, t) => ((1 - 3 * b + 3 * a) * t + 3 * b - 6 * a) * t * t + 3 * a * t;
-  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 18; i++) { if (f(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } return f(y1, y2, t); };
+export const length = st => openFor(st) + st.fits.length * st.pace + (st.card ? CARD : 0);
+// What is on screen at t: the opening (n = -1), fit n, or the end card (n = 'card'), and for how long already.
+export function where(st, t) {
+  const o = openFor(st), all = st.fits.length * st.pace, e = 1e-6; if (t < o - e) return {n: -1, u: t}; t -= o;
+  if (st.card && t >= all - e) return {n: 'card', u: Math.max(0, t - all)};
+  const n = Math.min(st.fits.length - 1, t / st.pace + e | 0); return {n, u: Math.max(0, t - n * st.pace)};
 }
-// A weight on a spring, from 0 to 1. bounce: 0 stops dead, 1 swings a lot. Scaled so that it rests at t = 1.
-function spring(bounce) {
-  const z = mix(1, .42, bounce), w = 6.6 / z, d = w * Math.sqrt(Math.max(1e-6, 1 - z * z));
-  const s = t => 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)), end = s(1);
-  return t => t <= 0 ? 0 : t >= 1 ? 1 : s(t) + (1 - end) * t;
-}
-const POP = spring(.62), LAND = spring(.38), REST = spring(.12), GLIDE = bezier(.16, 1, .3, 1), LEAVE = bezier(.5, 0, .85, .3), BOTH = bezier(.65, 0, .35, 1), WHIP = bezier(.62, 0, .16, 1);
+// The clothes needed around fit n, so the video never holds more pictures than that.
+export const idsFor = (st, n) => n < 0 ? openIds(st) : (st.fits[n]?.items || []).map(i => i.id);
 
 const PUSH = 1.08; // how close Zoom gets by the end of a fit
+// Each fit, and each piece in it, can have its own animation. Without one it follows the slideshow.
+export const motionOf = (st, n) => st.fits[n].m || st.motion;
+export const transOf = (st, n) => { if (!n && !openFor(st)) return 'cut'; const q = st.fits[n].tr || st.trans || 'flow'; return !n && q === 'flow' ? 'fade' : q; };
 
 // How long the clothes of one fit take to arrive, in seconds.
-const arrive = (m, d) => Math.min({pop: .62, drop: .78, slide: .62, zoom: .45, cut: .3, whip: .46, flip: 0, layers: 1.35}[m], d * (m === 'layers' ? .72 : .55));
+function arrive(st, n) {
+  const m = motionOf(st, n), d = st.pace, q = Math.min({pop: .62, drop: .78, slide: .62, zoom: .45, cut: .3, flip: 0, layers: 1.35, rise: .7, spin: .7, fade: .55}[m], d * (m === 'layers' ? .72 : .55));
+  return st.fits[n].items.some(i => i.m) ? Math.max(q, Math.min(.7, d * .55)) : q;
+}
+// How long the change to fit n takes, and when its clothes start to come in.
+function cross(st, n) { const q = transOf(st, n), T = Math.min({fade: .4, push: .5, up: .5, cover: .55, whip: .46, zoom: .5, circle: .55, blinds: .5, flash: .36}[q] || 0, st.pace * .45); return {q, T, lag: T * .45}; }
+
+// How one piece comes in. p runs from 0 to 1.
+const MOVES = {
+  pop: p => ({al: c01(p * 5), sc: .55 + .45 * POP(p), dy: 46 * (1 - GLIDE(p))}),
+  drop: (p, i, W, H) => ({al: p ? 1 : 0, dy: -(1 - LAND(p)) * H * 1.1, rot: (1 - REST(p)) * (i % 2 ? .2 : -.2)}),
+  slide: (p, i, W) => ({dx: (1 - REST(p)) * W * 1.15}),
+  rise: (p, i, W, H) => ({al: p ? 1 : 0, dy: (1 - REST(p)) * H * 1.1}),
+  spin: p => ({al: c01(p * 4), rot: (1 - LAND(p)) * -2.8, sc: .3 + .7 * GLIDE(p)}),
+  fade: p => ({al: BOTH(p)}),
+  cut: p => ({al: p ? 1 : 0}),
+  layers: (p, i, W, H) => ({al: c01(p * 4), sc: 1 + .22 * (1 - LAND(p)), dy: -(1 - LAND(p)) * H * .1}),
+};
+const DRESS = ['bottom', 'top', 'outer', 'shoes', 'head', 'extra', 'own']; // the way you get dressed
 
 // --- One moment --------------------------------------------------------------------------------
-// ctx: {st, qr, shots, opts}. opts is what draw() needs. shots keeps whole pictures for the whip pan.
+// ctx: {st, qr, shots, opts}. opts is what draw() needs. shots keeps whole pictures for the changes between fits.
 export function scene(g, t, k, ctx) {
-  const {st, opts} = ctx, all = st.fits.length * st.pace; g.globalAlpha = 1; if (st.card && t >= all) return endCard(g, t - all, k, ctx);
-  const n = Math.min(st.fits.length - 1, t / st.pace + 1e-6 | 0); clothing(g, t, k, ctx, n); mark(g, st.fits[n], st.ratio, k, opts);
+  const {st, opts} = ctx, {n, u} = where(st, t); g.globalAlpha = 1; if (n === 'card') return endCard(g, u, k, ctx);
+  if (n < 0) { opening(g, u, k, ctx); if (!st.open.by) mark(g, st.fits[0], st.ratio, k, opts); return; }
+  const {q, T, lag} = cross(st, n);
+  if (q === 'flow' || q === 'cut') fitAt(g, u, k, ctx, n, q === 'flow');
+  else if (u >= T) fitAt(g, u - lag, k, ctx, n);
+  else {
+    const [W, H] = RATIOS[st.ratio].map(v => Math.round(v * k)), was = shot(ctx, n - 1, k, W, H); let now = ctx.shots.get('now'); if (!now) ctx.shots.set('now', now = canvas(W, H));
+    fitAt(now.getContext('2d'), Math.max(0, u - lag), k, ctx, n); CHANGE[q](g, c01(u / T), was, now, W, H, ctx, T); g.globalAlpha = 1;
+  }
+  mark(g, st.fits[n], st.ratio, k, opts);
 }
-function clothing(g, t, k, ctx, n) {
-  const {st, opts} = ctx, [W, H] = RATIOS[st.ratio], d = st.pace, u = Math.max(0, t - n * d), f = st.fits[n], old = st.fits[n - 1], m = st.motion, tr = arrive(m, d), p = c01(u / tr);
+// The last moment of the opening or of a fit, kept while the next one takes over.
+function shot(ctx, n, k, W, H) {
+  let c = ctx.shots.get(n); if (c) return c; for (const [i, o] of ctx.shots) if (typeof i === 'number' && i !== n) { o.width = o.height = 0; ctx.shots.delete(i); }
+  c = canvas(W, H); const g = c.getContext('2d'), {st} = ctx; if (n < 0) opening(g, st.open.secs, k, ctx); else fitAt(g, st.pace - cross(st, n).lag, k, ctx, n); ctx.shots.set(n, c); return c;
+}
+
+// Fit n on its own ground. flow: the clothes of the last fit leave while these come in.
+function fitAt(g, u, k, ctx, n, flow) {
+  const {st, opts} = ctx, [W, H] = RATIOS[st.ratio], d = st.pace, f = st.fits[n], m = motionOf(st, n), old = flow && m !== 'cut' && m !== 'flip' ? st.fits[n - 1] : null, tr = arrive(st, n), p = tr ? c01(u / tr) : 1;
   const F = frame(st.ratio, f.L), cx = W * k / 2, cy = (F.oy + 780 * F.s) * k; // zooms towards a low point, so the clothes never reach the name
   const centred = (q, fn) => { g.save(); g.translate(cx, cy); g.scale(q, q); g.translate(-cx, -cy); fn(); g.restore(); };
-  const ground = (x, al) => { if (x.L.bg === 'none') { g.save(); g.globalAlpha = al; g.fillStyle = '#fff'; g.fillRect(0, 0, W * k, H * k); g.restore(); return; } g.save(); g.globalAlpha = al; g.scale(k, k); background(g, x.L, W, H, opts.photo); g.restore(); };
+  const ground = (x, al) => { g.save(); g.globalAlpha = al; if (x.L.bg === 'none') { g.fillStyle = '#fff'; g.fillRect(0, 0, W * k, H * k); } else { g.scale(k, k); background(g, x.L, W, H, opts.photo); } g.restore(); };
   const clothes = (x, o) => draw(g, x, st.ratio, k, {...opts, back: false, over: true, stamp: false, ...o}), foot = (x, text) => clothes(x, {part: 'foot', text});
-
-  if (m === 'cut') { ground(f, 1); centred(1 + .045 * (1 - GLIDE(p)), () => clothes(f, {part: 'clothes'})); foot(f, 1); return; }
-
-  if (m === 'whip') { // the camera swings from one fit to the next: both pictures side by side, smeared while it is fast
-    const shot = i => { let c = ctx.shots.get(i); if (!c) { for (const [q, o] of ctx.shots) if (q < i - 1 || q > i) { o.width = o.height = 0; ctx.shots.delete(q); } c = canvas(W * k, H * k); const a = c.getContext('2d'), keep = g; g = a; ground(st.fits[i], 1); clothes(st.fits[i]); g = keep; ctx.shots.set(i, c); } return c; };
-    const now = shot(n); if (p >= 1 || !old) { if (old || p >= 1) { g.drawImage(now, 0, 0); return; } ground(f, 1); }
-    // Ten shifted copies would show as stripes, so the pictures are first squeezed sideways by one shift: that fills the gaps.
-    const wide = c2(W * k), high = c2(H * k), at = q => WHIP(c01(q)), was = old && shot(n - 1), N = 10, from = at(p - .035 / tr), to = at(p), q = Math.max(1, (to - from) * wide / (N - 1)), slim = Math.ceil(wide / q);
-    const strip = ctx.strip ||= canvas(wide * 2, high), z = strip.getContext('2d'); z.imageSmoothingQuality = 'medium'; z.clearRect(0, 0, slim * 2, high); if (was) z.drawImage(was, 0, 0, slim, high); z.drawImage(now, slim, 0, slim, high);
-    for (let i = 0; i < N; i++) { const x = (from + (to - from) * i / (N - 1)) * wide; g.globalAlpha = 1 / (i + 1); if (!was && i === 0) ground(f, 1); g.drawImage(strip, 0, 0, slim * 2, high, -x, 0, wide * 2, high); }
-    g.globalAlpha = 1; return;
-  }
-
-  if (m === 'flip') { // stop motion: the pieces are laid down one per beat and keep trembling like paper
-    const beat = u * 10 + 1e-6 | 0; ground(f, 1); const quick = Math.max(1, Math.ceil(f.items.length / Math.max(1, d * 10 * .55)));
-    clothes(f, {text: beat * quick >= f.items.length - 1 ? 1 : 0, move: i => {
-      if (i > beat * quick) return {al: 0}; const fresh = i > (beat - 1) * quick, r = q => chance(beat % 3 + 1, i * 5 + q) - .5;
-      return {rot: r(0) * .05 + (fresh ? r(3) * .12 : 0), dx: r(1) * 7, dy: r(2) * 7, sc: fresh ? 1.06 : 1};
-    }}); return;
-  }
 
   const out = Math.min(.3, tr * .5), swap = old ? BOTH(c01(u / Math.min(.5, tr * .8))) : 1; // the last fit is gone before the new one is complete
   ground(old && swap < 1 ? old : f, 1); if (old && swap < 1) ground(f, swap);
   const gone = old ? c01(u / out) : 1, late = old ? c01(p * 2 - 1) : p; // one name leaves, then the next comes
-  if (gone < 1) centred(m === 'zoom' ? PUSH + .05 * gone : 1, () => clothes(old, {part: 'clothes', text: 1 - gone, move: () => m === 'slide' ? {dx: -LEAVE(gone) * W * 1.25} : m === 'drop' ? {dy: LEAVE(gone) * H * 1.15} : {al: 1 - gone, sc: m === 'zoom' ? 1 : 1 - .05 * LEAVE(gone)}})), foot(old, 1 - gone);
-
-  if (m === 'zoom') { centred(1 + (PUSH - 1) * (1 - (1 - u / d) ** 1.7), () => clothes(f, {part: 'clothes', text: p, move: () => ({al: BOTH(p)})})); foot(f, late); return; }
-
-  if (m === 'layers') { // trousers, top, jacket, shoes, hat, extras: the way you get dressed
-    const dress = ['bottom', 'top', 'outer', 'shoes', 'head', 'extra', 'own'], line = [...f.items].sort((a, b) => dress.indexOf(opts.pieces[a.id].s) - dress.indexOf(opts.pieces[b.id].s) || a.z - b.z), each = Math.min(.42, tr * .5), wait = old ? out * .6 : 0, step = line.length > 1 ? (tr - wait - each) / (line.length - 1) : 0;
-    clothes(f, {text: c01((u - tr * .6) / (tr * .35)), move: (i, count, item) => { const q = c01((u - wait - line.indexOf(item) * step) / each), r = LAND(q); return {al: c01(q * 4), sc: 1 + .22 * (1 - r), dy: -(1 - r) * H * .1}; }}); return;
+  if (gone < 1) {
+    const zoomed = motionOf(st, n - 1) === 'zoom' ? PUSH : 1, away = 1 - .05 * LEAVE(gone);
+    centred(zoomed, () => clothes(old, {part: 'clothes', text: 1 - gone, move: () => m === 'slide' ? {dx: -LEAVE(gone) * W * 1.25} : m === 'drop' ? {dy: LEAVE(gone) * H * 1.15} : m === 'rise' ? {dy: -LEAVE(gone) * H * 1.15} : {al: 1 - gone, sc: away}})); foot(old, 1 - gone);
   }
 
-  clothes(f, {text: late, move: (i, count) => {
-    const each = tr * .62, wait = count > 1 ? i / (count - 1) * (tr - each) : 0, q = c01((u - wait) / each);
-    if (m === 'pop') { const r = POP(q); return {al: c01(q * 5), sc: .55 + .45 * r, dy: 46 * (1 - GLIDE(q))}; }
-    if (m === 'drop') { const r = LAND(q); return {al: q ? 1 : 0, dy: -(1 - r) * H * 1.1, rot: (1 - REST(q)) * (i % 2 ? .2 : -.2)}; }
-    return {dx: (1 - REST(q)) * W * 1.15};
-  }});
+  // When each piece starts, and how long it takes
+  const layers = m === 'layers', line = [...f.items].sort((a, b) => (layers ? DRESS.indexOf(opts.pieces[a.id].s) - DRESS.indexOf(opts.pieces[b.id].s) : 0) || a.z - b.z), wait = layers && old ? out * .6 : 0;
+  const each = layers ? Math.min(.42, tr * .5) : tr * .62, step = line.length > 1 ? (tr - wait - each) / (line.length - 1) : 0, when = i => each ? c01((u - wait - line.indexOf(i) * step) / each) : 1;
+  const beat = u * 10 + 1e-6 | 0, quick = Math.max(1, Math.ceil(f.items.length / Math.max(1, d * 10 * .55))); // Flipbook: laid down one per beat, and trembling like paper
+  const move = (i, count, item) => {
+    if (item.m && MOVES[item.m]) return MOVES[item.m](when(item), i, W, H);
+    if (m === 'cut') return {al: 1}; if (m === 'zoom') return {al: BOTH(p)};
+    if (m !== 'flip') return MOVES[m](when(item), i, W, H);
+    if (i > beat * quick) return {al: 0}; const fresh = i > (beat - 1) * quick, r = q => chance(beat % 3 + 1, i * 5 + q) - .5;
+    return {rot: r(0) * .05 + (fresh ? r(3) * .12 : 0), dx: r(1) * 7, dy: r(2) * 7, sc: fresh ? 1.06 : 1};
+  };
+  const near = m === 'cut' ? 1 + .045 * (1 - GLIDE(p)) : m === 'zoom' ? 1 + (PUSH - 1) * (1 - (1 - c01(u / d)) ** 1.7) : 1;
+  const text = m === 'cut' ? 1 : m === 'flip' ? +(beat * quick >= f.items.length - 1) : layers ? c01((u - tr * .6) / (tr * .35)) : late;
+  centred(near, () => clothes(f, {part: 'clothes', text, move})); foot(f, text);
 }
+
+// --- From one fit to the next ------------------------------------------------------------------
+// a is the picture before, b the one after, p runs from 0 to 1.
+const CHANGE = {
+  fade: (g, p, a, b) => { g.drawImage(a, 0, 0); g.globalAlpha = BOTH(p); g.drawImage(b, 0, 0); },
+  push: (g, p, a, b, W) => { const x = Math.round(BOTH(p) * W); g.drawImage(a, -x, 0); g.drawImage(b, W - x, 0); },
+  up: (g, p, a, b, W, H) => { const y = Math.round(BOTH(p) * H); g.drawImage(a, 0, -y); g.drawImage(b, 0, H - y); },
+  cover: (g, p, a, b, W, H) => { const q = GLIDE(p); g.drawImage(a, 0, -q * H * .12); g.fillStyle = `rgba(12,26,31,${.45 * q})`; g.fillRect(0, 0, W, H); g.save(); g.shadowColor = 'rgba(12,26,31,.4)'; g.shadowBlur = W * .05; g.drawImage(b, 0, Math.round((1 - q) * H)); g.restore(); },
+  zoom: (g, p, a, b, W, H) => { const at = (c, s, al) => { g.globalAlpha = al; g.drawImage(c, W / 2 * (1 - s), H / 2 * (1 - s), W * s, H * s); }; at(b, 1 + .3 * (1 - GLIDE(p)), 1); at(a, 1 + 1.7 * LEAVE(p), 1 - c01((p - .25) / .45)); },
+  circle: (g, p, a, b, W, H) => { g.drawImage(a, 0, 0); g.save(); g.beginPath(); g.arc(W / 2, H / 2, BOTH(p) * Math.hypot(W, H) / 2 + .01, 0, 7); g.clip(); g.drawImage(b, 0, 0); g.restore(); },
+  blinds: (g, p, a, b, W, H) => { const n = 7, w = Math.ceil(W / n); g.drawImage(a, 0, 0); for (let i = 0; i < n; i++) { const q = Math.round(w * BOTH(c01((p - i * .05) / .7))), x = i * w, s = Math.min(q, W - x); if (s > 0) g.drawImage(b, x, 0, s, H, x, 0, s, H); } },
+  flash: (g, p, a, b, W, H) => { g.drawImage(p < .35 ? a : b, 0, 0); g.globalAlpha = p < .35 ? c01(p / .35) : 1 - GLIDE(c01((p - .35) / .65)); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); },
+  // The camera swings: both pictures side by side, smeared while it is fast. Ten shifted copies would show
+  // as stripes, so the pictures are first squeezed sideways by one shift: that fills the gaps.
+  whip: (g, p, a, b, W, H, ctx, T) => {
+    const at = q => WHIP(c01(q)), N = 10, from = at(p - .035 / T), to = at(p), slim = Math.ceil(W / Math.max(1, (to - from) * W / (N - 1)));
+    const strip = ctx.strip ||= canvas(W * 2, H), z = strip.getContext('2d'); z.imageSmoothingQuality = 'medium'; z.clearRect(0, 0, slim * 2, H); z.drawImage(a, 0, 0, slim, H); z.drawImage(b, slim, 0, slim, H);
+    for (let i = 0; i < N; i++) { g.globalAlpha = 1 / (i + 1); g.drawImage(strip, 0, 0, slim * 2, H, -(from + (to - from) * i / (N - 1)) * W, 0, W * 2, H); }
+  },
+};
 
 // True when this moment looks exactly like the one before, so the video can reuse the picture.
 export function same(t, before, st) {
-  const d = st.pace, all = st.fits.length * d; if (st.card && t >= all) return before >= all + .85;
-  const n = t / d + 1e-6 | 0; if (before < 0 || (before / d + 1e-6 | 0) !== n) return false; const u = t - n * d, w = before - n * d;
-  if (st.motion === 'zoom') return false; if (st.motion === 'flip') return (u * 10 + 1e-6 | 0) === (w * 10 + 1e-6 | 0);
-  return w >= arrive(st.motion, d);
+  if (before < 0) return false; const a = where(st, t), b = where(st, before); if (a.n !== b.n) return false; if (a.n === 'card') return b.u >= .85; if (a.n < 0) return b.u >= STILL;
+  const {T, lag} = cross(st, a.n), m = motionOf(st, a.n), x = a.u - lag, y = b.u - lag; if (b.u < T || m === 'zoom' || y < arrive(st, a.n)) return false;
+  return m !== 'flip' || (x * 10 + 1e-6 | 0) === (y * 10 + 1e-6 | 0);
 }
 
 // --- End card ----------------------------------------------------------------------------------

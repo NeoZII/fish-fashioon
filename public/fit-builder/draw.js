@@ -1,6 +1,6 @@
 // Draws a fit. The board, the saved picture and the video all use this file, so they always match.
 // It also runs inside the video worker, where there is no page: only OffscreenCanvas.
-import {INK, RATIOS, frame} from './fit.js';
+import {INK, RATIOS, CAP, frame} from './fit.js';
 import {SITE} from './site.js';
 import {t as say} from './text.js';
 export {INK, RATIOS, frame};
@@ -93,11 +93,22 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   if (L.tags) for (const i of items) { const p = P[i.id].p; if (!p || !image(i.id)) continue; const t = money(p), h = i.w * s / P[i.id].r; g.font = '600 24px ' + FONT; const w = g.measureText(t).width + 28, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, ox + i.x * s + i.w * s * .28)), y = Math.min(H - 30, oy + i.y * s + h * .36); g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(12,26,31,.25)'; g.shadowBlur = 10 * k; g.shadowOffsetY = 3 * k; g.beginPath(); g.roundRect(x - w / 2, y - 20, w, 40, 20); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = INK; g.textAlign = 'center'; g.fillText(t, x, y + 8.5); }
   // Under the clothes: name and price, then the badge and the number of pieces
   if (part === 'clothes') { g.restore(); return; }
+  if (L.cap) g.fillStyle = ink, caption(g, L.cap, W, frame(ratio, L).top);
   const {base, end, edge: m} = frame(ratio, L), low = end - 22; g.fillStyle = ink; let room = W - 2 * m; const t = money(sums(fit));
   if (L.total) { g.font = '600 46px ' + FONT; g.textAlign = 'right'; g.fillText(t, W - m, base); room -= g.measureText(t).width + 30; }
   if (L.name) { const n = fit.name || say('untitled'); let z = 46; g.textAlign = 'left'; g.font = `600 ${z}px ` + FONT; while (g.measureText(n).width > room && z > 20) g.font = `600 ${--z}px ` + FONT; g.fillText(n, m, base); }
   if (L.total) { g.globalAlpha = text * .66; g.font = '500 25px ' + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.length}), W - m, low + 9); }
   g.restore(); if (stamp) mark(g, fit, ratio, k, {photo, back});
+}
+
+// Your own words above the clothes, on one line or two
+function caption(g, text, W, top) {
+  const w = W - 200, words = text.trim().split(/\s+/); g.textAlign = 'center';
+  for (let z = 50; ; z -= 2) {
+    g.font = `600 ${z}px ` + FONT; const rows = []; for (const s of words) { const l = rows.length && rows[rows.length - 1] + ' ' + s; if (l && g.measureText(l).width <= w) rows[rows.length - 1] = l; else rows.push(s); }
+    if (z > 22 && (rows.length > 2 || rows.some(r => g.measureText(r).width > w))) continue;
+    rows.slice(0, 3).forEach((r, n) => g.fillText(r, W / 2, top - CAP / 2 + z * .35 + (n - (rows.length - 1) / 2) * z * 1.06, w)); return;
+  }
 }
 
 // "made using fashionsea": small, see-through text in the colour of the name. In a video it is drawn last, so it stays put and sharp while the clothes move.

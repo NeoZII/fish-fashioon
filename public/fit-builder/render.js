@@ -1,5 +1,5 @@
 // Turns the slideshow into an MP4, frame by frame. Runs in the worker, or on the page when a browser has no worker for it.
-import {scene, same, length} from './scene.js';
+import {scene, same, length, where} from './scene.js';
 import {canvas, forget, RATIOS} from './draw.js';
 
 export const SIZE = {'4:5': [1080, 1350], '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080]};
@@ -17,15 +17,15 @@ export async function codecFor(size, fps, rate) {
   return null;
 }
 
-// need(n): loads the pictures of fit n and lets go of the ones before it.
+// need(n): loads the pictures of fit n (-1 is the opening) and lets go of the ones before it.
 export async function encode({ctx, cfg, need, tell, stopped}) {
   const {st} = ctx, size = SIZE[st.ratio], fps = cfg.framerate, N = Math.round(length(st) * fps), c = canvas(...size), g = c.getContext('2d', {alpha: false}), k = size[0] / RATIOS[st.ratio][0];
   const {Muxer, ArrayBufferTarget} = await import('./mp4-muxer.mjs'), mux = new Muxer({target: new ArrayBufferTarget, video: {codec: 'avc', width: size[0], height: size[1], frameRate: fps}, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
-  let bad = null, fit = -1, key = 0; const enc = new VideoEncoder({output: (a, b) => { try { mux.addVideoChunk(a, b); } catch (e) { bad = e; } }, error: e => bad = e});
+  let bad = null, fit = null, key = 0; const enc = new VideoEncoder({output: (a, b) => { try { mux.addVideoChunk(a, b); } catch (e) { bad = e; } }, error: e => bad = e});
   try {
     enc.configure(cfg);
     for (let n = 0; n < N; n++) {
-      if (bad) throw bad; if (stopped()) return null; const t = n / fps, f = Math.min(st.fits.length - 1, t / st.pace + 1e-6 | 0); let first = false;
+      if (bad) throw bad; if (stopped()) return null; const t = n / fps, at = where(st, t).n, f = at === 'card' ? st.fits.length - 1 : at; let first = false;
       if (f !== fit) { await need(f); fit = f; first = true; }
       if (first || !same(t, n ? (n - 1) / fps : -1, st)) scene(g, t, k, ctx);
       const v = new VideoFrame(c, {timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps)}); if (first || n - key >= fps * 2) key = n;

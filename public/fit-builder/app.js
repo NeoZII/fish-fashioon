@@ -2,8 +2,9 @@ import * as dc from './discord.js';
 import {SITE} from './site.js';
 import {t, lang, translate} from './text.js';
 import {live, RATIOS, canvas, money, frame, draw} from './draw.js';
-import {SLOTS, SHADOWS, ARR, MOTION, GROUND, LOOK, clamp, newFit, layout as place, pack, packAll, unpackAll} from './fit.js';
-import {scene, length} from './scene.js';
+import {SLOTS, SHADOWS, ARR, MOTION, TRANS, GROUND, LOOK, clamp, newFit, layout as place, pack, packAll, unpackAll} from './fit.js';
+import {scene, length, idsFor, motionOf} from './scene.js';
+import {OPEN, LOOKS, FX, LINES, lineText, titleOf, openFor} from './opening.js';
 import {week, weekly} from './week.js';
 import {SIZE, rateFor, codecFor, encode} from './render.js';
 const $ = i => document.getElementById(i);
@@ -14,8 +15,9 @@ const PIECES = Object.values(P), OWN = [], MODES = ['free', 'budget', 'lock'], B
 const PRICE = {low: p => p < 30, mid: p => p >= 30 && p <= 60, high: p => p > 60, left: (p, s) => p <= BUDGET - total(fit()) + (s === 'extra' ? 0 : fit().items.reduce((a, i) => a + (slot(i) === s ? P[i.id].p : 0), 0))}; // a new top takes the place of the old one, so that money comes back
 const day = new Intl.DateTimeFormat(lang, {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(SITE.prices));
 const phone = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', pace: 1.6, fps: 60, card: false, zone: false, fits: [newFit()]};
+let st = {v: 5, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', trans: 'flow', kind: 'video', open: {...OPEN}, pace: 1.6, fps: 60, card: false, zone: false, fits: [newFit()]};
 let tab = 'outer', pane = 'clothes', sel = null, undo = [], redo = [], hue = '', price = '', photo = null, busy = null, playing = 0, drag = null, need = false, every = false, k = 1;
+let atOpen = false, cat = 'money', scope = 'all'; // the opening is on the board, the subject of the ready lines, and whether an animation is for every fit
 const fit = () => st.fits[st.cur];
 const total = f => f.items.reduce((a, i) => a + (P[i.id]?.p || 0), 0), pick = a => a[Math.random() * a.length | 0];
 const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -38,6 +40,7 @@ function get(id) {
   e.p = (async () => { for (const wait of [0, 900]) { try { if (wait) await new Promise(r => setTimeout(r, wait)); e.im = await load(P[id].src); e.sharp = true; paint(); return; } catch {} } imgs.delete(id); })();
   return e.p;
 }
+const intro = () => atOpen && pane === 'video' && st.open.on;
 const ready = f => Promise.all((f?.items || []).map(i => get(i.id)));
 const opts = o => ({pieces: P, image, photo, sums: total, ...o});
 
@@ -81,11 +84,11 @@ function paint() { if (need || playing) return; need = true; requestAnimationFra
 function board() {
   const B = $('board'), [W, H] = RATIOS[st.ratio], c = $('cv'), w = B.clientWidth; if (!w) return; const px = Math.min(1800, Math.round(w * Math.min(2, devicePixelRatio || 1)));
   if (c.width !== px || c.height !== Math.round(px * H / W)) { c.width = px; c.height = Math.round(px * H / W); } k = px / W;
-  const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, fit(), st.ratio, k, opts()); c.classList.toggle('clear', fit().L.bg === 'none');
-  $('empty').hidden = !!fit().items.length; select();
+  const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (intro()) scene(g, st.open.secs - .01, k, {st, shots: new Map, opts: opts()}); else draw(g, fit(), st.ratio, k, opts()); c.classList.toggle('clear', !intro() && fit().L.bg === 'none');
+  $('empty').hidden = intro() || !!fit().items.length; select();
 }
 function select() {
-  const i = fit().items.find(q => q.id === sel), e = $('sel'); e.hidden = !i || !!playing; if (!i) return;
+  const i = fit().items.find(q => q.id === sel), e = $('sel'); e.hidden = !i || !!playing || intro(); if (e.hidden) return;
   const {W, H, s, ox, oy} = frame(st.ratio, fit().L), h = i.w / P[i.id].r;
   e.style.cssText = `width:${i.w * s / W * 100}%;height:${h * s / H * 100}%;left:${(ox + (i.x - i.w / 2) * s) / W * 100}%;top:${(oy + (i.y - h / 2) * s) / H * 100}%;transform:rotate(${i.a}deg)`;
 }
@@ -106,7 +109,7 @@ const pair = () => { const [a, b] = [...fingers.values()]; return {d: Math.max(1
 const buzz = () => { try { navigator.vibrate?.(6); } catch {} };
 let last = null;
 B.addEventListener('pointerdown', ev => {
-  if (playing) { stop(); return; } const p = spot(ev); fingers.set(ev.pointerId, p); B.setPointerCapture(ev.pointerId); if (fingers.size > 2) return;
+  if (playing) { stop(); return; } if (intro()) return; const p = spot(ev); fingers.set(ev.pointerId, p); B.setPointerCapture(ev.pointerId); if (fingers.size > 2) return;
   if (fingers.size === 2) { // pinch and turn works anywhere on the board: on the piece under the fingers, or the one that was picked last
     const {d, a, m} = pair(), i = drag?.i || hit(p) || hit(m) || fit().items.find(q => q.id === last); if (!i) return;
     drag = {kind: 'pinch', i, d, a, m, x: i.x, y: i.y, w0: i.w, a0: i.a, go: drag?.go, was: drag?.was || JSON.stringify(st)}; live.id = i.id; if (sel !== i.id) { sel = i.id; tools(); select(); } return;
@@ -115,7 +118,7 @@ B.addEventListener('pointerdown', ev => {
   const i = hit(p); last = i?.id || sel; sel = i?.id || null; if (i) drag = {kind: 'move', i, p, x: i.x, y: i.y, was: JSON.stringify(st), sx: ev.clientX, sy: ev.clientY}; tools(); select();
 });
 B.addEventListener('pointermove', ev => {
-  if (!drag || !fingers.has(ev.pointerId)) { if (ev.pointerType === 'mouse') B.style.cursor = hit(spot(ev)) ? 'grab' : ''; return; }
+  if (!drag || !fingers.has(ev.pointerId)) { if (ev.pointerType === 'mouse') B.style.cursor = !intro() && hit(spot(ev)) ? 'grab' : ''; return; }
   const p = spot(ev), i = drag.i; fingers.set(ev.pointerId, p);
   if (drag.kind === 'move' && !drag.go && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 4) return;
   if (!drag.go) { drag.go = true; keep(drag.was); } i.moved = true;
@@ -137,7 +140,7 @@ B.addEventListener('wheel', ev => { const i = fit().items.find(q => q.id === sel
 for (const n of ['gesturestart', 'gesturechange']) B.addEventListener(n, ev => ev.preventDefault(), {passive: false});
 $('keys').addEventListener('focusin', ev => { sel = ev.target.dataset.id; tools(); select(); });
 addEventListener('keydown', ev => {
-  if (ev.target.closest?.('input,select') || document.querySelector('dialog[open]') || busy) return;
+  if (ev.target.closest?.('input,select,textarea') || document.querySelector('dialog[open]') || busy) return;
   if ((ev.ctrlKey || ev.metaKey) && /^[zy]$/i.test(ev.key)) { ev.preventDefault(); step(ev.shiftKey || ev.key.toLowerCase() === 'y'); return; } if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const i = fit().items.find(q => q.id === sel); if (!i) return; const m = {ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8]}[ev.key], z = {'+': 1.06, '=': 1.06, '-': 1 / 1.06}[ev.key], r = {'[': -5, ']': 5}[ev.key], del = ev.key === 'Delete' || ev.key === 'Backspace';
   if (!m && !z && !r && !del) return; ev.preventDefault(); if (del) { act.remove(i); return; } keep(); i.moved = true; if (m) { i.x += m[0]; i.y += m[1]; } if (z) i.w = clamp(i.w * z, 40, 1300); if (r) i.a += r; save(); paint();
@@ -151,7 +154,7 @@ const act = {
 function tools() { hold(bar); }
 // Panels are rebuilt on each change. This puts the keyboard focus back where it was.
 function hold(fn) {
-  const e = document.activeElement, d = e?.dataset, n = d && ['a', 'bg', 's', 'm', 'r', 'arr', 'hue', 'id', 'f'].find(q => d[q] !== undefined), css = e?.id ? '#' + CSS.escape(e.id) : n ? `[data-${n}="${CSS.escape(d[n])}"]` : ''; fn();
+  const e = document.activeElement, d = e?.dataset, n = d && ['a', 'bg', 's', 'm', 'r', 'arr', 'hue', 'id', 'f', 'tr', 'line', 'cat', 'ol', 'oe', 'kind', 'scope'].find(q => d[q] !== undefined), css = e?.id ? '#' + CSS.escape(e.id) : n ? `[data-${n}="${CSS.escape(d[n])}"]` : ''; fn();
   if (css && !e.isConnected) document.querySelector(css)?.focus({preventScroll: true});
 }
 function bar() {
@@ -193,8 +196,8 @@ function look(quick) {
   if (!$('sh-soft')) { $('shs').innerHTML = SHADOWS.map(s => `<button id="sh-${s}"><canvas width="132" height="132"></canvas>${t('sh.' + s)}</button>`).join(''); $('arrs').innerHTML = ARR.map(a => `<button data-arr="${a}">${t('arr.' + a)}</button>`).join(''); $('sws').innerHTML = GROUND.map(c => `<button class="set" data-bg="${c}" aria-label="${t('bg', {c})}"><span style="background:${c}"></span></button>`).join('') + `<input id="c" type="color" aria-label="${t('anyColour')}">`; }
   if (!$('ratios').firstChild) { $('ratios').innerHTML = Object.keys(RATIOS).map(r => `<button data-r="${r}">${r}</button>`).join(''); $('sizes').innerHTML = ['9:16', '4:5', '1:1', '16:9'].map(r => `<button data-r="${r}">${r === '9:16' ? t('r.916') : r}</button>`).join(''); }
   for (const s of SHADOWS) $('sh-' + s).setAttribute('aria-pressed', L.sh === s);
-  const q = [L.sa, L.sd, L.dir, L.sc, L.gc, im?.width].join(); if (im && q !== shKey && !quick) { shKey = q; for (const s of SHADOWS) { const c = $('sh-' + s).firstChild, g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); draw(g, {name: '', items: [{id: one.id, x: 400, y: 500, w: 660, a: 0, z: 1}], L: {...L, sh: s, name: false, total: false, mark: false, tags: false, bg: 'solid', c: s === 'sticker' || s === 'glow' ? '#c9d6d9' : '#f3f6f6'}}, '1:1', .132, opts()); } }
-  for (const n of ['sa', 'sd', 'dir']) $(n).value = L[n]; if (document.activeElement !== $('nm')) $('nm').value = fit().name; $('sc').value = L.sh === 'glow' ? L.gc : L.sc; $('c').value = L.c;
+  const q = [L.sa, L.sd, L.dir, L.sc, L.gc, im?.width].join(); if (im && q !== shKey && !quick) { shKey = q; for (const s of SHADOWS) { const c = $('sh-' + s).firstChild, g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); draw(g, {name: '', items: [{id: one.id, x: 400, y: 500, w: 660, a: 0, z: 1}], L: {...L, sh: s, name: false, total: false, mark: false, tags: false, cap: '', bg: 'solid', c: s === 'sticker' || s === 'glow' ? '#c9d6d9' : '#f3f6f6'}}, '1:1', .132, opts()); } }
+  for (const n of ['sa', 'sd', 'dir']) $(n).value = L[n]; if (document.activeElement !== $('nm')) $('nm').value = fit().name; caps(); $('sc').value = L.sh === 'glow' ? L.gc : L.sc; $('c').value = L.c;
   $('r-sa').hidden = $('r-sc').hidden = $('r-sd').hidden = L.sh === 'none'; $('r-dir').hidden = ['none', 'glow'].includes(L.sh);
   for (const e of document.querySelectorAll('#sws [data-bg]')) e.setAttribute('aria-pressed', L.c === e.dataset.bg && ['solid', 'grad'].includes(L.bg));
   $('grad').setAttribute('aria-pressed', L.bg === 'grad'); $('none').setAttribute('aria-pressed', L.bg === 'none'); $('photo').setAttribute('aria-pressed', L.bg === 'photo');
@@ -202,20 +205,32 @@ function look(quick) {
   for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).checked = L[n];
 }
 function video() {
-  $('slides').innerHTML = st.fits.map((f, n) => `<button data-s="${n}" aria-pressed="${n === st.cur}" aria-label="${t('fitN', {n: n + 1})}"><canvas></canvas></button>`).join('') + (st.fits.length < 20 ? `<button id="plus">${t('newFit')}</button>` : '');
-  const [W, H] = RATIOS[st.ratio]; st.fits.forEach((f, n) => { const c = document.querySelector(`[data-s="${n}"] canvas`); c.width = 180; c.height = Math.round(180 * H / W); ready(f).then(() => { if (c.isConnected) draw(c.getContext('2d'), {...f, L: {...f.L, tags: false}}, st.ratio, 180 / W, opts()); }); });
-  $('left').disabled = !st.cur || !!busy; $('right').disabled = st.cur >= st.fits.length - 1 || !!busy; $('del').disabled = $('same').disabled = st.fits.length < 2 || !!busy;
-  $('motions').innerHTML = MOTION.map(m => `<button data-m="${m}" aria-pressed="${st.motion === m}">${t('m.' + m)}</button>`).join('');
-  $('speeds').innerHTML = [30, 60].map(n => `<button data-f="${n}" aria-pressed="${(dc.inside ? 30 : st.fps) === n}">${t('fps', {n})}</button>`).join(''); $('speeds').hidden = dc.inside;
+  const chips = (id, list, d, on, word) => $(id).innerHTML = list.map(v => `<button data-${d}="${v}" aria-pressed="${v === on}">${esc(word(v))}</button>`).join(''), pics = st.kind === 'pics', o = st.open, one = scope === 'one', f = fit();
+  chips('kinds', ['video', 'pics'], 'kind', st.kind, v => t('kind.' + v)); for (const e of document.querySelectorAll('#video .film')) e.hidden = pics; caps();
+  $('x-open').checked = o.on; $('openBox').hidden = !o.on; $('x-by').checked = o.by; $('secs').value = o.secs; $('secsb').textContent = o.secs.toFixed(1) + ' s'; if (document.activeElement !== $('ot')) $('ot').value = titleOf(st, total);
+  chips('cats', Object.keys(LINES), 'cat', cat, v => t('cat.' + v)); chips('lines', LINES[cat].filter(v => lineText(v, st, total)), 'line', o.line, v => lineText(v, st, total)); chips('looks', LOOKS, 'ol', o.look, v => t('look.' + v)); chips('fxs', FX, 'oe', o.fx, v => t('fx.' + v));
+  chips('scopeBox', ['all', 'one'], 'scope', scope, v => v === 'all' ? t('scopeAll') : t('scopeOne', {n: st.cur + 1})); $('scopeBox').hidden = st.fits.length < 2; chips('transes', TRANS, 'tr', one ? f.tr || st.trans : st.trans, v => t('tr.' + v));
+  $('eachList').innerHTML = [...f.items].sort((a, b) => a.z - b.z).map(i => `<label class="pc"><img src="${P[i.id].thumb}" alt=""><span>${esc(P[i.id].t)}</span><select data-im="${i.id}">${['', ...EACH].map(m => `<option value="${m}"${(i.m || '') === m ? ' selected' : ''}>${t(m ? 'm.' + m : 'likeFit')}</option>`).join('')}</select></label>`).join('');
+  $('slides').innerHTML = (o.on ? `<button data-s="-1" aria-pressed="${atOpen}"><canvas></canvas></button>` : '') + st.fits.map((f, n) => `<button data-s="${n}" aria-pressed="${n === st.cur && !intro()}" aria-label="${t('fitN', {n: n + 1})}"><canvas></canvas></button>`).join('') + (st.fits.length < 20 ? `<button id="plus">${t('newFit')}</button>` : '');
+  const [W, H] = RATIOS[st.ratio], first = document.querySelector('[data-s="-1"]');
+  if (first) { const c = first.firstChild; first.setAttribute('aria-label', t('openTile')); c.width = 180; c.height = Math.round(180 * H / W); openReady().then(() => { if (c.isConnected) scene(c.getContext('2d'), st.open.secs - .01, 180 / W, {st, shots: new Map, opts: opts()}); }); }
+  st.fits.forEach((f, n) => { const c = document.querySelector(`[data-s="${n}"] canvas`); c.width = 180; c.height = Math.round(180 * H / W); ready(f).then(() => { if (c.isConnected) draw(c.getContext('2d'), {...f, L: {...f.L, tags: false}}, st.ratio, 180 / W, opts()); }); });
+  $('left').disabled = !st.cur || intro() || !!busy; $('right').disabled = intro() || st.cur >= st.fits.length - 1 || !!busy; $('del').disabled = $('same').disabled = st.fits.length < 2 || intro() || !!busy; $('capBox').hidden = intro();
+  chips('motions', INS, 'm', one ? motionOf(st, st.cur) : st.motion, v => t('m.' + v));
+  $('speeds').innerHTML = [30, 60].map(n => `<button data-f="${n}" aria-pressed="${(dc.inside ? 30 : st.fps) === n}">${t('fps', {n})}</button>`).join(''); $('speeds').hidden = dc.inside || pics;
   $('pace').value = st.pace; $('paceb').textContent = st.pace.toFixed(1) + ' s'; $('x-card').checked = st.card; $('x-zone').checked = st.zone; $('zoneRow').hidden = st.ratio !== '9:16';
 }
+const INS = MOTION.filter(m => m !== 'whip'), EACH = INS.filter(m => !['zoom', 'flip', 'layers'].includes(m)); // for a whole fit, and for one piece
+const caps = () => { for (const e of document.querySelectorAll('.cap')) if (document.activeElement !== e) e.value = fit().L.cap || ''; };
+const openReady = () => ready({items: st.open.on ? idsFor(st, -1).map(id => ({id})) : []});
+const shown = () => st.fits.filter(f => f.items.length), pictures = () => shown().length + (st.open.on ? 1 : 0) + (st.card ? 1 : 0);
 function save() { try { const own = new Set(OWN.map(p => p.id)); localStorage.setItem('fit', JSON.stringify({...st, fits: st.fits.map(f => ({...f, was: undefined, items: f.items.filter(i => !own.has(i.id)), L: {...f.L, bg: f.L.bg === 'photo' ? 'solid' : f.L.bg}}))})); } catch {} }
 function ui() { hold(render); }
 function sums() {
-  const f = fit(), n = total(f), b = st.mode === 'budget', over = b && n > BUDGET, film = pane === 'video';
-  $('shuf').hidden = $('done').hidden = film; $('play').hidden = $('mk').hidden = !film; $('prog').hidden = !busy;
-  $('play').textContent = playing ? t('stop') : t('play'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t('make'); $('total').className = over && !film ? 'over' : '';
-  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || t('seconds', {n: length(st).toFixed(1)}); }
+  const f = fit(), n = total(f), b = st.mode === 'budget', over = b && n > BUDGET, film = pane === 'video', pics = film && st.kind === 'pics';
+  $('shuf').hidden = $('done').hidden = film; $('mk').hidden = !film; $('play').hidden = !film || pics; $('prog').hidden = !busy;
+  $('play').textContent = playing ? t('stop') : t('play'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t(pics ? 'makePics' : 'make'); $('total').className = over && !film ? 'over' : '';
+  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(st).toFixed(1)}); }
   else { $('total').textContent = money(n); $('info').textContent = note || (over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
   $('done').disabled = f.items.length < 1 || over; $('mk').disabled = !busy && !st.fits.some(q => q.items.length);
 }
@@ -240,20 +255,28 @@ $('app').addEventListener('click', ev => {
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }
   else if (id === 'photo') { if (photo && f.L.bg !== 'photo') { keep(); f.L.bg = 'photo'; ui(); } else $('bgfile').click(); }
+  else if (d.kind) { st.kind = d.kind; ui(); } else if (d.cat) { cat = d.cat; ui(); $(id)?.focus(); } else if (d.line) { keep(); atOpen = true; st.open.line = d.line; ui(); $('ot').value = titleOf(st, total); } else if (d.ol) { keep(); atOpen = true; st.open.look = d.ol; ui(); } else if (d.oe) { keep(); st.open.fx = d.oe; ui(); play(); }
+  else if (d.scope) { scope = d.scope; atOpen = false; ui(); } else if (d.tr) { keep(); if (scope === 'one') f.tr = d.tr; else { st.trans = d.tr; for (const q of st.fits) delete q.tr; } ui(); play(scope === 'one' ? st.cur : 1); }
   else if (d.r) { keep(); st.ratio = d.r; ui(); } else if (d.arr) { keep(); arrange(f, d.arr); sel = null; ui(); } else if (d.f) { st.fps = +d.f; ui(); }
-  else if (d.s) { st.cur = +d.s; sel = null; ui(); } else if (id === 'plus') { keep(); const n = newFit({L: copy(f.L), arr: f.arr, name: t('fitN', {n: st.fits.length + 1}), lock: f.lock}); mix(n); st.fits.push(n); st.cur = st.fits.length - 1; sel = null; ui(); }
-  else if (id === 'left' || id === 'right') { keep(); const n = st.cur + (id === 'left' ? -1 : 1); [st.fits[st.cur], st.fits[n]] = [st.fits[n], st.fits[st.cur]]; st.cur = n; ui(); } else if (id === 'del') { keep(); st.fits.splice(st.cur, 1); st.cur = Math.min(st.cur, st.fits.length - 1); sel = null; ui(); } else if (id === 'same') { keep(); st.fits.forEach(q => q.L = copy(f.L)); ui(); }
-  else if (d.m) { st.motion = d.m; ui(); play(); } else if (id === 'play') playing ? stop() : play(); else if (id === 'mk') { if (busy) { busy.stop = true; busy.halt?.(); } else make(); }
+  else if (d.s) { atOpen = d.s === '-1'; if (!atOpen) st.cur = +d.s; sel = null; ui(); } else if (id === 'plus') { keep(); const n = newFit({L: {...copy(f.L), cap: ''}, arr: f.arr, name: t('fitN', {n: st.fits.length + 1}), lock: f.lock}); mix(n); atOpen = false; st.fits.push(n); st.cur = st.fits.length - 1; sel = null; ui(); }
+  else if (id === 'left' || id === 'right') { keep(); const n = st.cur + (id === 'left' ? -1 : 1); [st.fits[st.cur], st.fits[n]] = [st.fits[n], st.fits[st.cur]]; st.cur = n; ui(); } else if (id === 'del') { keep(); st.fits.splice(st.cur, 1); st.cur = Math.min(st.cur, st.fits.length - 1); sel = null; ui(); } else if (id === 'same') { keep(); st.fits.forEach(q => q.L = {...copy(f.L), cap: q.L.cap || ''}); ui(); }
+  else if (d.m) { keep(); const own = scope === 'one' ? [f] : st.fits; if (scope === 'one') f.m = d.m; else { st.motion = d.m; for (const q of own) delete q.m; } for (const q of own) for (const i of q.items) delete i.m; ui(); play(scope === 'one' ? st.cur : 0); } else if (id === 'play') playing ? stop() : play(); else if (id === 'mk') { if (busy) { busy.stop = true; busy.halt?.(); } else if (st.kind === 'pics') makePics(); else make(); }
   else if (id === 'undo' || id === 'redo') step(id === 'redo'); else if (id === 'clear') { keep(); f.items = f.items.filter(i => i.id === f.lock); layout(f); ui(); } else if (id === 'shuf') { keep(); mix(f); sel = null; ui(); } else if (id === 'done') finish(); else if (id === 'bye') $('hello').hidden = true;
 });
 // The tab you picked slides into view on narrow screens
 const reveal = () => { const e = $('t-' + tab), T = $('tabs'); if (e && T.scrollWidth > T.clientWidth + 4) T.scrollTo({left: e.offsetLeft - (T.clientWidth - e.offsetWidth) / 2, behavior: calm}); };
 // The sharp picture is fetched as soon as a mouse rests on a piece
 $('tray').addEventListener('pointerover', ev => { const e = ev.pointerType === 'mouse' && ev.target.closest?.('[id^="i-"]'); if (e && P[e.id.slice(2)]) get(e.id.slice(2)); });
-let held = false; const slide = (id, fn) => { $(id).addEventListener('input', ev => { if (!held) { keep(); held = true; } fn(ev.target.value); save(); if (pane === 'look') look(true); if (pane === 'video') { $('paceb').textContent = st.pace.toFixed(1) + ' s'; sums(); } paint(); }); $(id).addEventListener('change', () => { held = false; if (pane === 'look') look(); if (pane === 'video') video(); tools(); }); };
-look(); for (const n of ['sa', 'sd', 'dir']) slide(n, v => fit().L[n] = +v); slide('sc', v => fit().L[fit().L.sh === 'glow' ? 'gc' : 'sc'] = v); slide('c', v => { fit().L.c = v; if (fit().L.bg !== 'grad') fit().L.bg = 'solid'; }); slide('pace', v => { stop(); st.pace = +v; });
+let held = false; const slide = (id, fn) => { $(id).addEventListener('input', ev => { if (!held) { keep(); held = true; } fn(ev.target.value); save(); if (pane === 'look') look(true); if (pane === 'video') { $('paceb').textContent = st.pace.toFixed(1) + ' s'; $('secsb').textContent = st.open.secs.toFixed(1) + ' s'; sums(); } paint(); }); $(id).addEventListener('change', () => { held = false; if (pane === 'look') look(); if (pane === 'video') video(); tools(); }); };
+look(); for (const n of ['sa', 'sd', 'dir']) slide(n, v => fit().L[n] = +v); slide('sc', v => fit().L[fit().L.sh === 'glow' ? 'gc' : 'sc'] = v); slide('c', v => { fit().L.c = v; if (fit().L.bg !== 'grad') fit().L.bg = 'solid'; }); slide('pace', v => { stop(); st.pace = +v; }); slide('secs', v => { stop(); st.open.secs = +v; });
 for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).addEventListener('change', ev => { keep(); fit().L[n] = ev.target.checked; if (n === 'mark') for (const f of st.fits) f.L.mark = ev.target.checked; ui(); });
 for (const n of ['card', 'zone']) $('x-' + n).addEventListener('change', ev => { st[n] = ev.target.checked; ui(); });
+for (const n of ['open', 'by']) $('x-' + n).addEventListener('change', ev => { stop(); keep(); st.open[n === 'by' ? 'by' : 'on'] = atOpen = ev.target.checked; if (n === 'by') atOpen = true; ui(); });
+// Typing counts as one step for Undo
+const typed = (e, fn) => { let on = false; e.addEventListener('input', () => { stop(); if (!on) { keep(); on = true; } fn(e.value); save(); paint(); }); e.addEventListener('change', () => { on = false; setTimeout(ui, 250); }); }; // later, or the button that was tapped to leave the field would be replaced under the finger
+typed($('ot'), v => { atOpen = true; st.open.line = ''; st.open.text = v; for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atOpen = true; ui(); });
+for (const e of document.querySelectorAll('.cap')) { typed(e, v => { fit().L.cap = v.trim(); }); e.addEventListener('focus', () => { stop(); if (atOpen) { atOpen = false; ui(); } }); }
+$('each').addEventListener('change', ev => { const i = fit().items.find(q => q.id === ev.target.dataset.im); if (!i) return; keep(); if (ev.target.value) i.m = ev.target.value; else delete i.m; ui(); play(st.cur); });
 $('price').addEventListener('change', ev => { price = ev.target.value; ui(); });
 $('q').addEventListener('input', () => { tabs(); tray(); }); $('q').addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.target.blur(); });
 let named = false; $('nm').addEventListener('input', ev => { if (!named) { keep(); named = true; } fit().name = ev.target.value.trim(); save(); paint(); }); $('nm').addEventListener('change', () => { named = false; tools(); }); addEventListener('resize', paint); new ResizeObserver(paint).observe($('fit'));
@@ -275,7 +298,7 @@ function cutout(c) { // clears a plain background by filling in from the edges
   let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 30) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   if (x1 - x0 < 10 || y1 - y0 < 10) return null; const o = canvas(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
-const blobOf = (c, type = 'image/png') => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('memory')), type));
+const blobOf = (c, type = 'image/png', q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('memory')), type, q));
 $('own').addEventListener('change', async ev => {
   const files = [...ev.target.files].slice(0, 8); ev.target.value = '';
   for (const file of files) {
@@ -331,12 +354,26 @@ $('link').addEventListener('click', () => share(false, say));
 let out = null; const tell2 = s => $('omsg').textContent = s;
 function after(blob, info) {
   const film = !!info; out = {blob, name: slug() + (film ? '.' + info.ext : '.png'), film}; if ($('dlg').open) $('dlg').close();
-  $('ovid').hidden = !film; $('oimg').hidden = film; show($('ovid'), film && blob); show($('oimg'), !film && blob); if (film) $('ovid').play().catch(() => {});
+  $('ovid').hidden = !film; $('oimg').hidden = film; $('opics').hidden = true; show($('ovid'), film && blob); show($('oimg'), !film && blob); if (film) $('ovid').play().catch(() => {});
   $('otitle').textContent = t(film ? 'vidDone' : 'picDone'); $('osub').textContent = film ? t('vidInfo', info) : ''; $('osub').hidden = !film; $('osave').hidden = !film; $('osave').textContent = t(canShare(blob.type) ? 'shareVid' : 'saveVid'); $('osend').hidden = !film || !dc.canSend(); $('osave').className = $('osend').hidden ? 'go' : 'line'; tell2('');
   if (!$('out').open) $('out').showModal(); $('out').scrollTop = 0; (film ? $('osave') : $('oback')).focus({preventScroll: true});
 }
-$('osave').addEventListener('click', () => out && give(out.blob, out.name, tell2)); $('osend').addEventListener('click', () => out && dc.send(out.blob, out.name, tell2)); $('olink').addEventListener('click', () => share(out?.film && st.fits.length > 1, tell2));
-$('oback').addEventListener('click', () => $('out').close()); $('out').addEventListener('close', () => { show($('ovid')); show($('oimg')); $('ovid').load(); out = null; });
+// Phones share at most ten files at once, so more pictures go in turns
+const TURN = 10, allWord = () => { const n = out.album.length, a = out.next; $('osave').textContent = !canShare('image/jpeg') ? t('saveAll', {n}) : n <= TURN ? t('shareAll', {n}) : t('shareSome', {a: a + 1, b: Math.min(n, a + TURN)}); };
+function album(list) {
+  out = {album: list, next: 0, film: true}; $('ovid').hidden = $('oimg').hidden = $('osend').hidden = true; $('opics').hidden = false; $('osave').className = 'go'; $('osave').hidden = dc.inside; $('otitle').textContent = t('picsDone'); $('osub').hidden = false; $('osub').textContent = t('picsInfo'); tell2(''); allWord();
+  $('opics').replaceChildren(...list.map((p, n) => { const b = document.createElement('button'), m = new Image; b.dataset.pic = n; b.setAttribute('aria-label', t('saveOne', {n: n + 1})); m.alt = ''; show(m, p.blob); b.append(m, Object.assign(document.createElement('i'), {textContent: n + 1})); return b; }));
+  $('out').showModal(); $('out').scrollTop = $('opics').scrollTop = 0; $('osave').focus({preventScroll: true});
+}
+$('opics').addEventListener('click', ev => { const p = out?.album?.[ev.target.closest('button')?.dataset.pic]; if (p) give(p.blob, p.name, tell2); });
+async function giveAll() {
+  const o = out, list = o.album;
+  if (canShare('image/jpeg')) { const files = list.slice(o.next, o.next + TURN).map(p => new File([p.blob], p.name, {type: p.blob.type})); try { await navigator.share({files}); o.next = o.next + TURN < list.length ? o.next + TURN : 0; if (out === o) allWord(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  for (const p of list) { if (out !== o) return; const a = document.createElement('a'), u = URL.createObjectURL(p.blob); a.href = u; a.download = p.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); await new Promise(r => setTimeout(r, 350)); }
+  tell2(t('savedAll'));
+}
+$('osave').addEventListener('click', () => out && (out.album ? giveAll() : give(out.blob, out.name, tell2))); $('osend').addEventListener('click', () => out && dc.send(out.blob, out.name, tell2)); $('olink').addEventListener('click', () => share(out?.film && st.fits.length > 1, tell2));
+$('oback').addEventListener('click', () => $('out').close()); $('out').addEventListener('close', () => { show($('ovid')); show($('oimg')); for (const m of $('opics').querySelectorAll('img')) show(m); $('opics').replaceChildren(); $('ovid').load(); out = null; });
 
 // "There is more below" buttons: gone once the panel is scrolled, or the Save button is in view
 const seen = new Set, dn = $('tosave').firstElementChild;
@@ -351,9 +388,9 @@ async function code() { // the QR on the end card opens these fits. Short enough
   if (!st.card || st.ratio === '9:16') return null; // TikTok keeps most videos with a QR code out of the For You feed
   const {encode: qr} = await import('./uqr.mjs'), c = packAll(st, P, 150); return qr(SITE.link + (c ? '/fit/' + c : '/fit-builder'), {ecc: 'L', border: 0}).data;
 }
-async function play() {
-  stop(); sel = null; const me = playing = performance.now(); $('sel').hidden = $('empty').hidden = true; sums(); const [qr] = await Promise.all([code(), ...st.fits.map(ready)]); if (playing !== me) return;
-  const c = $('cv'), g = c.getContext('2d'), ctx = {st, qr, shots: new Map, opts: opts()}, t0 = performance.now(), z = k, frame = now => {
+async function play(from) { // from: the fit to start at, shown with the change into it. Without it, from the very beginning
+  stop(); sel = null; const me = playing = performance.now(); $('sel').hidden = $('empty').hidden = true; sums(); const [qr] = await Promise.all([code(), openReady(), ...st.fits.map(ready)]); if (playing !== me) return;
+  const c = $('cv'), g = c.getContext('2d'), ctx = {st, qr, shots: new Map, opts: opts()}, t0 = performance.now() - (from > 0 ? Math.max(0, openFor(st) + from * st.pace - Math.min(.6, st.pace * .5)) : from === 0 ? openFor(st) : 0) * 1000, z = k, frame = now => {
     if (playing !== me) { for (const o of ctx.shots.values()) o.width = o.height = 0; return; }
     if (z !== k) { ctx.shots.clear(); } g.clearRect(0, 0, c.width, c.height); scene(g, Math.max(0, (now - t0) / 1000) % length(st), c.width / RATIOS[st.ratio][0], ctx); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
@@ -377,12 +414,12 @@ async function inWorker(job, qr) {
 // 2. The same on the page, for browsers that cannot do it in a worker
 async function onPage(job, qr) {
   const cfg = await codecFor(SIZE[st.ratio], job.fps, job.rate); if (!cfg) throw Error('no encoder'); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {});
-  const buffer = await encode({ctx: {st: copy(st), qr, shots: new Map, opts: opts()}, cfg, need: n => ready(st.fits[n]), tell: p => { job.p = p; sums(); bar2(); }, stopped: () => job.stop});
+  const buffer = await encode({ctx: {st: copy(st), qr, shots: new Map, opts: opts()}, cfg, need: n => n < 0 ? openReady() : ready(st.fits[n]), tell: p => { job.p = p; sums(); bar2(); }, stopped: () => job.stop});
   return buffer && {blob: new Blob([buffer], {type: 'video/mp4'}), ext: 'mp4', f: cfg.framerate};
 }
 // 3. Recording the preview as it plays, for older browsers
 async function record(job, qr) {
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw Error('unsupported'); await Promise.all(st.fits.map(ready));
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw Error('unsupported'); await Promise.all([openReady(), ...st.fits.map(ready)]);
   const size = SIZE[st.ratio], c = canvas(...size), g = c.getContext('2d'), z = size[0] / RATIOS[st.ratio][0], len = length(st), type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(q => MediaRecorder.isTypeSupported(q)), s = c.captureStream(30), r = new MediaRecorder(s, {mimeType: type, videoBitsPerSecond: Math.min(job.rate, 12e6)}), parts = [], ctx = {st, qr, shots: new Map, opts: opts()};
   r.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise(q => r.onstop = q); scene(g, 0, z, ctx); r.start(); const t0 = performance.now();
   await new Promise(q => { const f = () => { const n = (performance.now() - t0) / 1000; if (n >= len || job.stop) return q(); scene(g, n, z, ctx); job.p = n / len; sums(); bar2(); requestAnimationFrame(f); }; f(); });
@@ -391,6 +428,21 @@ async function record(job, qr) {
 const bar2 = () => $('prog').firstChild.style.width = (busy?.p || 0) * 100 + '%';
 // Does this browser accept its own file? If not, the next way is tried.
 const plays = blob => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(blob), end = r => { clearTimeout(n); URL.revokeObjectURL(u); v.removeAttribute('src'); ok(r); }, n = setTimeout(() => end(true), 4000); v.muted = v.playsInline = true; v.preload = 'metadata'; v.onloadedmetadata = () => end(v.videoWidth > 0 && v.duration > 0); v.onerror = () => end(false); v.src = u; });
+// Every fit as its own picture, for a photo slideshow. Same sizes as the video.
+async function makePics() {
+  stop(); sel = null; const job = busy = {stop: false, p: 0}, [w, h] = SIZE[st.ratio], z = w / RATIOS[st.ratio][0], done = [], all = [...(st.open.on ? [-1] : []), ...st.fits.map((f, n) => f.items.length ? n : null).filter(n => n !== null), ...(st.card ? ['card'] : [])]; bar2(); ui(); let bad = false;
+  try {
+    const qr = await code(); await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {});
+    for (const n of all) {
+      if (job.stop) break; await (n === 'card' ? null : n < 0 ? openReady() : ready(st.fits[n]));
+      const c = canvas(w, h), g = c.getContext('2d'), ctx = {st, qr, shots: new Map, opts: opts()}, clear = n >= 0 && st.fits[n].L.bg === 'none';
+      if (n === 'card') scene(g, length(st), z, ctx); else if (n < 0) scene(g, st.open.secs - .01, z, ctx); else draw(g, st.fits[n], st.ratio, z, opts());
+      const b = await blobOf(c, clear ? 'image/png' : 'image/jpeg', .95); c.width = c.height = 0; for (const o of ctx.shots.values()) o.width = o.height = 0;
+      done.push({blob: b, name: `${String(done.length + 1).padStart(2, '0')}-${n === 'card' ? 'end' : n < 0 ? 'opening' : 'fit-' + (n + 1)}.${clear ? 'png' : 'jpg'}`}); job.p = done.length / all.length; sums(); bar2();
+    }
+  } catch (e) { console.info('Pictures:', e.message); bad = true; }
+  busy = null; ui(); if (bad || job.stop) tell(t(bad ? 'noPics' : 'cancelled')); else album(done);
+}
 async function make() {
   stop(); sel = null; const seconds = length(st), fps = dc.inside ? 30 : st.fps, job = busy = {stop: false, p: 0, fps, rate: rateFor(fps, dc.inside && dc.LIMIT, seconds)}, size = SIZE[st.ratio]; bar2(); ui(); let done = null, lock = null, left = false;
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
@@ -410,7 +462,7 @@ async function make() {
 let old = null; try { old = JSON.parse(localStorage.getItem('fit')); } catch {}
 if (old?.v === 5 && old.fits?.length && old.fits[old.cur] && RATIOS[old.ratio]) {
   let gone = false; for (const f of old.fits) { const n = f.items.length; f.items = f.items.filter(i => P[i.id]); gone ||= n !== f.items.length; if (f.lock && f.lock !== daily()) f.lock = null; f.L = {...LOOK, ...f.L}; }
-  st = {...st, ...old}; if (st.mode === 'lock' && !fit().lock) st.mode = 'free'; if (!MOTION.includes(st.motion)) st.motion = 'pop'; if (gone) st.fits.forEach(layout);
+  st = {...st, ...old}; if (st.mode === 'lock' && !fit().lock) st.mode = 'free'; if (st.motion === 'whip') Object.assign(st, {motion: 'cut', trans: 'whip'}); if (!MOTION.includes(st.motion)) st.motion = 'pop'; if (!TRANS.includes(st.trans)) st.trans = 'flow'; st.open = {...OPEN, ...st.open}; if (!LOOKS.includes(st.open.look)) st.open.look = OPEN.look; if (gone) st.fits.forEach(layout);
 } else { old = null; fit().items = ['885', '498', '240', '1321', '1137', '1267'].filter(id => P[id]).map(id => ({id, a: 0})); layout(fit()); }
 // Someone else's fit: /fit/<code>, or #f=<code>
 function open(given) {
@@ -419,7 +471,7 @@ function open(given) {
   if (!s) { tell(t('badLink')); return; } keep();
   // Your own fits stay: the linked one goes next to them. A linked slideshow opens on its own, and Undo brings yours back.
   const next = old && s.fits.length === 1 && st.ratio === s.ratio && st.mode === 'free' && st.fits.length < 12, same = f => JSON.stringify([f.name, f.L, f.items]), n = next ? st.fits.findIndex(f => same(f) === same(s.fits[0])) : -1;
-  st = n >= 0 ? {...st, cur: n} : next ? {...st, cur: st.fits.length, fits: [...st.fits, ...s.fits]} : {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: s.fits, ...(s.motion && {motion: s.motion}), ...(s.pace && {pace: s.pace})}; sel = null; if (s.fits.length > 1) pane = 'video';
+  st = n >= 0 ? {...st, cur: n} : next ? {...st, cur: st.fits.length, fits: [...st.fits, ...s.fits]} : {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: s.fits, ...(s.motion && {motion: s.motion}), ...(s.trans && {trans: s.trans}), ...(s.pace && {pace: s.pace})}; sel = null; if (s.fits.length > 1) pane = 'video';
   $('helloText').textContent = t('remix', {t: s.fits[0].name || t('untitled')}) + (s.gone ? ' ' + t('remixGone', {n: s.gone}) : ''); $('hello').hidden = false;
 }
 translate(document); $('home').href = dc.inside ? SITE.link : '/'; $('built').href = dc.inside ? SITE.link : '/'; $('notice').textContent = t('notice', {d: day}); $('join').textContent = t('plug.join', {n: SITE.members}); for (const e of document.querySelectorAll('.site')) e.textContent = SITE.show; for (const e of document.querySelectorAll('.disc')) e.href = SITE.discord;

@@ -6,7 +6,9 @@ export const SLOTS = ['outer', 'top', 'bottom', 'shoes', 'head', 'extra', 'own']
 export const SHADOWS = ['none', 'soft', 'lifted', 'hard', 'long', 'cast', 'glow', 'sticker'];
 export const ARR = ['collage', 'worn', 'grid', 'scatter'];
 // New motions go at the end: links store the position in this list.
-export const MOTION = ['pop', 'drop', 'slide', 'zoom', 'cut', 'whip', 'flip', 'layers'];
+export const MOTION = ['pop', 'drop', 'slide', 'zoom', 'cut', 'whip', 'flip', 'layers', 'rise', 'spin', 'fade'];
+// From one fit to the next. Flow: the old clothes leave while the new ones come in.
+export const TRANS = ['flow', 'cut', 'fade', 'push', 'up', 'cover', 'whip', 'zoom', 'circle', 'blinds', 'flash'];
 export const GROUND = ['#ffffff', '#e3ecee', '#efe7dc', '#d5d8d9', '#e9d3d0', '#b9c8d6', '#1b2a30'];
 export const LOOK = {sh: 'soft', sa: 40, sd: 45, dir: 90, sc: INK, gc: '#4fc3e8', bg: 'solid', c: '#ffffff', name: true, total: true, tags: false, mark: true};
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -15,14 +17,15 @@ export const newFit = (o = {}) => ({items: [], name: 'Low tide', lock: null, L: 
 // Where TikTok and Reels put their own buttons and captions on a 1080 x 1920 video (the larger of the two).
 export const COVERED = {top: 210, bottom: 370, right: 130, left: 60};
 
+export const CAP = 118; // room for two lines of text above the clothes
 // Clothes live in an 800 x 1000 space that is fitted into the picture, whatever its size.
 // The name, the price and the badge sit under them. In 9:16 everything stays clear of the app buttons.
 export function frame(ratio, L) {
   const [W, H] = RATIOS[ratio], tall = ratio === '9:16', u = 1000 / 1080;
-  const top = tall ? COVERED.top * u : 45, end = tall ? H - COVERED.bottom * u - 14 : H - 34, side = tall ? 88 : 45, edge = tall ? COVERED.right * u + 6 : 60;
+  const top = (tall ? COVERED.top * u : 45) + (L.cap ? CAP : 0), end = tall ? H - COVERED.bottom * u - 14 : H - 34, side = tall ? 88 : 45, edge = tall ? COVERED.right * u + 6 : 60;
   const title = L.name || L.total, under = L.mark || L.total, foot = (title ? 62 : 0) + (under ? 52 : 0) + (title || under ? 14 : 0);
   const s = Math.min((W - 2 * side) / 800, (end - top - foot) / 1000);
-  return {W, H, s, ox: (W - 800 * s) / 2, oy: top + (end - top - foot - 1000 * s) / 2, edge, end, base: end - (under ? 66 : 14)};
+  return {W, H, s, top, ox: (W - 800 * s) / 2, oy: top + (end - top - foot - 1000 * s) / 2, edge, end, base: end - (under ? 66 : 14)};
 }
 
 // Per slot: centre x, centre y, box width, box height, layer, turn. Space is 800 x 1000.
@@ -111,12 +114,13 @@ function unpackOld(b, P) {
 
 // A whole slideshow: fits joined by dots, then the motion and the time per fit.
 export const packAll = (st, P, limit = 1e4) => {
-  const tail = '~' + MOTION.indexOf(st.motion).toString(36) + Math.round(st.pace * 10).toString(36); let s = '';
+  const tail = '~' + MOTION.indexOf(st.motion).toString(36) + Math.round(st.pace * 10).toString(36) + '~' + Math.max(0, TRANS.indexOf(st.trans)).toString(36); let s = '';
   for (const f of st.fits) { if (!f.items.some(i => P[i.id]?.s !== 'own')) continue; const c = pack(f, st.ratio, P); if (s && s.length + c.length + 1 + tail.length > limit) break; s += (s && '.') + c; }
   return s.includes('.') ? s + tail : s;
 };
 export function unpackAll(code, P) {
-  const m = /^([\w.-]{8,4000})(?:~([0-9a-z])([0-9a-z]{1,2}))?$/.exec(code || ''); if (!m) return null;
+  const m = /^([\w.-]{8,4000})(?:~([0-9a-z])([0-9a-z]{1,2})(?:~([0-9a-z]))?)?$/.exec(code || ''); if (!m) return null;
   const all = m[1].split('.').slice(0, 20).map(c => unpack(c, P)).filter(Boolean); if (!all.length) return null;
-  return {ratio: all[0].ratio, fits: all.map(a => a.f), gone: all.reduce((a, q) => a + q.gone, 0), motion: MOTION[parseInt(m[2], 36)], pace: m[3] ? clamp(parseInt(m[3], 36) / 10, .4, 4) : undefined};
+  const motion = MOTION[parseInt(m[2], 36)], whip = motion === 'whip'; // whip was once a motion, now it is a change between fits
+  return {ratio: all[0].ratio, fits: all.map(a => a.f), gone: all.reduce((a, q) => a + q.gone, 0), motion: whip ? 'cut' : motion, trans: whip ? 'whip' : TRANS[parseInt(m[4], 36)], pace: m[3] ? clamp(parseInt(m[3], 36) / 10, .4, 4) : undefined};
 }

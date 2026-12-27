@@ -60,9 +60,17 @@ test('broken links are refused, never crash', () => {
 })
 
 test('a slideshow keeps its fits, motion and speed', () => {
-  const st = { fits: [randomFit(), randomFit(), randomFit()], motion: 'whip', pace: 1.2, ratio: '9:16' }
+  const st = { fits: [randomFit(), randomFit(), randomFit()], motion: 'spin', trans: 'circle', pace: 1.2, ratio: '9:16' }
   const back = unpackAll(packAll(st, P), P)
   assert.equal(back.fits.length, 3)
-  assert.equal(back.motion, 'whip')
+  assert.equal(back.motion, 'spin')
+  assert.equal(back.trans, 'circle')
   assert.equal(back.pace, 1.2)
+})
+
+test('a link from before the changes between fits still opens', () => {
+  const st = { fits: [randomFit(), randomFit()], motion: 'pop', trans: 'flow', pace: 1.6, ratio: '4:5' }
+  const old = packAll(st, P).replace(/~0g~0$/, '~5g') // whip pan was the sixth motion
+  const back = unpackAll(old, P)
+  assert.deepEqual([back.fits.length, back.motion, back.trans, back.pace], [2, 'cut', 'whip', 1.6])
 })

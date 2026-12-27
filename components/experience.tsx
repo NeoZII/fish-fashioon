@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Product, ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
@@ -21,6 +22,7 @@ import { Countdown } from '@/components/views/countdown'
 import { Favourites } from '@/components/views/favourites'
 import { Trending } from '@/components/views/trending'
 import { NavContext } from '@/components/nav-context'
+import { OPEN_SECTION_EVENT } from '@/components/section-link'
 import { useT } from '@/lib/prefs'
 import { useSeason } from '@/lib/use-season'
 
@@ -45,10 +47,10 @@ export function Experience({
   const t = useT()
   const season = useSeason()
   // When this component remounts after a client-side navigation (e.g. Back
-  // from an item page), trust the address bar over the route's default view.
-  const [view, setView] = useState<ViewId>(() =>
-    typeof window === 'undefined' ? initialView : (viewFromPath(window.location.pathname) ?? initialView),
-  )
+  // from an item page), trust the address over the route's default view. Not
+  // window.location: during a link's navigation it still holds the old page.
+  const pathname = usePathname()
+  const [view, setView] = useState<ViewId>(() => viewFromPath(pathname) ?? initialView)
   const [archiveBrand, setArchiveBrand] = useState(initialBrand ?? 'ALL')
   const [curtain, setCurtain] = useState(false)
   const lock = useRef(false)
@@ -101,10 +103,24 @@ export function Experience({
 
   // Browser Back/Forward between sections plays the same curtain transition.
   useEffect(() => {
-    const onPop = () => transition(viewFromPath(window.location.pathname) ?? 'menu', false)
+    const onPop = () => {
+      const path = window.location.pathname
+      // A brand page is All Items with that brand picked.
+      transition(viewFromPath(path) ?? (path.startsWith('/brand/') ? 'archive' : 'menu'), false)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [transition])
+
+  // Section links outside this component, e.g. in the BUY pop-up.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      e.preventDefault()
+      navigate((e as CustomEvent<ViewId>).detail)
+    }
+    window.addEventListener(OPEN_SECTION_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_SECTION_EVENT, onOpen)
+  }, [navigate])
 
   const back = useCallback(() => navigate('menu'), [navigate])
 

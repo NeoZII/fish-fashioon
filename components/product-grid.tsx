@@ -356,11 +356,13 @@ function ProductCard({
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}
     >
+      {/* Flat on purpose: with 3D layers inside the card (preserve-3d,
+          translateZ), Chrome misses taps on BUY further down the page. */}
       <motion.div
         ref={ref}
         onPointerMove={handleMove}
         onPointerLeave={resetTilt}
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        style={{ rotateX, rotateY }}
         className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card"
       >
         <div className="relative aspect-[4/5] overflow-hidden">
@@ -405,7 +407,7 @@ function ProductCard({
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-3" style={{ transform: 'translateZ(24px)' }}>
+        <div className="flex flex-1 flex-col gap-1 p-3">
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
             {product.label || product.brand}
           </span>
@@ -468,6 +470,21 @@ function ReportModal({
       setSubmitting(false)
     }
   }, [product])
+
+  const open = product !== null
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+    // onClose is a new function on every render of the grid.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   const handleSubmit = async () => {
     if (!product || !reason || submitting) return

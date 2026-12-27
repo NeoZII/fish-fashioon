@@ -2,11 +2,13 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  ArrowDownUp,
   ArrowRight,
   CalendarDays,
   Flame,
   Globe,
   Heart,
+  HelpCircle,
   Link2,
   Play,
   Search,
@@ -14,7 +16,9 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Store,
   Ticket,
+  Truck,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,6 +41,11 @@ const ICONS: Record<WhatsNewCard, LucideIcon> = {
   links: ShieldCheck,
   trending: Flame,
   weekly: CalendarDays,
+  sellers: Store,
+  haul: ShoppingBag,
+  shipping: Truck,
+  sort: ArrowDownUp,
+  faq: HelpCircle,
 }
 
 /** Cards in pink (favourites features); the rest use the site's cyan. */

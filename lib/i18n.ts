@@ -56,6 +56,11 @@ type SectionId =
 type Step = { title: string; body: string }
 
 export type WhatsNewCard =
+  | 'sellers'
+  | 'haul'
+  | 'shipping'
+  | 'sort'
+  | 'faq'
   | 'find'
   | 'favs'
   | 'shareFavs'
@@ -683,6 +688,11 @@ const en: Messages = {
     gotIt: 'GOT IT',
     open: 'OPEN',
     cards: {
+      sellers: { title: 'SELLER PAGES', body: 'Every seller now has a picture and a page with all their finds.' },
+      haul: { title: 'MY HAUL', body: 'Tap the bag on the items you want. See the total with shipping, then open them on Kakobuy one by one.' },
+      shipping: { title: 'SHIPPING COST', body: 'Pick your country and weight to see what your parcel will cost.' },
+      sort: { title: 'SORT BY PRICE', body: 'Lowest or highest first, or only the price range you want.' },
+      faq: { title: 'QUESTIONS AND ANSWERS', body: 'Ordering, shipping and returns, answered in one place.' },
       find: { title: 'FIND A PIECE', body: 'Latest Drops shows the week’s new finds. All Items has everything, with search and filters.' },
       favs: { title: 'SAVE WHAT YOU LIKE', body: 'Tap the ♥ on any item to keep it in My Favourites. No account, no sign-up.' },
       shareFavs: { title: 'SHARE YOUR FAVOURITES', body: 'Send your whole list in one link. Friends can save it to theirs in one tap.' },
@@ -1028,6 +1038,11 @@ const fr: Messages = {
     gotIt: 'COMPRIS',
     open: 'OUVRIR',
     cards: {
+      sellers: { title: 'UNE PAGE PAR VENDEUR', body: 'Chaque vendeur a maintenant une photo et une page avec tous ses articles.' },
+      haul: { title: 'MON HAUL', body: 'Touche le sac sur les articles qui te plaisent. Vois le total avec la livraison, puis ouvre-les un par un sur Kakobuy.' },
+      shipping: { title: 'PRIX DE LA LIVRAISON', body: 'Choisis ton pays et le poids pour voir combien coûtera ton colis.' },
+      sort: { title: 'TRI PAR PRIX', body: 'Du moins cher au plus cher, l’inverse, ou seulement la gamme de prix que tu veux.' },
+      faq: { title: 'QUESTIONS ET RÉPONSES', body: 'Commande, livraison et retours, tout au même endroit.' },
       find: { title: 'TROUVE UNE PIÈCE', body: 'Nouveautés montre les trouvailles de la semaine. Le Catalogue contient tout, avec recherche et filtres.' },
       favs: { title: 'GARDE CE QUI TE PLAÎT', body: 'Touche le ♥ sur n’importe quel article pour le garder dans Mes favoris. Sans compte, sans inscription.' },
       shareFavs: { title: 'PARTAGE TES FAVORIS', body: 'Envoie toute ta liste en un seul lien. Tes potes peuvent l’ajouter à leurs favoris en un geste.' },
@@ -1406,6 +1421,11 @@ const ru: Messages = {
     gotIt: 'ПОНЯТНО',
     open: 'ОТКРЫТЬ',
     cards: {
+      sellers: { title: 'СТРАНИЦЫ ПРОДАВЦОВ', body: 'У каждого продавца теперь есть картинка и страница со всеми его товарами.' },
+      haul: { title: 'МОЙ ЗАКАЗ', body: 'Нажимай на сумку у нужных вещей. Посмотри сумму с доставкой и открывай их на Kakobuy по одной.' },
+      shipping: { title: 'СТОИМОСТЬ ДОСТАВКИ', body: 'Выбери страну и вес, чтобы узнать, сколько будет стоить посылка.' },
+      sort: { title: 'СОРТИРОВКА ПО ЦЕНЕ', body: 'Сначала дешёвые, сначала дорогие или только нужный диапазон цен.' },
+      faq: { title: 'ВОПРОСЫ И ОТВЕТЫ', body: 'Заказ, доставка и возврат: всё в одном месте.' },
       find: { title: 'НАЙДИ ВЕЩЬ', body: 'В Новинках — находки этой недели. В Каталоге — всё сразу, с поиском и фильтрами.' },
       favs: { title: 'СОХРАНЯЙ ПОНРАВИВШЕЕСЯ', body: 'Нажми ♥ на любом товаре, чтобы сохранить его в Избранное. Без аккаунта и регистрации.' },
       shareFavs: { title: 'ДЕЛИСЬ ИЗБРАННЫМ', body: 'Отправь весь список одной ссылкой. Друзья смогут сохранить его к себе одним нажатием.' },
@@ -1784,6 +1804,11 @@ const pl: Messages = {
     gotIt: 'ROZUMIEM',
     open: 'OTWÓRZ',
     cards: {
+      sellers: { title: 'STRONY SPRZEDAWCÓW', body: 'Każdy sprzedawca ma teraz zdjęcie i stronę ze wszystkimi swoimi produktami.' },
+      haul: { title: 'MÓJ HAUL', body: 'Kliknij torbę przy rzeczach, które chcesz. Zobacz sumę z wysyłką i otwieraj je na Kakobuy jedna po drugiej.' },
+      shipping: { title: 'KOSZT WYSYŁKI', body: 'Wybierz kraj i wagę, aby zobaczyć, ile będzie kosztować paczka.' },
+      sort: { title: 'SORTOWANIE PO CENIE', body: 'Od najtańszych, od najdroższych albo tylko wybrany zakres cen.' },
+      faq: { title: 'PYTANIA I ODPOWIEDZI', body: 'Zamówienia, wysyłka i zwroty w jednym miejscu.' },
       find: { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'W Nowościach są znaleziska z tego tygodnia. W Katalogu jest wszystko, z wyszukiwarką i filtrami.' },
       favs: { title: 'ZAPISUJ TO, CO LUBISZ', body: 'Kliknij ♥ przy dowolnym produkcie, żeby zapisać go w Ulubionych. Bez konta i bez rejestracji.' },
       shareFavs: { title: 'UDOSTĘPNIAJ ULUBIONE', body: 'Wyślij całą listę jednym linkiem. Znajomi zapiszą ją u siebie jednym kliknięciem.' },

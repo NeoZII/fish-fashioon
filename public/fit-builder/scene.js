@@ -9,12 +9,12 @@ export const length = st => openFor(st) + st.fits.length * st.pace + endFor(st);
 // What is on screen at t: the opening (n = -1), fit n, or the ending (n = the number of fits), and for how long already.
 export function where(st, t) {
   const o = openFor(st), N = st.fits.length, e = 1e-6; if (t < o - e) return {n: -1, u: t}; t -= o;
-  if (endFor(st) && t >= N * st.pace - e) return {n: N, u: Math.max(0, t - N * st.pace)};
+  if (t >= N * st.pace - e) return {n: N, u: Math.max(0, t - N * st.pace)};
   const n = Math.min(N - 1, t / st.pace + e | 0); return {n, u: Math.max(0, t - n * st.pace)};
 }
 const edgeAt = (st, n) => n < 0 ? 'open' : n >= st.fits.length ? 'end' : null;
 // The clothes needed for moment n, so the video never holds more pictures than those of n and the one before.
-export const idsFor = (st, n) => { const e = edgeAt(st, n); return e ? st[e]?.on ? edgeIds(st, e) : [] : st.fits[n].items.map(i => i.id); };
+export const idsFor = (st, n) => { const e = edgeAt(st, n); return e ? e === 'end' || st.open?.on ? edgeIds(st, e) : [] : st.fits[n].items.map(i => i.id); };
 
 const PUSH = 1.08; // how close Zoom gets by the end of a fit
 // Each fit, and each piece in it, can have its own animation. Without one it follows the slideshow.
@@ -64,7 +64,7 @@ export function scene(g, t, k, ctx) {
 }
 const moment = (g, u, k, ctx, n, flow) => { const e = edgeAt(ctx.st, n); if (e) edge(g, u, k, ctx, e); else fitAt(g, u, k, ctx, n, flow); };
 // The small "made using fashionsea". Not where the opening or the ending already says it.
-function stamp(g, n, k, {st, opts}) { const e = edgeAt(st, n); if (!e || !st[e].by) mark(g, st.fits[Math.max(0, Math.min(st.fits.length - 1, n))], st.ratio, k, opts); }
+function stamp(g, n, k, {st, opts}) { const e = edgeAt(st, n); if (!e || (e === 'open' && !st.open.by)) mark(g, st.fits[Math.max(0, Math.min(st.fits.length - 1, n))], st.ratio, k, opts); }
 // Moment n standing still: for the board, the small pictures and separate pictures
 export function still(g, n, k, ctx) {
   const {st, opts} = ctx, [W, H] = RATIOS[st.ratio].map(v => Math.round(v * k)), e = edgeAt(st, n), clear = !e && st.fits[n].L.bg === 'none'; ctx.now = 0;

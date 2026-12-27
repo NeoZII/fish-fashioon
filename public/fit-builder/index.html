@@ -210,10 +210,10 @@ h3{font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}.nm textar
 <div class="chips" style="margin-top:10px"><button id="left" data-t="moveLeft">Move left</button><button id="right" data-t="moveRight">Move right</button><button id="del" data-t="remove">Remove</button><button id="same" data-t="sameLook">Same look on all</button></div>
 <div id="capBox"><h3 data-t="h.cap">Text above this fit</h3><label class="nm"><span class="sr" data-t="h.cap">Text above this fit</span><input class="cap" id="cap2" maxlength="60" autocomplete="off" placeholder="Anything you like" data-t-hint="capHint"></label></div>
 <details class="sec" open><summary data-t="h.edges">Opening and ending</summary>
-<div class="seg" id="edges"></div><label class="chk"><span id="edgeOn"></span><input id="x-edge" type="checkbox"></label>
-<div id="openBox"><label class="nm"><span class="sr" data-t="openWrite">Write your own, or pick a line below</span><textarea id="ot" rows="2" maxlength="90" placeholder="Write your own, or pick a line below" data-t-hint="openWrite"></textarea></label>
+<div class="seg" id="edges"></div><p id="endNote" class="note" hidden></p><label class="chk" id="edgeRow"><span data-t="on.open">Start with an opening</span><input id="x-edge" type="checkbox"></label>
+<div id="openBox"><label class="nm" id="otBox"><span class="sr" data-t="openWrite">Write your own, or pick a line below</span><textarea id="ot" rows="2" maxlength="90" placeholder="Write your own, or pick a line below" data-t-hint="openWrite"></textarea></label>
 <div class="chips rail" id="cats"></div><div class="chips" id="lines"></div>
-<label class="chk"><span id="byWord"></span><input id="x-by" type="checkbox"></label>
+<label class="chk" id="byRow"><span data-t="by.open">Add "using fashionsea"</span><input id="x-by" type="checkbox"></label>
 <h3 data-t="h.oLook">What is behind the text</h3><div class="chips" id="looks"></div>
 <div class="film"><h3 data-t="h.oFx">Text animation</h3><div class="chips" id="fxs"></div><label class="rng"><span data-t="stays">Stays for</span><input id="secs" type="range" min="1.2" max="4" step="0.1"><b id="secsb"></b></label></div></div></details>
 <details class="sec"><summary data-t="h.type">Lettering</summary><div class="chips" id="faces"></div><h3 data-t="h.letters">Letter style</h3><div class="chips" id="letters"></div><h3 data-t="h.tint">Accent colour</h3><div class="sws" id="tints"></div></details>

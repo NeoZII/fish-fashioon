@@ -4,7 +4,7 @@ import {t, lang, translate} from './text.js';
 import {live, RATIOS, canvas, money, frame, draw, inkOn} from './draw.js';
 import {SLOTS, SHADOWS, ARR, MOTION, TRANS, PATTERNS, GROUND, isBit, LOOK, clamp, newFit, layout as place, pack, packAll, unpackAll} from './fit.js';
 import {scene, still, length, idsFor, motionOf} from './scene.js';
-import {OPEN, END, ENDS, LOOKS, FX, LINES, lineText, endText, titleOf, openFor} from './opening.js';
+import {OPEN, END, LOOKS, FX, LINES, lineText, endText, titleOf, openFor} from './opening.js';
 import {FACES, LETTERS, css, against, loadFaces} from './words.js';
 import {EFFECTS} from './effects.js';
 import {STYLES, IDLE, COUNT, TINTS, typeOf, applyStyle, surprise} from './style.js';
@@ -46,7 +46,7 @@ function get(id) {
   e.p = (async () => { for (const wait of [0, 900]) { try { if (wait) await new Promise(r => setTimeout(r, wait)); e.im = await load(P[id].src); e.sharp = true; paint(); return; } catch {} } imgs.delete(id); })();
   return e.p;
 }
-const intro = () => atEdge && pane === 'video' && st[which].on ? which : null;
+const intro = () => atEdge && pane === 'video' && (which === 'end' || st.open.on) ? which : null;
 const edgeN = e => e === 'end' ? st.fits.length : -1;
 const ready = f => Promise.all((f?.items || []).map(i => get(i.id)));
 const opts = o => ({pieces: P, image, photo, sums: total, type: typeOf(st), ...o});
@@ -248,14 +248,14 @@ function video() {
   const pics = st.kind === 'pics', o = st[which], ending = which === 'end', one = scope === 'one', f = fit();
   chips('kinds', ['video', 'pics'], 'kind', st.kind, v => t('kind.' + v)); for (const e of document.querySelectorAll('#video .film')) e.hidden = pics; caps();
   if (!$('styles').firstChild) $('styles').innerHTML = `<button id="surprise">${t('surprise')}</button>` + Object.entries(STYLES).map(([n, s]) => `<button data-st="${n}" style="${css(s.face)};background:${s.colours[0]};color:${against(s.colours[0])};box-shadow:inset 0 0 0 1px #0c1a1f1f">${t('style.' + n)}</button>`).join('');
-  chips('edges', ['open', 'end'], 'e', which, v => t('edge.' + v)); $('edgeOn').textContent = t('on.' + which); $('byWord').textContent = t('by.' + which); $('cats').hidden = ending;
+  chips('edges', ['open', 'end'], 'e', which, v => t('edge.' + v)); for (const n of ['edgeRow', 'otBox', 'cats', 'lines', 'byRow']) $(n).hidden = ending; $('endNote').hidden = !ending; $('endNote').textContent = t('endNote', {s: endText(st)});
   chips('faces', FACES, 'face', st.face, v => t('f.' + v), css); chips('letters', LETTERS, 'let', st.letters, v => t('l.' + v)); colours('tints', TINTS, 'tint', st.tint);
   chips('idles', IDLE, 'idle', st.idle, v => t('idle.' + v)); chips('counts', COUNT, 'count', st.count, v => t('count.' + v)); chips('effects', EFFECTS, 'fx', st.fx, v => t('fxl.' + v)); $('x-drift').checked = st.drift;
-  $('x-edge').checked = o.on; $('openBox').hidden = !o.on; $('x-by').checked = o.by; $('secs').value = o.secs; $('secsb').textContent = sec(o.secs) + ' s'; if (document.activeElement !== $('ot')) $('ot').value = titleOf(st, total, which);
-  chips('cats', Object.keys(LINES), 'cat', cat, v => t('cat.' + v)); if (ending) chips('lines', ENDS, 'line', o.line, v => endText(v, st)); else chips('lines', LINES[cat].filter(v => lineText(v, st, total)), 'line', o.line, v => lineText(v, st, total)); chips('looks', LOOKS, 'ol', o.look, v => t('look.' + v)); chips('fxs', FX, 'oe', o.fx, v => t('fx.' + v));
+  $('x-edge').checked = st.open.on; $('openBox').hidden = !ending && !o.on; $('x-by').checked = st.open.by; $('secs').value = o.secs; $('secsb').textContent = sec(o.secs) + ' s'; if (document.activeElement !== $('ot')) $('ot').value = titleOf(st, total, which);
+  chips('cats', Object.keys(LINES), 'cat', cat, v => t('cat.' + v)); if (!ending) chips('lines', LINES[cat].filter(v => lineText(v, st, total)), 'line', o.line, v => lineText(v, st, total)); chips('looks', LOOKS, 'ol', o.look, v => t('look.' + v)); chips('fxs', FX, 'oe', o.fx, v => t('fx.' + v));
   chips('scopeBox', ['all', 'one'], 'scope', scope, v => v === 'all' ? t('scopeAll') : t('scopeOne', {n: st.cur + 1})); $('scopeBox').hidden = st.fits.length < 2; chips('transes', TRANS, 'tr', one ? f.tr || st.trans : st.trans, v => t('tr.' + v));
   $('eachList').innerHTML = [...f.items].sort((a, b) => a.z - b.z).map(i => `<label class="pc"><img src="${P[i.id].thumb}" alt=""><span>${esc(P[i.id].t)}</span><select data-im="${i.id}">${['', ...EACH].map(m => `<option value="${m}"${(i.m || '') === m ? ' selected' : ''}>${t(m ? 'm.' + m : 'likeFit')}</option>`).join('')}</select></label>`).join('');
-  const tile = e => st[e].on ? `<button data-s="${e}" aria-pressed="${intro() === e}" aria-label="${t(e + 'Tile')}"><canvas></canvas></button>` : ''; $('slides').innerHTML = tile('open') + st.fits.map((f, n) => `<button data-s="${n}" aria-pressed="${n === st.cur && !intro()}" aria-label="${t('fitN', {n: n + 1})}"><canvas></canvas></button>`).join('') + tile('end') + (st.fits.length < 20 ? `<button id="plus">${t('newFit')}</button>` : '');
+  const tile = e => e === 'end' || st.open.on ? `<button data-s="${e}" aria-pressed="${intro() === e}" aria-label="${t(e + 'Tile')}"><canvas></canvas></button>` : ''; $('slides').innerHTML = tile('open') + st.fits.map((f, n) => `<button data-s="${n}" aria-pressed="${n === st.cur && !intro()}" aria-label="${t('fitN', {n: n + 1})}"><canvas></canvas></button>`).join('') + tile('end') + (st.fits.length < 20 ? `<button id="plus">${t('newFit')}</button>` : '');
   const [W, H] = RATIOS[st.ratio];
   for (const e of ['open', 'end']) { const c = document.querySelector(`[data-s="${e}"] canvas`); if (!c) continue; c.width = 180; c.height = Math.round(180 * H / W); edgeReady(e).then(() => { if (c.isConnected) still(c.getContext('2d'), edgeN(e), 180 / W, {st, shots: new Map, opts: opts()}); }); }
   st.fits.forEach((f, n) => { const c = document.querySelector(`[data-s="${n}"] canvas`); c.width = 180; c.height = Math.round(180 * H / W); ready(f).then(() => { if (c.isConnected) draw(c.getContext('2d'), {...f, L: {...f.L, tags: false}}, st.ratio, 180 / W, opts()); }); });
@@ -268,7 +268,7 @@ const sec = v => (+v).toFixed(2).replace(/0$/, '');
 const INS = MOTION.filter(m => m !== 'whip'), EACH = INS.filter(m => !['zoom', 'flip', 'layers'].includes(m)); // for a whole fit, and for one piece
 const caps = () => { for (const e of document.querySelectorAll('.cap')) if (document.activeElement !== e) e.value = fit().L.cap || ''; };
 const edgeReady = e => ready({items: idsFor(st, edgeN(e)).map(id => ({id}))}), openReady = () => Promise.all([edgeReady('open'), edgeReady('end'), loadFaces(document.fonts, [st.face])]);
-const shown = () => st.fits.filter(f => f.items.length), pictures = () => shown().length + (st.open.on ? 1 : 0) + (st.end.on ? 1 : 0);
+const shown = () => st.fits.filter(f => f.items.length), pictures = () => shown().length + (st.open.on ? 1 : 0) + 1;
 function save() { try { const bits = {}; for (const f of st.fits) for (const i of f.items) if (P[i.id]?.spec) bits[i.id] = P[i.id].spec; const own = new Set(OWN.map(p => p.id)); localStorage.setItem('fit', JSON.stringify({...st, bits, fits: st.fits.map(f => ({...f, was: undefined, items: f.items.filter(i => !own.has(i.id)), L: {...f.L, bg: f.L.bg === 'photo' ? 'solid' : f.L.bg}}))})); } catch {} }
 function ui() { hold(render); }
 function sums() {
@@ -301,7 +301,7 @@ $('app').addEventListener('click', ev => {
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }
   else if (id === 'photo') { if (photo && f.L.bg !== 'photo') { keep(); f.L.bg = 'photo'; ui(); } else $('bgfile').click(); }
-  else if (d.kind) { st.kind = d.kind; ui(); } else if (d.cat) { cat = d.cat; ui(); $(id)?.focus(); } else if (d.line) { keep(); atEdge = true; st[which].line = d.line; ui(); $('ot').value = titleOf(st, total, which); } else if (d.ol) { keep(); atEdge = true; st[which].look = d.ol; ui(); } else if (d.oe) { keep(); st[which].fx = d.oe; ui(); play(which === 'end' ? st.fits.length : undefined); }
+  else if (d.kind) { st.kind = d.kind; ui(); } else if (d.cat) { cat = d.cat; ui(); $(id)?.focus(); } else if (d.line) { keep(); atEdge = true; st.open.line = d.line; ui(); $('ot').value = titleOf(st, total, which); } else if (d.ol) { keep(); atEdge = true; st[which].look = d.ol; ui(); } else if (d.oe) { keep(); st[which].fx = d.oe; ui(); play(which === 'end' ? st.fits.length : undefined); }
   else if (d.e) { which = d.e; atEdge = true; ui(); } else if (d.st || id === 'surprise') { keep(); if (d.st) applyStyle(st, STYLES[d.st]); else surprise(st); faces(); ui(); play(); }
   else if (d.face) { keep(); atEdge = true; st.face = d.face; faces(); ui(); } else if (d.let) { keep(); atEdge = true; st.letters = d.let; ui(); } else if (d.tint) { keep(); atEdge = true; st.tint = d.tint; if (st.letters === 'plain') st.letters = 'box'; ui(); }
   else if (d.idle) { keep(); st.idle = d.idle; ui(); play(st.cur); } else if (d.count) { keep(); st.count = d.count; ui(); play(st.cur); } else if (d.fx) { keep(); st.fx = d.fx; ui(); if (st.kind === 'video') play(st.cur); } else if (d.pat) { keep(); f.L.pat = d.pat; if (!['solid', 'grad'].includes(f.L.bg)) f.L.bg = 'solid'; ui(); }
@@ -334,14 +334,14 @@ let held = false; const slide = (id, fn) => { $(id).addEventListener('input', ev
 look(); for (const n of ['sa', 'sd', 'dir']) slide(n, v => fit().L[n] = +v); slide('sc', v => fit().L[fit().L.sh === 'glow' ? 'gc' : 'sc'] = v); slide('c', v => { fit().L.c = v; if (fit().L.bg !== 'grad') fit().L.bg = 'solid'; }); slide('pace', v => { stop(); st.pace = +v; }); slide('secs', v => { stop(); st[which].secs = +v; });
 for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).addEventListener('change', ev => { keep(); fit().L[n] = ev.target.checked; if (n === 'mark') for (const f of st.fits) f.L.mark = ev.target.checked; ui(); });
 $('x-zone').addEventListener('change', ev => { st.zone = ev.target.checked; ui(); }); $('x-drift').addEventListener('change', ev => { stop(); keep(); st.drift = ev.target.checked; ui(); play(st.cur); });
-for (const [n, key] of [['edge', 'on'], ['by', 'by']]) $('x-' + n).addEventListener('change', ev => { stop(); keep(); st[which][key] = ev.target.checked; atEdge = st[which].on; ui(); });
+for (const [n, key] of [['edge', 'on'], ['by', 'by']]) $('x-' + n).addEventListener('change', ev => { stop(); keep(); st.open[key] = ev.target.checked; atEdge = st.open.on; ui(); });
 // Any colour from the picker. While it is dragged, one step for Undo
 let picking = false; for (const id of ['inks', 'wtints', 'tints']) { $(id).addEventListener('input', ev => { const d = ev.target.dataset.any, v = ev.target.value; if (!d) return; if (d === 'tint') { if (!picking) keep(); st.tint = v; if (st.letters === 'plain') st.letters = 'box'; atEdge = true; paint(); } else { const c = d === 'wc' ? {c: v} : {tint: v}; Object.assign(brush, c); if (bitSel()) { if (!picking) keep(); redoBit(c, false); } paint(); } picking = true; }); $(id).addEventListener('change', () => { picking = false; ui(); }); }
 let writing = false; $('wt').addEventListener('input', () => { if (!bitSel('text') || !$('wt').value.trim()) return; if (!writing) { redoBit({text: $('wt').value}); writing = true; } else redoBit({text: $('wt').value}, false); save(); select(); paint(); }); $('wt').addEventListener('change', () => { writing = false; }); $('pw').addEventListener('input', () => { brush.w = +$('pw').value; }); $('pw').addEventListener('change', () => { if (bitSel('line')) { redoBit({w: brush.w}); ui(); } });
 for (const e of document.querySelectorAll('.sec')) e.addEventListener('toggle', () => more());
 // Typing counts as one step for Undo
 const typed = (e, fn) => { let on = false; e.addEventListener('input', () => { stop(); if (!on) { keep(); on = true; } fn(e.value); save(); paint(); }); e.addEventListener('change', () => { on = false; setTimeout(ui, 250); }); }; // later, or the button that was tapped to leave the field would be replaced under the finger
-typed($('ot'), v => { atEdge = true; st[which].line = ''; st[which].text = v; for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atEdge = true; ui(); });
+typed($('ot'), v => { atEdge = true; st.open.line = ''; st.open.text = v; for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atEdge = true; ui(); });
 for (const e of document.querySelectorAll('.cap')) { typed(e, v => { fit().L.cap = v.trim(); }); e.addEventListener('focus', () => { stop(); if (atEdge) { atEdge = false; ui(); } }); }
 $('each').addEventListener('change', ev => { const i = fit().items.find(q => q.id === ev.target.dataset.im); if (!i) return; keep(); if (ev.target.value) i.m = ev.target.value; else delete i.m; ui(); play(st.cur); });
 $('price').addEventListener('change', ev => { price = ev.target.value; ui(); });
@@ -494,7 +494,7 @@ const bar2 = () => $('prog').firstChild.style.width = (busy?.p || 0) * 100 + '%'
 const plays = blob => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(blob), end = r => { clearTimeout(n); URL.revokeObjectURL(u); v.removeAttribute('src'); ok(r); }, n = setTimeout(() => end(true), 4000); v.muted = v.playsInline = true; v.preload = 'metadata'; v.onloadedmetadata = () => end(v.videoWidth > 0 && v.duration > 0); v.onerror = () => end(false); v.src = u; });
 // Every fit as its own picture, for a photo slideshow. Same sizes as the video.
 async function makePics() {
-  stop(); sel = null; const job = busy = {stop: false, p: 0}, [w, h] = SIZE[st.ratio], z = w / RATIOS[st.ratio][0], done = [], all = [...(st.open.on ? [-1] : []), ...st.fits.map((f, n) => f.items.length ? n : null).filter(n => n !== null), ...(st.end.on ? [st.fits.length] : [])]; bar2(); ui(); let bad = false;
+  stop(); sel = null; const job = busy = {stop: false, p: 0}, [w, h] = SIZE[st.ratio], z = w / RATIOS[st.ratio][0], done = [], all = [...(st.open.on ? [-1] : []), ...st.fits.map((f, n) => f.items.length ? n : null).filter(n => n !== null), st.fits.length]; bar2(); ui(); let bad = false;
   try {
     await document.fonts.load('600 40px "Hanken Grotesk"').catch(() => {}); await openReady();
     for (const n of all) {
@@ -526,7 +526,7 @@ let old = null; try { old = JSON.parse(localStorage.getItem('fit')); } catch {}
 if (old?.v === 5 && old.fits?.length && old.fits[old.cur] && RATIOS[old.ratio]) {
   await loadFaces(document.fonts, [...new Set(Object.values(old.bits || {}).map(b => b?.face).filter(f => FACES.includes(f)))]); for (const [id, b] of Object.entries(old.bits || {})) if (isBit(id) && goodBit(b)) makeBit(b, id); delete old.bits; delete old.card;
   let gone = false; for (const f of old.fits) { const n = f.items.length; f.items = f.items.filter(i => P[i.id]); gone ||= n !== f.items.length; if (f.lock && f.lock !== daily()) f.lock = null; f.L = {...LOOK, ...f.L}; }
-  st = {...st, ...old}; if (st.mode === 'lock' && !fit().lock) st.mode = 'free'; if (st.motion === 'whip') Object.assign(st, {motion: 'cut', trans: 'whip'}); if (!MOTION.includes(st.motion)) st.motion = 'pop'; if (!TRANS.includes(st.trans)) st.trans = 'flow'; st.open = {...OPEN, ...st.open}; st.end = {...END, ...st.end}; for (const [e, d] of [[st.open, OPEN], [st.end, END]]) { if (!LOOKS.includes(e.look)) e.look = d.look; if (!FX.includes(e.fx)) e.fx = d.fx; } if (!FACES.includes(st.face)) st.face = 'clean'; if (!LETTERS.includes(st.letters)) st.letters = 'plain'; if (!EFFECTS.includes(st.fx)) st.fx = 'none'; faces(); if (gone) st.fits.forEach(layout);
+  st = {...st, ...old}; if (st.mode === 'lock' && !fit().lock) st.mode = 'free'; if (st.motion === 'whip') Object.assign(st, {motion: 'cut', trans: 'whip'}); if (!MOTION.includes(st.motion)) st.motion = 'pop'; if (!TRANS.includes(st.trans)) st.trans = 'flow'; st.open = {...OPEN, ...st.open}; st.end = {look: st.end?.look, fx: st.end?.fx, secs: st.end?.secs || END.secs}; for (const [e, d] of [[st.open, OPEN], [st.end, END]]) { if (!LOOKS.includes(e.look)) e.look = d.look; if (!FX.includes(e.fx)) e.fx = d.fx; } if (!FACES.includes(st.face)) st.face = 'clean'; if (!LETTERS.includes(st.letters)) st.letters = 'plain'; if (!EFFECTS.includes(st.fx)) st.fx = 'none'; faces(); if (gone) st.fits.forEach(layout);
 } else { old = null; fit().items = ['885', '498', '240', '1321', '1137', '1267'].filter(id => P[id]).map(id => ({id, a: 0})); layout(fit()); }
 // Someone else's fit: /fit/<code>, or #f=<code>
 function open(given) {

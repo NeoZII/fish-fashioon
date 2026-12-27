@@ -7,9 +7,9 @@ import {t as say} from './text.js';
 import {c01, POP, LAND, GLIDE} from './ease.js';
 
 export const OPEN = {on: true, line: 'under', text: '', look: 'pieces', fx: 'words', by: true, secs: 1.8};
-export const END = {on: true, line: 'all', text: '', look: 'cards', fx: 'words', by: true, secs: 1.8};
+// Every post closes with the same words. Only how they look and move can be changed.
+export const END = {look: 'cards', fx: 'words', secs: 1.8};
 export const LOOKS = ['pieces', 'cards', 'over', 'wall', 'plain'], FX = ['words', 'type', 'slam', 'bounce', 'glitch', 'still'];
-export const ENDS = ['all', 'where', 'buildYours', 'linkBio', 'follow', 'which', 'part2'];
 export const STILL = 1.15; // from here on nothing moves
 // Ready lines, by subject. The words are in text.js. {n} is the number of fits and {m} a price all of them stay under.
 export const LINES = {
@@ -27,10 +27,10 @@ const ceiling = (st, sums) => { const top = Math.max(0, ...st.fits.map(sums)); i
 export const lineText = (id, st, sums) => { const m = ceiling(st, sums); return PRICED.includes(id) && !m ? '' : say('o.' + id, {n: st.fits.length, m: '$' + m}); };
 // Your own photos are not in the shop, so then the ending does not say that everything is.
 const owned = st => st.fits.some(f => f.items.some(i => i.id.startsWith('own')));
-export const endText = (id, st) => say(id === 'all' && owned(st) ? 'e.most' : 'e.' + id, {n: st.fits.length});
-export const titleOf = (st, sums, e = 'open') => { const o = st[e]; return !o.line ? o.text : e === 'end' ? endText(o.line, st) : lineText(o.line, st, sums) || say('o.coldest', {n: st.fits.length}); };
+export const endText = st => say(owned(st) ? 'e.most' : 'e.all');
+export const titleOf = (st, sums, e = 'open') => { const o = st[e]; return e === 'end' ? endText(st) : !o.line ? o.text : lineText(o.line, st, sums) || say('o.coldest', {n: st.fits.length}); };
 export const openFor = st => st.open?.on ? st.open.secs : 0;
-export const endFor = st => st.end?.on ? st.end.secs : 0;
+export const endFor = st => st.end.secs;
 
 // Up to six different pieces, taken from the fits in turn
 function six(st) {
@@ -82,7 +82,7 @@ export function edge(g, u, k, {st, opts, shots, now = 0}, e = 'open') {
     box = wide ? {x: W * .27, y: H / 2, w: W * .4, h: tall * .7} : {x: W / 2, y: top + tall * .22, w: box.w, h: tall * .33};
   }
 
-  const text = titleOf(st, opts.sums, e), note = o.by ? 74 : 0; g.textAlign = 'left'; g.fillStyle = ink;
+  const text = titleOf(st, opts.sums, e), by = e === 'open' && o.by, note = by ? 74 : 0; g.textAlign = 'left'; g.fillStyle = ink;
   if (o.look === 'wall' && text.trim()) { // the line again and again, row by row, sliding both ways
     const z = wide ? 104 : 112, rows = Math.ceil(H / (z * 1.12)) + 1, s = text.trim().replace(/\s+/g, ' ') + '   '; g.font = face(F, z); const w = g.measureText(s).width; g.globalAlpha = .17;
     for (let r = 0; r < rows; r++) { const d = ((r % 2 ? 1 : -1) * (u + 2) * 110 + r * 170) % w; for (let x = d - w * (d > 0 ? 1 : 0); x < W; x += w) g.fillText(s, x, (r + .85) * z * 1.12); }
@@ -98,8 +98,8 @@ export function edge(g, u, k, {st, opts, shots, now = 0}, e = 'open') {
     }
     y += T.step;
   }
-  if (o.by) { // under the opening "using fashionsea", under the ending the address
-    const a = e === 'end' ? '' : say('using') + ' ', b = e === 'end' ? SITE.show : SITE.mark, q = o.fx === 'still' ? 1 : c01((u - .35) / .4), Y = box.y + (T.high - note) / 2 + 58; g.fillStyle = ink; g.font = '500 38px ' + FONT; const wa = a ? g.measureText(a).width : 0; g.font = '650 38px ' + FONT; const x = box.x - (wa + g.measureText(b).width) / 2; g.globalAlpha = q;
+  if (by) { // no web address anywhere in a post: apps can hold back posts that show one
+    const a = say('using') + ' ', b = SITE.mark, q = o.fx === 'still' ? 1 : c01((u - .35) / .4), Y = box.y + (T.high - note) / 2 + 58; g.fillStyle = ink; g.font = '500 38px ' + FONT; const wa = g.measureText(a).width; g.font = '650 38px ' + FONT; const x = box.x - (wa + g.measureText(b).width) / 2; g.globalAlpha = q;
     if (o.look === 'wall') { const all = 2 * (box.x - x); g.beginPath(); g.roundRect(x - 26, Y - 42, all + 52, 60, 30); g.fill(); g.fillStyle = ink === INK ? '#ffffff' : INK; } else g.globalAlpha = .85 * q; // on the wall of words it needs its own ground
     g.font = '650 38px ' + FONT; g.fillText(b, x + wa, Y); g.font = '500 38px ' + FONT; g.globalAlpha = .66 * q; g.fillText(a, x, Y);
   }

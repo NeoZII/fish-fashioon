@@ -10,6 +10,7 @@ import {EFFECTS} from './effects.js';
 import {STYLES, IDLE, COUNT, TINTS, typeOf, applyStyle, surprise} from './style.js';
 import {STICKERS, bitCanvas, goodBit, stroke, lineBox} from './bits.js';
 import {week, weekly} from './week.js';
+import {doneTyping} from './keyboard.js';
 import {SIZE, rateFor, codecFor, encode} from './render.js';
 const $ = i => document.getElementById(i);
 const WORDS = {tee: 't-shirt tshirt shirt', shirt: 'tee t-shirt tshirt', jeans: 'denim trousers pants', denim: 'jeans', pants: 'trousers', sweatpants: 'joggers trousers', hoodie: 'hoody sweatshirt', zipup: 'zip up hoodie', longsleeve: 'long sleeve', cap: 'hat', beanie: 'hat', boots: 'shoes', puffer: 'jacket coat', sweater: 'jumper knit', necklace: 'chain jewelry jewellery', bracelet: 'jewelry jewellery'};
@@ -294,7 +295,7 @@ function render() {
 // Clicks
 $('app').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.id === 'grip') return; const id = b.id, d = b.dataset, f = fit(); if (busy && id !== 'mk') return; if (playing && id !== 'play') stop();
-  if (id.startsWith('m-')) mode(id.slice(2)); else if (id.startsWith('p-')) { pane = id.slice(2); ui(); if (pane !== 'clothes') $(pane).scrollTop = 0; } else if (id.startsWith('t-')) { tab = id.slice(2); ui(); reveal(); }
+  if (id.startsWith('m-')) mode(id.slice(2)); else if (id.startsWith('p-')) { doneTyping(); pane = id.slice(2); ui(); if (pane !== 'clothes') $(pane).scrollTop = 0; } else if (id.startsWith('t-')) { tab = id.slice(2); ui(); reveal(); }
   else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') $('own').click(); else if (id === 'every' || d.every) { every = true; ui(); const T = $('tray'), e = $('rest'); if (e) T.scrollTo({left: e.offsetLeft - T.offsetLeft - 6, top: e.offsetTop - T.offsetTop - 4, behavior: calm}); } else if (id === 'unfilter') { $('q').value = hue = price = ''; ui(); }
   else if (id.startsWith('sh-')) { keep(); const L = f.L, side = ['long', 'hard']; L.sh = id.slice(3); if (side.includes(L.sh) && L.dir === 90) L.dir = 45; else if (!side.includes(L.sh) && L.dir === 45) L.dir = 90; ui(); }
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }

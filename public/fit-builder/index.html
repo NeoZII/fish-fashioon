@@ -171,6 +171,9 @@ h3{font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}.nm textar
 #add{overflow-y:auto;overscroll-behavior:contain}#pen[aria-pressed=true]{background:#1c7288;color:#fff}.tap{display:flex;align-items:center;gap:12px;margin-top:6px}#bpm{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}#board.pen,#board.pen *{cursor:crosshair}
 @media(max-width:699px){#panes button{padding:0 4px;font-size:15px}#styles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#styles button{flex:none;height:44px}#stickers{display:flex;overflow-x:auto;scrollbar-width:none}#stickers button{flex:0 0 56px}#add{padding:4px 14px 14px}}
 #panes{grid-template-columns:repeat(4,1fr)}#panes button{padding:0 4px}
+/* While someone types on a phone, the app is as tall as the screen above the keyboard */
+#app{position:relative}
+@media(max-width:699px){.typing header,.typing #panes,.typing #sum,.typing #bar{display:none}.typing #app{grid-template-rows:minmax(0,1fr) clamp(150px,46%,230px)}.typing #side{grid-template-rows:minmax(0,1fr)}.typing #stage{grid-template-rows:minmax(0,1fr)}}
 </style></head><body>
 <div id="app">
 <header><a id="home" href="/"><img src="favicon.png" alt="" width="30" height="30"><span data-t="home">Fashion Sea</span></a><h1 data-t="title">Fit builder</h1><div id="modes" role="group" aria-label="Round"></div></header>

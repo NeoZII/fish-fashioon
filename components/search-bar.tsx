@@ -48,7 +48,8 @@ export function SearchBar({
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder ?? t.common.searchPlaceholder}
           aria-label={t.common.searchAria}
-          className="skew-x-[8deg] w-full bg-transparent py-2.5 font-mono text-[13px] tracking-wide text-foreground placeholder:text-muted-foreground focus:outline-none"
+          // 16px on phones: iPhones zoom the page in on anything smaller.
+          className="skew-x-[8deg] w-full bg-transparent py-2.5 font-mono text-base tracking-wide text-foreground placeholder:text-[13px] placeholder:text-muted-foreground focus:outline-none md:text-[13px]"
         />
         {draft && (
           <button

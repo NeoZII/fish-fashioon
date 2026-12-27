@@ -6,6 +6,7 @@ import { currentSeason } from '@/lib/season'
 import { linkUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { LandingTracker } from '@/components/landing-tracker'
 import { BuyGate } from '@/components/buy-gate'
+import { MotionSettings } from '@/components/motion-settings'
 import './globals.css'
 
 // Geist (body sans) is only used for a little text (e.g. the promo popup), so
@@ -71,8 +72,10 @@ export default function RootLayout({
     >
       <body className="antialiased font-sans">
         <LandingTracker />
-        {children}
-        <BuyGate />
+        <MotionSettings>
+          {children}
+          <BuyGate />
+        </MotionSettings>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

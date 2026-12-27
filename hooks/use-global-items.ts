@@ -23,6 +23,11 @@ function clearLegacyCache() {
   }
 }
 
+/** The catalogue as last downloaded in this tab: pages opened later show it at once. */
+let memory: { items: Product[]; at: number } | null = null
+/** How old that copy may be before it is downloaded again in the background. */
+const MEMORY_FRESH_MS = 5 * 60_000
+
 async function fetchOnce(signal: AbortSignal): Promise<Product[]> {
   // Same URL and credentials mode as the <link rel="preload"> emitted by the
   // page, so the browser hands this call the already-downloading response.
@@ -46,23 +51,27 @@ async function fetchOnce(signal: AbortSignal): Promise<Product[]> {
  * localStorage copy is no longer needed and is cleared.
  */
 export function useGlobalItems() {
-  const [globalItems, setGlobalItems] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const [globalItems, setGlobalItems] = useState<Product[]>(() => memory?.items ?? [])
+  const [loading, setLoading] = useState(() => !memory)
 
   useEffect(() => {
     clearLegacyCache()
+    if (memory && Date.now() - memory.at < MEMORY_FRESH_MS) return
 
+    const shown = memory !== null
     let active = true
-    let controller: AbortController | null = null
     let retryTimer: ReturnType<typeof setTimeout> | undefined
 
     async function load(attempt: number) {
-      controller = new AbortController()
-      const timeout = setTimeout(() => controller?.abort(), ATTEMPT_TIMEOUT_MS)
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS)
       try {
         const items = await fetchOnce(controller.signal)
         if (!items.length) throw new Error('Catalogue was empty')
-        if (active) {
+        memory = { items, at: Date.now() }
+        // A copy already on screen stays: swapping it would reorder the grid
+        // and lose the visitor's place. The next page gets the new one.
+        if (active && !shown) {
           setGlobalItems(items)
           setLoading(false)
         }
@@ -84,7 +93,7 @@ export function useGlobalItems() {
     return () => {
       active = false
       clearTimeout(retryTimer)
-      controller?.abort()
+      // A download under way may finish: the next page uses it (see `memory`).
     }
   }, [])
 

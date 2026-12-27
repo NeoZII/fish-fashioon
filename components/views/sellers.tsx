@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import type { Product } from '@/lib/data'
 import { labelMatches } from '@/lib/search'
@@ -10,6 +9,7 @@ import { ViewShell } from '@/components/view-shell'
 import { SearchBar } from '@/components/search-bar'
 import { SearchAllLink } from '@/components/search-all-link'
 import { GridSkeleton } from '@/components/product-grid'
+import { PageLink } from '@/components/page-link'
 import { ProductImage } from '@/components/product-image'
 import { useT } from '@/lib/prefs'
 import { categoryLabel, type Messages } from '@/lib/i18n'
@@ -84,9 +84,8 @@ export function Sellers({
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
             {top.map((s, i) => (
               <li key={s.name}>
-                <Link
+                <PageLink
                   href={sellerPath(s.name)}
-                  prefetch={false}
                   className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-primary focus-visible:border-primary"
                 >
                   <span className="relative block aspect-square overflow-hidden">
@@ -108,7 +107,7 @@ export function Sellers({
                       {t.common.items(s.n)}
                     </span>
                   </span>
-                </Link>
+                </PageLink>
               </li>
             ))}
           </ul>
@@ -121,7 +120,7 @@ export function Sellers({
               <ul className="mt-5 grid gap-x-8 border-t border-border sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((s) => (
                   <li key={s.name} className="border-b border-border">
-                    <Link href={sellerPath(s.name)} prefetch={false} className="group flex items-center gap-4 py-3">
+                    <PageLink href={sellerPath(s.name)} className="group flex items-center gap-4 py-3">
                       <span className="relative block size-14 shrink-0 overflow-hidden rounded-sm bg-card">
                         <ProductImage
                           src={sellerPicture(s.name, 200) ?? s.image}
@@ -139,7 +138,7 @@ export function Sellers({
                         </span>
                       </span>
                       <span className="shrink-0 font-mono text-xs tabular-nums text-primary">{t.common.items(s.n)}</span>
-                    </Link>
+                    </PageLink>
                   </li>
                 ))}
               </ul>

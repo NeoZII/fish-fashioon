@@ -242,7 +242,7 @@ function FilterSection({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={group.searchPlaceholder ?? t.filters.findBrand}
             aria-label={group.searchPlaceholder ?? t.filters.findBrand}
-            className="w-full bg-transparent py-2.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent py-2.5 font-mono text-base text-foreground placeholder:text-[13px] placeholder:text-muted-foreground md:text-[13px] focus:outline-none"
           />
           {query && (
             <button type="button" onClick={() => setQuery('')} aria-label={t.common.clearSearch} className="text-muted-foreground">

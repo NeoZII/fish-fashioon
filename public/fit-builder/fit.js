@@ -41,7 +41,7 @@ export const chance = (seed, n) => { let h = Math.imul(seed * 7919 + n * 104729 
 // Places every piece the person has not moved by hand.
 export function layout(f, P) {
   const slot = i => P[i.id].s, has = s => f.items.some(i => slot(i) === s), n = {}, free = f.items.filter(i => !i.moved && !isBit(i.id));
-  if (f.arr === 'grid') {
+  if (f.arr === 'grid' || (f.arr !== 'scatter' && free.length > 1 && f.items.every(i => isBit(i.id) || slot(i) === 'own'))) { // only somebody's own photos: side by side, nobody knows what they show
     const c = free.length > 4 ? 3 : 2, rows = Math.ceil(free.length / c), w = 800 / c, h = Math.min(1000 / rows, w * 1.45), top = (1000 - h * rows) / 2;
     [...free].sort((a, b) => SLOTS.indexOf(slot(a)) - SLOTS.indexOf(slot(b))).forEach((i, q) => {
       const row = q / c | 0, last = row === rows - 1 ? free.length - c * row : c, r = P[i.id].r;

@@ -173,6 +173,7 @@ h3{font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}.nm textar
 #panes{grid-template-columns:repeat(4,1fr)}#panes button{padding:0 4px}
 /* While someone types on a phone, the app is as tall as the screen above the keyboard */
 #app{position:relative}
+.it.wait figure{animation:wait 1.1s ease-in-out infinite alternate}@keyframes wait{to{opacity:.35}}
 @media(max-width:699px){.typing header,.typing #panes,.typing #sum,.typing #bar{display:none}.typing #app{grid-template-rows:minmax(0,1fr) clamp(150px,46%,230px)}.typing #side{grid-template-rows:minmax(0,1fr)}.typing #stage{grid-template-rows:minmax(0,1fr)}}
 </style></head><body>
 <div id="app">

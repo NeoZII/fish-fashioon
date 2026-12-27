@@ -11,6 +11,7 @@ import {STYLES, IDLE, COUNT, TINTS, typeOf, applyStyle, surprise} from './style.
 import {STICKERS, bitCanvas, goodBit, stroke, lineBox} from './bits.js';
 import {week, weekly} from './week.js';
 import {doneTyping} from './keyboard.js';
+import {warm, clean} from './clean.js';
 import {SIZE, rateFor, codecFor, encode} from './render.js';
 const $ = i => document.getElementById(i);
 const WORDS = {tee: 't-shirt tshirt shirt', shirt: 'tee t-shirt tshirt', jeans: 'denim trousers pants', denim: 'jeans', pants: 'trousers', sweatpants: 'joggers trousers', hoodie: 'hoody sweatshirt', zipup: 'zip up hoodie', longsleeve: 'long sleeve', cap: 'hat', beanie: 'hat', boots: 'shoes', puffer: 'jacket coat', sweater: 'jumper knit', necklace: 'chain jewelry jewellery', bracelet: 'jewelry jewellery'};
@@ -70,7 +71,8 @@ function redoBit(change, step = true) {
 
 // Arranging
 function add(id) {
-  const f = fit(), s = P[id].s, on = f.items.find(i => i.id === id), many = {extra: 4, own: 8}[s] || 1, bit = i => isBit(i.id);
+  const f = fit(); if (P[id].alt && f.items.some(i => i.id === P[id].alt)) id = P[id].alt; // the same photo, with or without its background
+  const s = P[id].s, on = f.items.find(i => i.id === id), many = {extra: 4, own: 8}[s] || 1, bit = i => isBit(i.id);
   if (id === f.lock || (f.lock && !on && slot({id: f.lock}) === s && many === 1)) return;
   keep(); if (on) f.items = f.items.filter(i => i !== on);
   else { const same = f.items.filter(i => slot(i) === s && !bit(i)); if (same.length >= many) f.items = f.items.filter(i => i !== same[0]); f.items.push({id, a: 0}); }
@@ -175,6 +177,7 @@ addEventListener('keydown', ev => {
 function step(on) { const [from, to] = on ? [redo, undo] : [undo, redo]; if (!from.length) return; stop(); to.push(JSON.stringify(st)); st = JSON.parse(from.pop()); sel = null; ui(); }
 const act = {
   flip: i => { keep(); i.f = !i.f; }, front: i => { keep(); i.moved = true; i.z = Math.max(...fit().items.map(q => q.z)) + 1; }, back: i => { keep(); i.moved = true; i.z = Math.min(...fit().items.map(q => q.z)) - 1; },
+  original: i => { keep(); i.id = sel = P[i.id].alt; get(i.id); layout(fit()); ui(); },
   reset: i => { keep(); i.moved = false; i.f = false; i.a = 0; layout(fit()); }, remove: i => { if (i.id === fit().lock) return; keep(); fit().items = fit().items.filter(q => q !== i); sel = null; ui(); }};
 
 // Panels
@@ -185,21 +188,21 @@ function hold(fn) {
   if (css && !e.isConnected) document.querySelector(css)?.focus({preventScroll: true});
 }
 function bar() {
-  $('bar').innerHTML = sel ? Object.keys(act).map(n => `<button data-a="${n}" ${n === 'remove' && sel === fit().lock ? 'disabled' : ''}>${t(n)}</button>`).join('')
+  $('bar').innerHTML = sel ? Object.keys(act).filter(n => n !== 'original' || P[sel].alt).map(n => `<button data-a="${n}" ${n === 'remove' && sel === fit().lock ? 'disabled' : ''}>${t(n === 'original' && P[sel].raw ? 'cutOut' : n)}</button>`).join('')
     : `<button id="undo" ${undo.length ? '' : 'disabled'}>${t('undo')}</button>${redo.length ? `<button id="redo">${t('redo')}</button>` : ''}` + GROUND.slice(0, redo.length ? 3 : 4).map(c => `<button class="set" data-bg="${c}" aria-label="${t('bg', {c})}" aria-pressed="${fit().L.c === c && fit().L.bg !== 'photo' && fit().L.bg !== 'none'}"><span style="background:${c}"></span></button>`).join('') + `<button id="clear" ${fit().items.length ? '' : 'disabled'}>${t('clear')}</button>`;
 }
 
 // The list. Every piece gets one button that is kept, so pictures never load twice or flicker.
 const nodes = new Map, node = p => {
   let e = nodes.get(p.id); if (e) return e;
-  e = document.createElement('button'); e.className = 'it'; e.id = 'i-' + p.id; e.innerHTML = `<figure><img src="${p.thumb}" alt="" width="120" height="120" loading="lazy" decoding="async"></figure><span>${esc(p.t)}</span><b>${p.p ? money(p.p) : t('yours')}</b>`;
+  e = document.createElement('button'); e.className = 'it' + (p.wait ? ' wait' : ''); e.id = 'i-' + p.id; e.innerHTML = `<figure><img src="${p.thumb}" alt="" width="120" height="120" loading="lazy" decoding="async"></figure><span>${esc(p.t)}</span><b>${p.p ? money(p.p) : t('yours')}</b>`;
   const m = e.querySelector('img'); if (m.complete && m.naturalWidth) m.className = 'ok'; else { m.onload = () => m.className = 'ok'; m.onerror = () => { m.onerror = null; setTimeout(() => m.src = p.thumb, 1500); }; }
   nodes.set(p.id, e); return e;
 };
 const find = s => { const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean); return (s === 'own' ? OWN : PIECES.filter(p => p.s === s && (!hue || p.c.includes(hue)) && (!price || PRICE[price](p.p, s) || fit().items.some(i => i.id === p.id)))).filter(p => words.every(w => p.k.includes(w))); };
 function tabs() { $('tabs').innerHTML = SLOTS.map(s => pressed('t-' + s, tab === s, t('slot.' + s), s === 'own' ? OWN.length || undefined : find(s).length)).join(''); }
 function tray() {
-  const T = $('tray'), q = $('q').value.trim(), list = find(tab), filtered = !!(q || hue || price), key = [tab, q.toLowerCase(), hue, price, OWN.length, every, week(), price === 'left' ? list.map(p => p.id) : ''].join('|');
+  const T = $('tray'), q = $('q').value.trim(), list = find(tab), filtered = !!(q || hue || price), key = [tab, q.toLowerCase(), hue, price, OWN.map(p => p.id).join(), every, week(), price === 'left' ? list.map(p => p.id) : ''].join('|');
   if (!$('cols').firstChild) $('cols').innerHTML = [['k', '#15191b'], ['g', '#9aa3a6'], ['w', '#fff'], ['b', '#4d7fb8'], ['c', 'conic-gradient(#d9534a,#e6b43c,#5b9a55,#c86a9a,#d9534a)']].map(([h, c]) => `<button data-hue="${h}" title="${t('hue.' + h)}" aria-label="${t('hue.' + h)}"><span style="background:${c}"></span></button>`).join('');
   const own = tab === 'own'; $('cols').hidden = $('priceBox').hidden = own; for (const e of $('cols').children) e.setAttribute('aria-pressed', e.dataset.hue === hue);
   $('q').placeholder = t('find');
@@ -215,7 +218,7 @@ function tray() {
     if (!list.length && !own) { const other = SLOTS.filter(s => s !== tab && s !== 'own').map(s => [s, find(s).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2); all.push(extra(`<div id="nothing"><p>${t('nothing')}</p><div class="chips">${other.map(([s, n]) => `<button id="t-${s}" data-stay="1">${t('elsewhere', {n, s: t('slot.' + s)})}</button>`).join('')}<button id="unfilter">${t('unfilter')}</button></div></div>`)); }
     T.replaceChildren(...all); T.dataset.t = key; T.scrollTo(0, 0);
   }
-  const worn = new Set(fit().items.map(i => i.id)); for (const p of list) nodes.get(p.id)?.classList.toggle('in', worn.has(p.id));
+  const worn = new Set(fit().items.map(i => i.id)); for (const p of list) nodes.get(p.id)?.classList.toggle('in', worn.has(p.id) || worn.has(p.alt));
 }
 let shKey = '';
 function look(quick) {
@@ -275,11 +278,11 @@ function sums() {
   const f = fit(), n = total(f), b = st.mode === 'budget', over = b && n > BUDGET, film = pane === 'video', pics = film && st.kind === 'pics';
   $('shuf').hidden = $('done').hidden = film; $('mk').hidden = !film; $('play').hidden = !film || pics; $('prog').hidden = !busy;
   $('play').textContent = playing ? t('stop') : t('play'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t(pics ? 'makePics' : 'make'); $('total').className = over && !film ? 'over' : '';
-  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(st).toFixed(1)}); }
-  else { $('total').textContent = money(n); $('info').textContent = note || (over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
+  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || (cleaning && t('cleaning')) || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(st).toFixed(1)}); }
+  else { $('total').textContent = money(n); $('info').textContent = note || (cleaning ? t('cleaning') : over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
   $('done').disabled = f.items.length < 1 || over; $('mk').disabled = !busy && !st.fits.some(q => q.items.length);
 }
-let note = '', noteEnd = 0; const tell = s => { note = s; clearTimeout(noteEnd); noteEnd = setTimeout(() => { note = ''; sums(); }, 5000); sums(); };
+let note = '', noteEnd = 0, cleaning = 0; const tell = s => { note = s; clearTimeout(noteEnd); noteEnd = setTimeout(() => { note = ''; sums(); }, 5000); sums(); };
 const PANES = ['clothes', 'add', 'look', 'video'];
 function render() {
   const f = fit(), [W, H] = RATIOS[st.ratio];
@@ -296,7 +299,7 @@ function render() {
 $('app').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.id === 'grip') return; const id = b.id, d = b.dataset, f = fit(); if (busy && id !== 'mk') return; if (playing && id !== 'play') stop();
   if (id.startsWith('m-')) mode(id.slice(2)); else if (id.startsWith('p-')) { doneTyping(); pane = id.slice(2); ui(); if (pane !== 'clothes') $(pane).scrollTop = 0; } else if (id.startsWith('t-')) { tab = id.slice(2); ui(); reveal(); }
-  else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') $('own').click(); else if (id === 'every' || d.every) { every = true; ui(); const T = $('tray'), e = $('rest'); if (e) T.scrollTo({left: e.offsetLeft - T.offsetLeft - 6, top: e.offsetTop - T.offsetTop - 4, behavior: calm}); } else if (id === 'unfilter') { $('q').value = hue = price = ''; ui(); }
+  else if (id.startsWith('i-')) add(id.slice(2)); else if (id === 'up') { warm(); $('own').click(); } else if (id === 'every' || d.every) { every = true; ui(); const T = $('tray'), e = $('rest'); if (e) T.scrollTo({left: e.offsetLeft - T.offsetLeft - 6, top: e.offsetTop - T.offsetTop - 4, behavior: calm}); } else if (id === 'unfilter') { $('q').value = hue = price = ''; ui(); }
   else if (id.startsWith('sh-')) { keep(); const L = f.L, side = ['long', 'hard']; L.sh = id.slice(3); if (side.includes(L.sh) && L.dir === 90) L.dir = 45; else if (!side.includes(L.sh) && L.dir === 45) L.dir = 90; ui(); }
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }
@@ -366,14 +369,25 @@ function cutout(c) { // clears a plain background by filling in from the edges
   if (x1 - x0 < 10 || y1 - y0 < 10) return null; const o = canvas(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
 const blobOf = (c, type = 'image/png', q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('memory')), type, q));
+// The photo is on the fit at once. A moment later the same photo without its background takes its place.
+function ownPiece(id, name, w, h, blob, more) { const src = URL.createObjectURL(blob); return P[id] = {id, s: 'own', t: name, k: name.toLowerCase(), p: 0, r: w / h, src, thumb: src, blob, ...more}; }
 $('own').addEventListener('change', async ev => {
-  const files = [...ev.target.files].slice(0, 8); ev.target.value = '';
+  const files = [...ev.target.files].slice(0, 8), todo = []; ev.target.value = '';
   for (const file of files) {
-    const c = await read(file, 1100); if (!c) { tell(t('badPhoto')); continue; }
-    const o = cutout(c) || c, id = 'own' + Date.now() + OWN.length, name = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || t('yourPiece'), r = o.width / o.height; let blob; try { blob = await blobOf(o); } catch { tell(t('badPhoto')); continue; }
-    const src = URL.createObjectURL(blob); c.width = o.width = 0; P[id] = {id, s: 'own', t: name, k: name.toLowerCase(), p: 0, r, src, thumb: src, blob}; OWN.push(P[id]); add(id);
+    const c = await read(file, 1100); let blob; try { blob = await blobOf(c); } catch { tell(t('badPhoto')); continue; }
+    const id = 'own' + Date.now() + OWN.length, name = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || t('yourPiece'), p = ownPiece(id + 'r', name, c.width, c.height, blob, {raw: true, wait: true});
+    c.width = 0; OWN.push(p); cleaning++; add(p.id); todo.push({file, id, p, name});
+  }
+  for (const {file, id, p, name} of todo) {
+    let c = await read(file, 2400), done = null; try { const o = await clean(c); done = o.found ? o : null; } catch (e) { console.info('Cut out:', e.message); const q = await read(file, 1100), o = q && cutout(q); if (o) done = {blob: await blobOf(o).catch(() => null), w: o.width, h: o.height}; }
+    if (c) c.width = 0; c = null; cleaning--; p.wait = false; nodes.get(p.id)?.classList.remove('wait');
+    if (done?.blob) swap(p, ownPiece(id, name, done.w, done.h, done.blob, {alt: p.id})); else tell(t('noCut')); ui();
   }
 });
+async function swap(p, q) {
+  await get(q.id); p.alt = q.id; OWN[OWN.indexOf(p)] = q; const change = x => x.replaceAll(`"${p.id}"`, `"${q.id}"`); undo = undo.map(change); redo = redo.map(change); if (sel === p.id) sel = q.id;
+  for (const f of st.fits) { let on = false; for (const i of f.items) if (i.id === p.id) { i.id = q.id; on = true; } for (const a of Object.values(f.at || {})) if (a[p.id]) { a[q.id] = a[p.id]; delete a[p.id]; } if (on) layout(f); } ui();
+}
 $('bgfile').addEventListener('change', async ev => { const file = ev.target.files[0], c = file && await read(file, 2200); ev.target.value = ''; if (!c) { if (file) tell(t('badPhoto')); return; } const m = canvas(12, 12), g = m.getContext('2d'); g.drawImage(c, 0, c.height * .85, c.width, c.height * .15, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / 255; photo = {im: c, lum: s / 144}; keep(); fit().L.bg = 'photo'; ui(); });
 
 // Links. The public site hands out the address that works on every network; test versions hand out their own.

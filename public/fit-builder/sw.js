@@ -5,7 +5,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', ev => ev.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('fit-') && k !== PAGES && k !== PICS) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', ev => {
   const u = new URL(ev.request.url); if (ev.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith('/fit-builder/')) return;
-  const pic = /\.(webp|woff2|png)$/.test(u.pathname), key = u.origin + u.pathname;
+  const pic = /\.(webp|woff2|png)$|\/ai1\//.test(u.pathname), key = u.origin + u.pathname;
   const keep = (name, r) => { if (r.ok && r.type === 'basic') { const copy = r.clone(); ev.waitUntil(caches.open(name).then(c => c.put(key, copy)).catch(() => {})); } return r; };
   ev.respondWith((async () => {
     if (pic) return await caches.match(key) || keep(PICS, await fetch(ev.request));

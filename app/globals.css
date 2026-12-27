@@ -192,13 +192,97 @@ html:lang(pl) .font-sans {
 .menu-offer::after {
   content: '';
   position: absolute;
-  inset: auto 0 0 0;
+  /* one stripe wider than the banner, so the pattern can slide without a gap */
+  inset: auto 0 0 -23px;
   height: 4px;
   background: repeating-linear-gradient(135deg, #0a0a0c 0 8px, #fff 8px 16px);
   pointer-events: none;
 }
 .menu-offer-dust {
-  background: radial-gradient(circle, rgb(255 255 255 / 0.8) 1px, transparent 1.5px) 0 0 / 28px 28px;
+  inset: -28px 0 0 -28px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9) 1.2px, transparent 1.7px) 0 0 / 28px 28px;
+}
+.menu-offer-shine {
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.85) 50%, transparent 78%);
+  transform: translateX(-120%);
+}
+/* Every 4.5 s: light sweeps across, the amount bumps, the popper goes off.
+   Only transform and opacity move, so phones don't repaint the page. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-offer::after {
+    animation: offer-edge 1.6s linear infinite;
+  }
+  .menu-offer-dust {
+    animation: offer-dust 5s linear infinite;
+  }
+  .menu-offer-shine {
+    animation: offer-shine 4.5s ease-in-out infinite;
+  }
+  .menu-offer-amount {
+    animation: offer-amount 4.5s ease-in-out infinite;
+  }
+  .menu-offer-pop {
+    animation: offer-pop 4.5s ease-in-out infinite;
+  }
+  .menu-offer-twinkle {
+    animation: offer-twinkle 2.25s ease-in-out infinite;
+  }
+}
+@keyframes offer-edge {
+  to {
+    transform: translateX(22.627px);
+  }
+}
+@keyframes offer-dust {
+  to {
+    transform: translate(28px, 28px);
+  }
+}
+@keyframes offer-shine {
+  0%,
+  45% {
+    transform: translateX(-120%);
+  }
+  75%,
+  100% {
+    transform: translateX(400%);
+  }
+}
+@keyframes offer-amount {
+  0%,
+  54%,
+  72%,
+  100% {
+    transform: none;
+  }
+  62% {
+    transform: scale(1.14) rotate(-3deg);
+  }
+}
+@keyframes offer-pop {
+  0%,
+  64%,
+  92%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: scale(1.35) rotate(-18deg);
+  }
+  77% {
+    transform: scale(1.2) rotate(14deg);
+  }
+  84% {
+    transform: scale(1.1) rotate(-8deg);
+  }
+}
+@keyframes offer-twinkle {
+  50% {
+    transform: scale(0.65) rotate(45deg);
+    opacity: 0.55;
+  }
 }
 
 /* Promo modal — subtle glow on the header banner */

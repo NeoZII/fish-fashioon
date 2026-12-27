@@ -18,6 +18,8 @@ import { useWishlistEvent } from '@/lib/wishlist-event'
 
 /** Entrance in CSS, so the menu shows before the scripts have loaded. */
 const ENTER = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-500 motion-safe:fill-mode-backwards'
+/** The amount inside the banner text, as each language writes it: "$450+", "450 $". */
+const AMOUNT = /(\$\d+\+?|\d+\s\$)/
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 export function P3Menu({
@@ -92,12 +94,22 @@ export function P3Menu({
           className={`menu-offer group relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2.5 overflow-hidden px-5 py-2 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] md:min-h-13 md:px-8`}
           style={{ clipPath: 'polygon(3% 0, 100% 0, 97% 100%, 0 100%)' }}
         >
-          {look.dust && <span className="menu-offer-dust pointer-events-none absolute inset-0" aria-hidden />}
-          <look.Left className={`relative size-4 shrink-0 md:size-5 ${look.leftClass}`} aria-hidden />
+          {look.dust && <span className="menu-offer-dust pointer-events-none absolute" aria-hidden />}
+          <span className="menu-offer-shine pointer-events-none absolute" aria-hidden />
+          <look.Left className="menu-offer-twinkle relative size-4 shrink-0 md:size-5" aria-hidden />
           <span className="relative text-balance font-display text-[15px] leading-tight tracking-wide md:text-xl">
-            {t.offer[season].banner}
+            {t.offer[season].banner.split(AMOUNT).map((part, i) =>
+              // split() puts the captured amount at the odd places
+              i % 2 ? (
+                <span key={i} className="menu-offer-amount mx-0.5 inline-block whitespace-nowrap bg-background px-1.5 text-foreground">
+                  {part}
+                </span>
+              ) : (
+                part
+              ),
+            )}
           </span>
-          <look.Right className="relative size-4 shrink-0 md:size-5" aria-hidden />
+          <look.Right className="menu-offer-pop relative size-4 shrink-0 md:size-5" aria-hidden />
         </button>
         <div className="flex items-center justify-end gap-2">
           <PrefsSwitch />

@@ -10,12 +10,12 @@ export type ViewId =
   | 'community'
   | 'favourites'
 
-/** The four big shopping words of the menu; `tilt` is the slant in degrees. */
-export const MENU_WORDS: { id: 'drops' | 'trending' | 'archive' | 'sellers'; tilt: number }[] = [
-  { id: 'drops', tilt: -1.5 },
-  { id: 'trending', tilt: 1 },
-  { id: 'archive', tilt: -1 },
-  { id: 'sellers', tilt: 1 },
+/** The four big shopping words of the menu. */
+export const MENU_WORDS: { id: 'drops' | 'trending' | 'archive' | 'sellers' }[] = [
+  { id: 'drops' },
+  { id: 'trending' },
+  { id: 'archive' },
+  { id: 'sellers' },
 ]
 
 /**

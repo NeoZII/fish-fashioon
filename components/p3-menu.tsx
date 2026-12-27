@@ -80,8 +80,8 @@ export function P3Menu({
 
       <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />
 
-      <header className="relative z-30 flex items-center gap-2.5 md:grid md:grid-cols-[1fr_minmax(0,34rem)_1fr] md:gap-6">
-        <span aria-hidden className="hidden font-display text-[26px] italic tracking-wide md:block" style={{ transform: 'skewX(-6deg)' }}>
+      <header className="relative z-30 flex items-center gap-3.5 md:grid md:grid-cols-[1fr_minmax(0,34rem)_1fr] md:gap-6">
+        <span aria-hidden className="hidden font-display text-[26px] tracking-wide md:block">
           FASHION SEA
         </span>
         {/* Offer banner (opens /burberry); its look and text follow the season */}
@@ -94,7 +94,7 @@ export function P3Menu({
         >
           {look.dust && <span className={`${look.dust} pointer-events-none absolute inset-0`} aria-hidden />}
           <look.Left className={`relative size-4 shrink-0 md:size-5 ${look.leftClass}`} aria-hidden />
-          <span className="relative text-balance font-display text-[15px] italic leading-tight tracking-wide md:text-xl">
+          <span className="relative text-balance font-display text-[15px] leading-tight tracking-wide md:text-xl">
             {t.offer[season].banner}
           </span>
           <look.Right className="relative size-4 shrink-0 md:size-5" aria-hidden />
@@ -108,24 +108,28 @@ export function P3Menu({
               className={`relative hidden min-h-[44px] items-center gap-1.5 border border-border bg-background/60 px-3 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground transition-colors hover:border-fav hover:text-fav md:flex ${FOCUS}`}
               style={{ transform: 'skewX(-8deg)' }}
             >
-              <Sparkles className={`size-4 ${whatsNewUnseen ? 'text-fav' : ''}`} aria-hidden />
-              {t.whatsNew.button}
+              <span className="flex items-center gap-1.5" style={{ transform: 'skewX(8deg)' }}>
+                <Sparkles className={`size-4 ${whatsNewUnseen ? 'text-fav' : ''}`} aria-hidden />
+                {t.whatsNew.button}
+              </span>
               {whatsNewUnseen && <UnseenDot className="-right-1.5 -top-1.5" />}
             </button>
           )}
         </div>
       </header>
 
-      <div className="relative z-20 flex flex-1 flex-col gap-3 md:max-w-[640px] md:justify-center md:gap-5 md:py-5 short:gap-3 short:py-2">
+      <div className="relative z-20 flex flex-1 flex-col gap-[clamp(1rem,2.6svh,1.5rem)] pt-3 md:max-w-[640px] md:justify-center md:gap-[clamp(1.25rem,2.4svh,2rem)] md:py-4 short:gap-5 short:py-2">
         <NewHere onNavigate={onNavigate} />
         <div className="relative flex flex-1 flex-col justify-center py-2 md:block md:flex-none md:py-0">
           <MenuPhoto items={items} photos={photos} className="absolute right-2 top-[calc(50%-2.25rem)]" />
           {/* pointer-events: the empty space beside the words belongs to the photo */}
-          <nav aria-label={t.menu.mainMenu} className="pointer-events-none relative flex flex-col gap-2 short:gap-1">
+          <nav aria-label={t.menu.mainMenu} className="pointer-events-none relative flex flex-col gap-[clamp(0.5rem,1.9svh,1.25rem)] md:gap-[clamp(0.25rem,0.9svh,1.25rem)] short:gap-2.5">
             {MENU_WORDS.map((word, i) => {
               const isActive = i === active
               const label = t.section[word.id]
-              const isNew = word.id === 'drops' && newCount > 0
+              // The one slanted word: it stands out, and the rest stays easy to read.
+              const isDrops = word.id === 'drops'
+              const isNew = isDrops && newCount > 0
               return (
                 <div key={word.id} className="pointer-events-auto relative w-fit">
                   <button
@@ -139,8 +143,8 @@ export function P3Menu({
                     style={{ animationDelay: `${i * 70}ms` }}
                   >
                     <span
-                      className="relative block px-2.5 py-1 text-[clamp(1.9rem,11vw,2.75rem)] max-md:[&:lang(pl)]:text-[clamp(1.6rem,8.8vw,2.5rem)] max-md:[&:lang(ru)]:text-[clamp(1.6rem,9vw,2.3rem)] md:px-3.5 md:text-[clamp(2.4rem,min(4.7vw,8vh),4.5rem)] short:py-0 short:text-[clamp(2.2rem,6.4vh,3rem)]"
-                      style={{ transform: `skewX(-7deg) skewY(${word.tilt}deg)` }}
+                      className="relative block px-2.5 py-1 text-[clamp(1.9rem,11vw,2.75rem)] max-md:[&:lang(pl)]:text-[clamp(1.6rem,8.8vw,2.5rem)] max-md:[&:lang(ru)]:text-[clamp(1.6rem,9vw,2.3rem)] md:px-3.5 md:text-[clamp(2.4rem,min(4.7vw,8vh),4.5rem)] short:py-0 short:text-[clamp(2.1rem,5.5vh,2.8rem)]"
+                      style={isDrops ? { transform: 'skewX(-7deg) skewY(-1.5deg)' } : undefined}
                     >
                       <span
                         aria-hidden
@@ -148,7 +152,7 @@ export function P3Menu({
                         style={{ clipPath: 'polygon(0 0, 100% 0, 96% 100%, 2% 100%)' }}
                       />
                       <span
-                        className={`relative flex items-center gap-[0.2em] whitespace-nowrap font-display italic leading-[1.1] transition-colors duration-150 ${
+                        className={`relative flex items-center gap-[0.2em] whitespace-nowrap font-display leading-[1.1] transition-colors duration-150 ${isDrops ? 'italic' : ''} ${
                           isActive ? 'text-background' : word.id === 'archive' ? 'text-primary' : 'text-foreground'
                         }`}
                       >
@@ -185,9 +189,9 @@ export function P3Menu({
           onClick={() => onNavigate('community')}
           aria-label={`${t.section.community}: ${eventOn ? `${t.menu.eventAria}. ` : ''}${hubText}`}
           data-wishlist-event={eventOn ? '' : undefined}
-          className={`group order-1 flex min-h-[122px] w-full items-center justify-between gap-2 overflow-hidden border-2 border-primary bg-[#06212a] px-4 py-2.5 text-left text-primary transition-colors hover:bg-[#0a3442] md:order-2 md:min-h-[clamp(140px,20vh,180px)] short:min-h-[124px] md:px-6 ${FOCUS}`}
+          className={`group order-1 flex min-h-[122px] w-full items-center justify-between gap-3 overflow-hidden border-2 border-primary bg-[#06212a] px-4 py-4 short:py-2 text-left text-primary transition-colors hover:bg-[#0a3442] md:order-2 md:min-h-[clamp(140px,20vh,180px)] short:min-h-[124px] md:px-6 ${FOCUS}`}
         >
-          <span className="flex min-w-0 flex-col items-start gap-1.5 md:gap-2.5">
+          <span className="flex min-w-0 flex-col items-start gap-2.5 md:gap-3.5 short:gap-2">
             {eventOn && (
               <span className="flex items-center gap-1.5 whitespace-nowrap bg-[#c8102e] px-2 py-1 font-mono text-[11px] font-bold leading-none tracking-wide text-white">
                 <span className="relative flex size-2">
@@ -198,8 +202,7 @@ export function P3Menu({
               </span>
             )}
             <span
-              className="font-display text-[clamp(1.3rem,7.2vw,1.75rem)] italic leading-[1.06] md:text-[clamp(2.2rem,6vh,3.4rem)]"
-              style={{ transform: 'skewX(-6deg)' }}
+              className="font-display text-[clamp(1.3rem,7.2vw,1.75rem)] leading-[1.06] md:text-[clamp(2.2rem,6vh,3.4rem)] md:tracking-wide"
             >
               {t.section.community}
             </span>
@@ -208,7 +211,7 @@ export function P3Menu({
           {eventOn ? <GiftPile /> : <VoteCards />}
         </button>
 
-        <div className="order-2 flex gap-2.5 px-0.5 md:order-1 md:gap-4">
+        <div className="order-2 flex gap-3 px-0.5 md:order-1 md:gap-6">
           <Tile
             Icon={Heart}
             fill="bg-fav text-fav-foreground"
@@ -228,7 +231,7 @@ export function P3Menu({
 
       <nav
         aria-label={t.menu.more}
-        className="relative z-20 mt-1 flex flex-wrap justify-between gap-x-3 md:mt-0 md:justify-start md:gap-x-8"
+        className="relative z-20 mt-3 flex flex-wrap justify-between gap-x-3 md:mt-0 md:justify-start md:gap-x-10"
       >
         <TextLink onClick={() => onNavigate('manifesto')}>{t.tab.manifesto}</TextLink>
         <TextLink href="/faq">FAQ</TextLink>
@@ -283,11 +286,11 @@ function Tile({
   return (
     <Go
       {...go}
-      className={`flex min-h-[60px] min-w-0 flex-1 basis-0 items-center gap-2.5 px-3 py-2 text-left transition-[filter] [transform:skewX(-5deg)] hover:brightness-110 md:min-h-[76px] md:gap-4 short:min-h-[60px] md:px-5 ${fill} ${FOCUS}`}
+      className={`flex min-h-[60px] min-w-0 flex-1 basis-0 items-center gap-2.5 px-3 py-2.5 text-left transition-[filter] [transform:skewX(-5deg)] hover:brightness-110 md:min-h-[76px] md:gap-4 short:min-h-[60px] md:px-5 ${fill} ${FOCUS}`}
     >
-      <Icon className="size-5 shrink-0 md:size-6" aria-hidden />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-display text-[17px] italic leading-[1.15] tracking-wide md:text-2xl">{title}</span>
+      <Icon className="size-5 shrink-0 [transform:skewX(5deg)] md:size-6" aria-hidden />
+      <span className="flex min-w-0 flex-col gap-1 [transform:skewX(5deg)]">
+        <span className="font-display text-[17px] leading-[1.15] tracking-wide md:text-2xl">{title}</span>
         <span className="font-mono text-xs font-bold leading-snug">{sub}</span>
       </span>
     </Go>

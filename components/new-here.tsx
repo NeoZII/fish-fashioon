@@ -51,9 +51,11 @@ export function NewHere({ onNavigate }: { onNavigate: (id: Exclude<ViewId, 'menu
         aria-haspopup="dialog"
         className="flex min-h-11 items-center gap-2 font-mono text-[13px] font-bold text-[#f2bd3f] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="flex items-center gap-2 border border-current bg-background/60 px-2.5 py-1.5" style={{ transform: 'skewX(-8deg)' }}>
-          <CircleHelp className="size-4" aria-hidden />
-          {t.menu.newHere}
+        <span className="block border border-current bg-background/60 px-2.5 py-1.5" style={{ transform: 'skewX(-8deg)' }}>
+          <span className="flex items-center gap-2" style={{ transform: 'skewX(8deg)' }}>
+            <CircleHelp className="size-4" aria-hidden />
+            {t.menu.newHere}
+          </span>
         </span>
       </button>
 
@@ -74,20 +76,20 @@ export function NewHere({ onNavigate }: { onNavigate: (id: Exclude<ViewId, 'menu
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <ol className="flex flex-col gap-2">
+          <ol className="flex flex-col gap-3">
             {t.menu.steps.map((step, i) => {
               const { view, href } = targets[i]
               const body = (
                 <>
                   <span
                     aria-hidden
-                    className={`grid w-12 shrink-0 place-items-center self-stretch font-display text-3xl italic text-black ${STEP_COLOR[i]}`}
+                    className={`grid w-12 shrink-0 place-items-center self-stretch font-display text-3xl text-black ${STEP_COLOR[i]}`}
                     style={{ clipPath: 'polygon(0 0, 100% 0, 84% 100%, 0 100%)' }}
                   >
                     {i + 1}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
-                    <span className="font-display text-xl italic leading-tight tracking-wide text-foreground">{step.title}</span>
+                    <span className="font-display text-xl leading-tight tracking-wide text-foreground">{step.title}</span>
                     <span className="font-mono text-xs leading-snug text-foreground/75">{step.body}</span>
                   </span>
                   <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />

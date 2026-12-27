@@ -98,11 +98,12 @@ export function ProductSlideshow({
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.4 }}
               className="flex flex-col gap-1.5"
+              style={{ skewX: 4 }}
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
                 {current.seller || current.brand || t.common.seller}
               </span>
-              <span className="line-clamp-1 font-display text-2xl italic leading-none text-foreground 2xl:text-3xl">
+              <span className="line-clamp-1 font-display text-2xl leading-none text-foreground 2xl:text-3xl">
                 {current.title}
               </span>
               {(() => {

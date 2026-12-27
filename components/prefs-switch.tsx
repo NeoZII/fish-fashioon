@@ -63,11 +63,13 @@ export function PrefsSwitch({
         }`}
         style={{ transform: 'skewX(-8deg)' }}
       >
-        <Globe className="size-4" aria-hidden />
-        <span>
-          {LANG_NAMES[lang].short}
-          <span className="px-1 text-muted-foreground">·</span>
-          {symbol}
+        <span className="flex items-center gap-1.5" style={{ transform: 'skewX(8deg)' }}>
+          <Globe className="size-4" aria-hidden />
+          <span>
+            {LANG_NAMES[lang].short}
+            <span className="px-1 text-muted-foreground">·</span>
+            {symbol}
+          </span>
         </span>
       </button>
 

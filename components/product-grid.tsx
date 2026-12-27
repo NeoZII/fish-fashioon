@@ -353,7 +353,7 @@ function ProductCard({
     <motion.div
       initial={instant ? false : { opacity: 0, y: 34 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 12) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}
     >
       <motion.div

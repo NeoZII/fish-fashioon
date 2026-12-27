@@ -51,6 +51,15 @@ export function ProductSlideshow({
     return () => window.clearInterval(id)
   }, [isDesktop, slides.length])
 
+  // Have the next photo ready before it is shown.
+  const upcoming = slides.length > 1 ? slides[(index + 1) % slides.length] : undefined
+  useEffect(() => {
+    if (!isDesktop || !upcoming) return
+    const img = new Image()
+    img.referrerPolicy = 'no-referrer'
+    img.src = thumbUrl(upcoming.image, 800)
+  }, [isDesktop, upcoming])
+
   // Don't render (or load any images) unless we're on desktop with content.
   if (!isDesktop || slides.length === 0) return null
 
@@ -79,6 +88,8 @@ export function ProductSlideshow({
               // Fall back to the original photo if the resized one is refused.
               const img = e.currentTarget
               if (current.image && img.src !== current.image) img.src = current.image
+              // The original is gone too: move on instead of showing a broken picture.
+              else setIndex((prev) => (prev + 1) % slides.length)
             }}
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}

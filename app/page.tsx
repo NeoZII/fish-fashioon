@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/json-ld'
 import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
 import { pickMenuPhotos } from '@/lib/data'
+import { thumbUrl } from '@/lib/image'
 import { SITE_NAME } from '@/lib/site'
 import { siteJsonLd } from '@/lib/structured-data'
 
@@ -23,8 +24,13 @@ export const revalidate = 3600
 export default async function Page() {
   // Start downloading the catalogue in parallel with the JS bundle instead of
   // after hydration. The client fetch in useGlobalItems reuses this request.
-  preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
+  // Low priority: the menu itself, with its photo, comes first.
+  preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low' })
   const menuPhotos = pickMenuPhotos(await getCatalogue())
+  if (menuPhotos[0]) {
+    // Phones only, like the photo itself (components/menu-photo.tsx).
+    preload(thumbUrl(menuPhotos[0].image, 320), { as: 'image', media: '(max-width: 767px)', referrerPolicy: 'no-referrer' })
+  }
   return (
     <>
       {/* The menu is all imagery and animation, so give search engines and

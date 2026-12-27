@@ -1,3 +1,5 @@
+import { thumbUrl } from './image'
+
 export type ViewId =
   | 'menu'
   | 'drops'
@@ -236,6 +238,8 @@ const MENU_PHOTO_COUNT = 6
 
 /** Random photos for the phone menu: this week's drops, or the last rows of the sheet in a quiet week. */
 export function pickMenuPhotos(items: Product[]): Product[] {
-  const fresh = recentItems(items).filter((i) => i.image)
-  return pickRandom(fresh.length >= MENU_PHOTO_COUNT ? fresh : items.filter((i) => i.image).slice(-60), MENU_PHOTO_COUNT)
+  // Only photos whose host can shrink them (see lib/image.ts): the menu must not load a 4 MB original.
+  const light = (i: Product) => i.image && thumbUrl(i.image, 320) !== i.image
+  const fresh = recentItems(items).filter(light)
+  return pickRandom(fresh.length >= MENU_PHOTO_COUNT ? fresh : items.filter(light).slice(-60), MENU_PHOTO_COUNT)
 }

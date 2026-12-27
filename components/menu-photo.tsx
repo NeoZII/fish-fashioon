@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
+import { IntentLink } from '@/components/intent-link'
 import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { pickMenuPhotos, type Product } from '@/lib/data'
 import { thumbUrl } from '@/lib/image'
@@ -30,23 +30,33 @@ export function MenuPhoto({
 
   const slides = useMemo(() => (photos?.length ? photos : pickMenuPhotos(items)), [photos, items])
   const shown = slides.filter((s) => !failed.has(s.key))
+  const next = shown.length > 1 ? shown[(index + 1) % shown.length] : undefined
 
   useEffect(() => {
-    if (isDesktop || shown.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (isDesktop || !next || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let current = true
     const id = window.setInterval(() => {
-      if (!document.hidden) setIndex((n) => n + 1)
+      if (document.hidden) return
+      // Change only once the next photo has arrived, so the frame is never empty.
+      const img = new Image()
+      img.referrerPolicy = 'no-referrer'
+      img.onload = () => current && setIndex(index + 1)
+      img.onerror = () => current && setFailed((f) => new Set(f).add(next.key))
+      img.src = thumbUrl(next.image, 320)
     }, ADVANCE_MS)
-    return () => window.clearInterval(id)
-  }, [isDesktop, shown.length])
+    return () => {
+      current = false
+      window.clearInterval(id)
+    }
+  }, [isDesktop, next, index])
 
   if (isDesktop || !shown.length) return null
   const item = shown[index % shown.length]
   const price = formatPrice(item.price)
 
   return (
-    <Link
+    <IntentLink
       href={itemPath(item)}
-      prefetch={false}
       aria-label={item.title}
       className={`block w-[clamp(84px,29vw,122px)] rotate-[7deg] outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 focus-visible:ring-2 focus-visible:ring-ring md:hidden ${className}`}
     >
@@ -56,7 +66,7 @@ export function MenuPhoto({
           <source media="(min-width: 768px)" srcSet={BLANK} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={thumbUrl(item.image, 580)}
+            src={thumbUrl(item.image, 320)}
             alt=""
             width={244}
             height={305}
@@ -68,6 +78,6 @@ export function MenuPhoto({
         </picture>
         <span className="block truncate px-2 py-1.5 font-mono text-xs font-bold text-primary">{price.main || price.cny || price.raw}</span>
       </span>
-    </Link>
+    </IntentLink>
   )
 }

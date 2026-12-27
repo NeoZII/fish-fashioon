@@ -1,6 +1,5 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Play, Sparkles, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -128,28 +127,19 @@ export function BuyGate() {
 
   return (
     <>
-      <AnimatePresence>
         {request && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[110] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
+          <div
+            className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 fixed inset-0 z-[110] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
             onClick={close}
             role="dialog"
             aria-modal="true"
             aria-labelledby="buy-gate-title"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            <div
               onClick={(e) => e.stopPropagation()}
               ref={sheetRef}
               tabIndex={-1}
-              className="relative max-h-[94dvh] w-full max-w-md overflow-y-auto border border-border bg-card pb-[env(safe-area-inset-bottom)] outline-none"
+              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-10 motion-safe:duration-300 relative max-h-[94dvh] w-full max-w-md overflow-y-auto border border-border bg-card pb-[env(safe-area-inset-bottom)] outline-none"
             >
               <div className="h-1.5 w-full bg-primary" />
               <button
@@ -250,10 +240,9 @@ export function BuyGate() {
                   </div>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Reminder: floats over the page so nothing jumps. Item pages keep their BUY bar visible. */}
       {reminder && !request && (

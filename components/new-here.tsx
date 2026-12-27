@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, CircleHelp, X } from 'lucide-react'
-import Link from 'next/link'
+import { IntentLink } from '@/components/intent-link'
 import { useEffect, useRef, useState } from 'react'
 import type { ViewId } from '@/lib/data'
 import { useT } from '@/lib/prefs'
@@ -98,9 +98,9 @@ export function NewHere({ onNavigate }: { onNavigate: (id: Exclude<ViewId, 'menu
               return (
                 <li key={step.title}>
                   {href ? (
-                    <Link href={href} prefetch={false} className={ROW}>
+                    <IntentLink href={href} className={ROW}>
                       {body}
-                    </Link>
+                    </IntentLink>
                   ) : (
                     <button type="button" onClick={() => view && onNavigate(view)} className={ROW}>
                       {body}

@@ -98,7 +98,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           href={IC_INVITE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
+          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary-fill px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
         >
           <span className="flex flex-col gap-1 text-left">
             <span className="font-mono text-sm font-bold uppercase tracking-[0.2em]">{c.join}</span>

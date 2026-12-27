@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react'
-import { thumbUrl, type ThumbSize } from '@/lib/image'
+import { GRID_SIZES, gridSrcSet, thumbUrl, type ThumbSize } from '@/lib/image'
 
 const PLACEHOLDER = '/placeholder.svg'
 
@@ -46,6 +46,8 @@ export function ProductImage({ src, size = 580, alt = '', loading = 'lazy', ...r
     <img
       {...rest}
       ref={img}
+      srcSet={size === 580 && current === thumb && src ? gridSrcSet(src) : undefined}
+      sizes={GRID_SIZES}
       src={current}
       alt={alt}
       loading={loading}

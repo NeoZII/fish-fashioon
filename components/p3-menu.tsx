@@ -1,20 +1,24 @@
 'use client'
 
 import { Flame, Heart, Sparkles, Truck, type LucideIcon } from 'lucide-react'
-import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { MENU_WORDS, recentItems, type Product, type ViewId } from '@/lib/data'
 import { GiftPile, VoteCards } from '@/components/hub-art'
+import { IntentLink } from '@/components/intent-link'
 import { MenuPhoto } from '@/components/menu-photo'
 import { NewHere } from '@/components/new-here'
 import { OFFER_LOOK } from '@/components/offer-look'
 import { PrefsSwitch } from '@/components/prefs-switch'
-import { ProductSlideshow } from '@/components/product-slideshow'
+import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { useFavourites } from '@/lib/favourites'
 import { modalOpen } from '@/lib/modal-open'
 import { useT } from '@/lib/prefs'
 import { useSeason } from '@/lib/use-season'
 import { useWishlistEvent } from '@/lib/wishlist-event'
+
+// Computers only: phones don't download its code.
+const ProductSlideshow = dynamic(() => import('@/components/product-slideshow').then((m) => m.ProductSlideshow), { ssr: false })
 
 /** Entrance in CSS, so the menu shows before the scripts have loaded. */
 const ENTER = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-500 motion-safe:fill-mode-backwards'
@@ -47,6 +51,7 @@ export function P3Menu({
   const look = OFFER_LOOK[season]
   const eventOn = useWishlistEvent()
   const rootRef = useRef<HTMLElement>(null)
+  const isDesktop = useIsDesktop(1024)
 
   // Arrow keys move through everything marked data-menu; Enter then opens it.
   useEffect(() => {
@@ -80,10 +85,10 @@ export function P3Menu({
       <div className="p3-stripes pointer-events-none absolute inset-0 opacity-70" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-[5px] bg-primary md:w-[6px]" />
 
-      <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />
+      {isDesktop && <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />}
 
-      <header className="relative z-30 flex items-center gap-3.5 md:grid md:grid-cols-[1fr_minmax(0,34rem)_1fr] md:gap-6">
-        <span aria-hidden className="hidden font-display text-[26px] tracking-wide md:block">
+      <header className="relative z-30 flex items-center gap-3.5 md:grid md:grid-cols-[1fr_minmax(0,24rem)_1fr] md:gap-6 lg:grid-cols-[1fr_minmax(0,34rem)_1fr]">
+        <span aria-hidden className="hidden whitespace-nowrap font-display text-[26px] tracking-wide md:block">
           FASHION SEA
         </span>
         {/* Offer banner (opens /burberry); its icons and text follow the season */}
@@ -120,7 +125,7 @@ export function P3Menu({
               className={`relative hidden min-h-[44px] items-center gap-1.5 border border-border bg-background/60 px-3 font-mono text-[11px] font-bold tracking-[0.2em] text-foreground transition-colors hover:border-primary hover:text-primary md:flex ${FOCUS}`}
               style={{ transform: 'skewX(-8deg)' }}
             >
-              <span className="flex items-center gap-1.5" style={{ transform: 'skewX(8deg)' }}>
+              <span className="flex items-center gap-1.5 whitespace-nowrap" style={{ transform: 'skewX(8deg)' }}>
                 <Sparkles className={`size-4 ${whatsNewUnseen ? 'text-primary' : ''}`} aria-hidden />
                 {t.whatsNew.button}
               </span>
@@ -269,9 +274,9 @@ function UnseenDot({ className }: { className: string }) {
 /** Opens a page of its own (href) or a section of the app (onClick). */
 function Go({ href, onClick, className, children }: { href?: string; onClick?: () => void; className: string; children: ReactNode }) {
   return href ? (
-    <Link href={href} prefetch={false} data-menu className={className}>
+    <IntentLink href={href} data-menu className={className}>
       {children}
-    </Link>
+    </IntentLink>
   ) : (
     <button type="button" data-menu onClick={onClick} className={className}>
       {children}

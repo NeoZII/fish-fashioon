@@ -1,8 +1,8 @@
 'use client'
 
 import { Heart, Menu, Truck, UsersRound, type LucideIcon } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { IntentLink } from '@/components/intent-link'
 import { useAppNavigate } from '@/components/nav-context'
 import type { ViewId } from '@/lib/data'
 import { useFavourites } from '@/lib/favourites'
@@ -42,10 +42,9 @@ export function QuickBar() {
       {items.map(({ label, aria, href, view, Icon, tint }) => {
         const current = path === href
         return (
-          <Link
+          <IntentLink
             key={href}
             href={href}
-            prefetch={false}
             aria-label={aria}
             aria-current={current ? 'page' : undefined}
             onClick={(e) => {
@@ -68,7 +67,7 @@ export function QuickBar() {
               )}
             </span>
             <span className="max-w-full truncate">{label}</span>
-          </Link>
+          </IntentLink>
         )
       })}
     </nav>

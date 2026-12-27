@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { categoryFilters, brandFilters, inBrand, styleFilters, type Product } from '@/lib/data'
-import { brandPath } from '@/lib/brand-path'
+import { brandPath, brandSlug } from '@/lib/brand-path'
 import { VIEW_PATHS } from '@/lib/sections'
 import { ViewShell } from '@/components/view-shell'
 import { searchItems, warmSearch } from '@/lib/search'
@@ -11,6 +11,7 @@ import { MobileFilters } from '@/components/mobile-filters'
 import { SearchBar } from '@/components/search-bar'
 import { SortPriceSelects } from '@/components/sort-price-selects'
 import { useSortPrice } from '@/hooks/use-sort-price'
+import { ARCHIVE_URL, useUrlState } from '@/hooks/use-url-state'
 import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { useT } from '@/lib/prefs'
 import { categoryLabel } from '@/lib/i18n'
@@ -26,7 +27,6 @@ export function TheArchive({
   loading = false,
   starter,
   starterInfo,
-  initialQuery = '',
 }: {
   items: Product[]
   onBack: () => void
@@ -40,35 +40,45 @@ export function TheArchive({
   starter?: Product[]
   /** The intro's numbers from the server, used with `starter`. */
   starterInfo?: BrandInfo
-  /** Search carried over from Sellers. */
-  initialQuery?: string
 }) {
-  const [category, setCategory] = useState<string>('ALL')
-  const [brand, setBrand] = useState<string>(initialBrand)
-  const [style, setStyle] = useState<string>('ALL')
-  const [query, setQuery] = useState(initialQuery)
+  const [pickedCategory, setCategory] = useUrlState('category', ARCHIVE_URL)
+  const [pickedStyle, setStyle] = useUrlState('style', ARCHIVE_URL)
+  const [query, setQuery] = useUrlState('q', ARCHIVE_URL, '')
   const t = useT()
-  const { groups: sortGroups, apply, sorted } = useSortPrice({ defaultLabel: t.sort.mixed })
+  const { groups: sortGroups, apply, sorted } = useSortPrice({ page: ARCHIVE_URL, defaultLabel: t.sort.mixed })
   const catLabel = (c: string) => categoryLabel(t, c)
 
   // Brand and style chips keep one fixed order (biggest first), like Category.
   const brands = useMemo(() => brandFilters(items), [items])
+
+  // The brand is the address itself (/brand/rick-owens, or /all without one),
+  // so a filtered view can be shared, bookmarked and come back to.
+  const [slug, setSlug] = useState(initialBrand === 'ALL' ? '' : brandSlug(initialBrand))
+  useLayoutEffect(() => {
+    const sync = () => {
+      const path = window.location.pathname
+      if (ARCHIVE_URL.test(path)) setSlug(path.startsWith('/brand/') ? path.split('/')[2] : '')
+    }
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+  const brand = useMemo(() => {
+    if (!slug) return 'ALL'
+    if (brandSlug(initialBrand) === slug) return initialBrand
+    return brands.find((b) => brandSlug(b) === slug) ?? 'ALL'
+  }, [slug, brands, initialBrand])
+
   // With a brand picked, the style row only shows ALL.
   const allStyles = useMemo(() => styleFilters(items), [items])
   const styles = brand === 'ALL' ? allStyles : ['ALL']
   const categories = useMemo(() => categoryFilters(items), [items])
+  // An old link can name a filter that no longer exists.
+  const category = categories.includes(pickedCategory) ? pickedCategory : 'ALL'
+  const style = styles.includes(pickedStyle) ? pickedStyle : 'ALL'
   const plainLabel = (o: string) => (o === 'ALL' ? t.common.all : o)
 
-  // The address bar follows the brand, so a filtered view can be shared or
-  // bookmarked (/brand/rick-owens), and goes back to /all when cleared.
-  useEffect(() => {
-    const path = brand === 'ALL' ? VIEW_PATHS.archive : brandPath(brand)
-    const now = window.location.pathname
-    // Under an open item or seller page the address is that page's.
-    const covered = now.startsWith('/item/') || now.startsWith('/seller/')
-    if (now !== path && !covered) window.history.replaceState(null, '', path)
-    onBrandChange?.(brand)
-  }, [brand, onBrandChange])
+  useEffect(() => onBrandChange?.(brand), [brand, onBrandChange])
 
   useEffect(() => warmSearch(items), [items])
 
@@ -85,12 +95,15 @@ export function TheArchive({
   }, [items, category, brand, style, query, apply])
 
   // Picking a brand shows all of its items: Style goes back to ALL.
-  const pickBrand = useCallback((value: string) => {
-    setBrand(value)
-    setStyle('ALL')
-  }, [])
-
-  const handleSearch = useCallback((value: string) => setQuery(value), [])
+  const pickBrand = useCallback(
+    (value: string) => {
+      setStyle('ALL')
+      setSlug(value === 'ALL' ? '' : brandSlug(value))
+      const path = value === 'ALL' ? VIEW_PATHS.archive : brandPath(value)
+      window.history.replaceState(null, '', path + window.location.search)
+    },
+    [setStyle],
+  )
 
   // A brand page opens with a short intro: how many finds and what they mostly are.
   const liveInfo = useMemo<BrandInfo | null>(() => {
@@ -125,10 +138,10 @@ export function TheArchive({
           <div className="min-w-0 flex-1 md:flex md:items-center">
             <div className="flex-1">
               <SearchBar
-                onChange={handleSearch}
+                value={query}
+                onChange={setQuery}
                 accent="secondary"
                 placeholder={t.common.searchPlaceholder}
-                initial={initialQuery}
               />
             </div>
             <SortPriceSelects groups={sortGroups} accent="secondary" />

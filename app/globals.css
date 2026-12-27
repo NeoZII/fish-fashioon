@@ -173,9 +173,6 @@ html:lang(pl) .font-sans {
   animation: p3-grain 0.6s steps(2) infinite;
 }
 
-/* Floating decorative shapes on the menu — GPU-composited transform loop
-   (replaces per-shape JS/requestAnimationFrame animation). Duration is set
-   per-shape via the --float-dur custom property. */
 /* Soft colour behind the menu on phones. */
 .menu-glow {
   background:

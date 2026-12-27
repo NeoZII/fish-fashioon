@@ -105,10 +105,14 @@ export function BuyGate() {
     document.body.style.overflow = 'hidden'
     sheetRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    // The browser's Back leaves the page the sheet was opened on.
+    const onPop = () => setRequest(null)
     window.addEventListener('keydown', onKey)
+    window.addEventListener('popstate', onPop)
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('popstate', onPop)
     }
   }, [open, close])
 

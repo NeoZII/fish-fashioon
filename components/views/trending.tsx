@@ -8,11 +8,11 @@ import { useT } from '@/lib/prefs'
 import { useTrending } from '@/lib/trending'
 import { ViewShell } from '@/components/view-shell'
 import { MIN_TRENDING_ITEMS } from '@/lib/trending-rules'
-import { ProductGrid } from '@/components/product-grid'
+import { GridSkeleton, ProductGrid } from '@/components/product-grid'
 import { MobileFilters } from '@/components/mobile-filters'
 import { SortPriceSelects } from '@/components/sort-price-selects'
+import { TRENDING_URL } from '@/hooks/use-url-state'
 import { useSortPrice } from '@/hooks/use-sort-price'
-import { LoadingScreen } from '@/components/loading-screen'
 
 export function Trending({
   items,
@@ -39,11 +39,9 @@ export function Trending({
 
   const waiting = loading || !trending.loaded
   const early = waiting && starter.length > 0
-  const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: warming ? t.sort.newest : t.sort.hottest, newest: !warming })
+  const { groups: sortGroups, apply } = useSortPrice({ page: TRENDING_URL, defaultLabel: warming ? t.sort.newest : t.sort.hottest, newest: !warming })
   const feed = early ? starter : warming ? fallback : ranked
   const shown = useMemo(() => apply(feed), [feed, apply])
-
-  if (waiting && !early) return <LoadingScreen />
 
   return (
     <ViewShell
@@ -63,7 +61,7 @@ export function Trending({
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-8">
         <p className="flex max-w-xl items-start gap-2 font-mono text-sm leading-relaxed text-muted-foreground">
           <Flame className="mt-0.5 size-4 shrink-0 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
-          {warming && !early ? t.trending.warming : t.trending.intro}
+          {warming && !waiting ? t.trending.warming : t.trending.intro}
         </p>
         <Link
           href="/week"
@@ -74,13 +72,17 @@ export function Trending({
           {t.week.latestLink}
         </Link>
       </div>
-      <ProductGrid
-        items={shown}
-        accent="primary"
-        shuffleItems={false}
-        instant={early}
-        emptyMessage={t.common.emptyDrawer}
-      />
+      {waiting && !early ? (
+        <GridSkeleton />
+      ) : (
+        <ProductGrid
+          items={shown}
+          accent="primary"
+          shuffleItems={false}
+          instant={early}
+          emptyMessage={t.common.emptyDrawer}
+        />
+      )}
     </ViewShell>
   )
 }

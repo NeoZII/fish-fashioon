@@ -221,11 +221,11 @@ export function Experience({
   }, [loading])
 
   /** Curtain transition to another view; `push` adds a browser history entry. */
-  const transition = useCallback(async (target: ViewId, push: boolean) => {
+  const transition = useCallback(async (target: ViewId, push: boolean, search = '') => {
     if (target === targetRef.current && (!pageRef.current || lock.current)) return
     targetRef.current = target
     pageAfter.current = null
-    if (push) window.history.pushState(null, '', VIEW_PATHS[target])
+    if (push) window.history.pushState(null, '', VIEW_PATHS[target] + search)
     // Mid-animation (e.g. rapid Back presses): the running transition ends on the newest target.
     if (lock.current) return
     lock.current = true
@@ -256,20 +256,10 @@ export function Experience({
     lock.current = false
   }, [])
 
+  const navigate = useCallback((target: ViewId) => void transition(target, true), [transition])
   // A search carried from Sellers into All Items.
-  const [archiveQuery, setArchiveQuery] = useState('')
-  const navigate = useCallback(
-    (target: ViewId) => {
-      setArchiveQuery('')
-      transition(target, true)
-    },
-    [transition],
-  )
   const searchAll = useCallback(
-    (query: string) => {
-      setArchiveQuery(query)
-      transition('archive', true)
-    },
+    (query: string) => void transition('archive', true, `?q=${encodeURIComponent(query)}`),
     [transition],
   )
 
@@ -428,11 +418,9 @@ export function Experience({
             items={globalItems}
             loading={loading}
             onBack={back}
-            // A carried search covers every brand, also when the visit began on a brand page.
-            initialBrand={archiveQuery ? undefined : initialBrand}
-            starter={initialView === 'archive' && !archiveQuery ? starter : undefined}
+            initialBrand={initialBrand}
+            starter={initialView === 'archive' ? starter : undefined}
             starterInfo={starterInfo}
-            initialQuery={archiveQuery}
             onBrandChange={setArchiveBrand}
           />
         )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PageLink } from '@/components/page-link'
 import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { pickMenuPhotos, type Product } from '@/lib/data'
@@ -50,8 +50,17 @@ export function MenuPhoto({
     }
   }, [isDesktop, next, index])
 
-  if (isDesktop || !shown.length) return null
-  const item = shown[index % shown.length]
+  const item = shown.length ? shown[index % shown.length] : undefined
+  const key = item?.key
+
+  // A photo in the server HTML can fail before this script runs, and that error
+  // event is never seen: check once on arrival.
+  const img = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    if (key && img.current?.complete && img.current.naturalWidth === 0) setFailed((f) => new Set(f).add(key))
+  }, [key])
+
+  if (isDesktop || !item) return null
   const price = formatPrice(item.price)
 
   return (
@@ -66,6 +75,7 @@ export function MenuPhoto({
           <source media="(min-width: 768px)" srcSet={BLANK} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={img}
             src={thumbUrl(item.image, 320)}
             alt=""
             width={244}

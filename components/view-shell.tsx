@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
 import { QuickBar } from '@/components/quick-bar'
@@ -50,6 +50,8 @@ export function ViewShell({
   backLabel?: string
 }) {
   const t = useT()
+  // Decided once: dropping `instant` later (the catalogue has landed) must not replay the entrance.
+  const [still] = useState(instant)
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
 
   return (
@@ -95,7 +97,7 @@ export function ViewShell({
         <h1
           style={{ transform: 'skewX(-6deg)' }}
           className={cn(
-            !instant && 'motion-safe:animate-in motion-safe:slide-in-from-left-12 motion-safe:duration-500 motion-safe:ease-out',
+            !still && 'motion-safe:animate-in motion-safe:slide-in-from-left-12 motion-safe:duration-500 motion-safe:ease-out',
             'font-display text-[15vw] italic leading-[0.8] tracking-tight text-foreground text-balance [overflow-wrap:anywhere] md:text-[9vw]',
             titleClassName,
           )}
@@ -108,7 +110,7 @@ export function ViewShell({
       <main
         className={cn(
           'relative z-10 px-4 pb-28 pt-5 md:px-10 md:pb-24 md:pt-8',
-          !instant && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-400',
+          !still && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-400',
         )}
       >
         {children}

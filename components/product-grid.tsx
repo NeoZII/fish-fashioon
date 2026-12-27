@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
 import { PageLink } from '@/components/page-link'
+import { Portal } from '@/components/portal'
 import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
@@ -255,31 +256,33 @@ export function ProductGrid({
         ))}
       </div>
 
-      <ReportModal
-        t={t}
-        product={reportTarget}
-        onClose={() => setReportTarget(null)}
-        onReported={handleReported}
-      />
+      <Portal>
+        <ReportModal
+          t={t}
+          product={reportTarget}
+          onClose={() => setReportTarget(null)}
+          onReported={handleReported}
+        />
 
-      <AnimatePresence>
-        {showToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-20 z-[60] md:bottom-6 flex justify-center px-4"
-            role="status"
-            aria-live="polite"
-          >
-            <div className="flex items-center gap-2 skew-x-[-6deg] bg-foreground px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-background shadow-lg">
-              <Check className="size-4 shrink-0" />
-              {t.grid.reported}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {showToast && (
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-x-0 bottom-20 z-[60] md:bottom-6 flex justify-center px-4"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="flex items-center gap-2 skew-x-[-6deg] bg-foreground px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-background shadow-lg">
+                <Check className="size-4 shrink-0" />
+                {t.grid.reported}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Portal>
 
       {hasMore && (
         <div className="mt-10 flex flex-col items-center gap-3">

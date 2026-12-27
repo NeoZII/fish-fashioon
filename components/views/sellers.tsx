@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { SELLERS_URL, useUrlState } from '@/hooks/use-url-state'
 import type { Product } from '@/lib/data'
 import { labelMatches } from '@/lib/search'
 import { sellerPicture } from '@/lib/seller-pictures'
@@ -40,9 +41,8 @@ export function Sellers({
   /** The directory from the server, shown until the catalogue lands. */
   starter?: SellerSummary[]
 }) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useUrlState('q', SELLERS_URL, '')
   const t = useT()
-  const handleSearch = useCallback((value: string) => setQuery(value), [])
 
   const fromServer = loading && Boolean(starter?.length)
   const sellers = useMemo(
@@ -68,7 +68,7 @@ export function Sellers({
       subtitle="THE PLUGS"
       accent="primary"
       onBack={onBack}
-      toolbar={<SearchBar onChange={handleSearch} accent="primary" placeholder={t.filters.findSeller} />}
+      toolbar={<SearchBar value={query} onChange={setQuery} accent="primary" placeholder={t.filters.findSeller} />}
     >
       <p className="mb-8 max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">{t.sellers.intro}</p>
       <SearchAllLink query={query} onSearchAll={onSearchAll} />

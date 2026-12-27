@@ -63,7 +63,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           <Vote className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
           <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.icTile}</span>
           <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed opacity-90">{c.icTileSub}</span>
+            <span className="font-mono text-xs leading-relaxed">{c.icTileSub}</span>
             <ArrowDown className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-y-1" aria-hidden />
           </span>
         </motion.button>
@@ -102,7 +102,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
         >
           <span className="flex flex-col gap-1 text-left">
             <span className="font-mono text-sm font-bold uppercase tracking-[0.2em]">{c.join}</span>
-            <span className="font-mono text-[11px] font-medium tracking-[0.08em] opacity-90">{c.joinSub}</span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.08em]">{c.joinSub}</span>
           </span>
           <ArrowUpRight className="size-5 shrink-0" aria-hidden />
         </a>

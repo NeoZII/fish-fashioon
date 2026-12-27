@@ -57,7 +57,8 @@ export function P3Menu({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Enter') return
-      if (modalOpen()) return
+      // Not while a pop-up covers the menu, or an item opened from it is showing.
+      if (modalOpen() || !rootRef.current?.offsetParent) return
       const stops = Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-menu]') ?? [])
       const at = stops.indexOf(document.activeElement as HTMLElement)
       if (e.key === 'Enter') {

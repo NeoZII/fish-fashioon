@@ -5,7 +5,7 @@ import { categoryFilters, brandFilters, inBrand, styleFilters, type Product } fr
 import { brandPath } from '@/lib/brand-path'
 import { VIEW_PATHS } from '@/lib/sections'
 import { ViewShell } from '@/components/view-shell'
-import { searchItems } from '@/lib/search'
+import { searchItems, warmSearch } from '@/lib/search'
 import { FilterBar } from '@/components/filter-bar'
 import { MobileFilters } from '@/components/mobile-filters'
 import { SearchBar } from '@/components/search-bar'
@@ -63,9 +63,14 @@ export function TheArchive({
   // bookmarked (/brand/rick-owens), and goes back to /all when cleared.
   useEffect(() => {
     const path = brand === 'ALL' ? VIEW_PATHS.archive : brandPath(brand)
-    if (window.location.pathname !== path) window.history.replaceState(null, '', path)
+    const now = window.location.pathname
+    // Under an open item or seller page the address is that page's.
+    const covered = now.startsWith('/item/') || now.startsWith('/seller/')
+    if (now !== path && !covered) window.history.replaceState(null, '', path)
     onBrandChange?.(brand)
   }, [brand, onBrandChange])
+
+  useEffect(() => warmSearch(items), [items])
 
   // Search the whole catalogue first (its index is cached), best match first,
   // then apply the category/brand filters and the price range + sort order.

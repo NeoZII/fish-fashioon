@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Product, ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
 import { useGlobalItems } from '@/hooks/use-global-items'
@@ -15,8 +15,12 @@ import { CURTAIN_MS, TransitionCurtain, type CurtainPhase } from '@/components/t
 import { NavContext } from '@/components/nav-context'
 import type { BrandInfo } from '@/components/views/the-archive'
 import { lazyView } from '@/lib/lazy-view'
+import { OpenPageContext } from '@/components/page-link'
+import { itemPath, keyFromSlug } from '@/lib/item-key'
 import { useT } from '@/lib/prefs'
-import type { SellerSummary } from '@/lib/sellers'
+import { sellerItems, type SellerSummary } from '@/lib/sellers'
+import { similarItems } from '@/lib/similar'
+import { SITE_URL } from '@/lib/site'
 import { useSeason } from '@/lib/use-season'
 
 const WhatsNew = dynamic(() => import('@/components/whats-new').then((m) => m.WhatsNew), { ssr: false })
@@ -60,6 +64,15 @@ const Countdown = lazyView(
   () => import('@/components/views/countdown').then((m) => m.Countdown),
 )
 
+const ItemView = lazyView(
+  dynamic(() => import('@/components/item-view').then((m) => m.ItemView)),
+  () => import('@/components/item-view').then((m) => m.ItemView),
+)
+const SellerView = lazyView(
+  dynamic(() => import('@/components/seller-view').then((m) => m.SellerView)),
+  () => import('@/components/seller-view').then((m) => m.SellerView),
+)
+
 /** In the order people usually open them. */
 const SECTIONS = {
   drops: LatestDrops,
@@ -97,6 +110,26 @@ function warmUp(): () => void {
     stopped = true
     window.clearTimeout(timer)
   }
+}
+
+/** An item or seller page shown over the section it was opened from. */
+type InPlacePage =
+  | { path: string; kind: 'item'; item: Product; similar: Product[] }
+  | { path: string; kind: 'seller'; seller: string; items: Product[] }
+
+/** The page for /item/… and /seller/…, made from the catalogue in the browser; null if it isn't one or isn't in there. */
+function findPage(path: string, items: Product[]): InPlacePage | null {
+  const [, kind, slug, extra] = path.split('/')
+  if (!slug || extra) return null
+  if (kind === 'item') {
+    const item = items.find((i) => i.key === keyFromSlug(slug))
+    return item ? { path, kind, item, similar: similarItems(items, item) } : null
+  }
+  if (kind === 'seller') {
+    const own = sellerItems(items, slug)
+    return own.length ? { path, kind, seller: own[0].seller, items: own } : null
+  }
+  return null
 }
 
 export function Experience({
@@ -138,10 +171,61 @@ export function Experience({
     return () => window.clearTimeout(timer)
   }, [router])
 
+  // Item and seller pages open over the section, which stays as it was (search,
+  // filters, scroll position) for when the visitor comes back.
+  const [page, setPage] = useState<InPlacePage | null>(() =>
+    typeof window === 'undefined' ? null : findPage(window.location.pathname, globalItems),
+  )
+  /** Item or seller page to show when a running curtain transition ends (Back pressed meanwhile). */
+  const pageAfter = useRef<InPlacePage | null>(null)
+  const pageRef = useRef(page)
+  pageRef.current = page
+  const scrolls = useRef(new Map<string, number>())
+  /** Where to scroll once the new page is on screen. */
+  const scrollTarget = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    if (scrollTarget.current === null) return
+    window.scrollTo({ top: scrollTarget.current, behavior: 'instant' })
+    scrollTarget.current = null
+  }, [page])
+
+  const showPage = useCallback((next: InPlacePage | null, top: number) => {
+    scrollTarget.current = top
+    setPage(next)
+  }, [])
+
+  const openPage = useCallback(
+    (href: string) => {
+      if (href === window.location.pathname) return true
+      const next = lock.current ? null : findPage(href, globalItems)
+      if (!next) return false
+      scrolls.current.set(window.location.pathname, window.scrollY)
+      window.history.pushState(null, '', href)
+      showPage(next, 0)
+      return true
+    },
+    [globalItems, showPage],
+  )
+  const closePage = useCallback(() => window.history.back(), [])
+
+  // Have the code of those pages ready before the first tap.
+  useEffect(() => {
+    if (loading) return
+    const get = () => {
+      // Failing here is harmless: the first tap tries again.
+      void ItemView.load().catch(() => {})
+      void SellerView.load().catch(() => {})
+    }
+    // Sections full of items need it at once; the menu can wait for a quiet moment.
+    const id = window.setTimeout(get, targetRef.current === 'menu' ? 1500 : 300)
+    return () => window.clearTimeout(id)
+  }, [loading])
+
   /** Curtain transition to another view; `push` adds a browser history entry. */
   const transition = useCallback(async (target: ViewId, push: boolean) => {
-    if (target === targetRef.current) return
+    if (target === targetRef.current && (!pageRef.current || lock.current)) return
     targetRef.current = target
+    pageAfter.current = null
     if (push) window.history.pushState(null, '', VIEW_PATHS[target])
     // Mid-animation (e.g. rapid Back presses): the running transition ends on the newest target.
     if (lock.current) return
@@ -163,7 +247,8 @@ export function Experience({
       if (shown !== targetRef.current) continue
       // Swap the view while the screen is fully covered, then open the curtain on it.
       setView(shown)
-      window.scrollTo({ top: 0 })
+      setPage(pageAfter.current)
+      window.scrollTo({ top: 0, behavior: 'instant' })
       if (still) continue
       setCurtain('open')
       await sleep(CURTAIN_MS.open)
@@ -193,8 +278,9 @@ export function Experience({
   // visitor's language. Next.js writes the (English) metadata title into
   // <head> after the page starts, so re-apply ours whenever it gets replaced.
   useEffect(() => {
-    const title =
-      view === 'menu'
+    const title = page
+      ? `${page.kind === 'item' ? page.item.title : page.seller} · Fashion Sea`
+      : view === 'menu'
         ? 'Fashion Sea'
         : view === 'archive' && archiveBrand !== 'ALL'
           ? `${archiveBrand} · Fashion Sea`
@@ -206,14 +292,30 @@ export function Experience({
     const observer = new MutationObserver(apply)
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => observer.disconnect()
-  }, [view, t, archiveBrand, season])
+  }, [view, page, t, archiveBrand, season])
 
   // Browser Back/Forward between sections plays the same curtain transition.
   useEffect(() => {
-    const onPop = () => transition(viewFromPath(window.location.pathname) ?? 'menu', false)
+    const onPop = () => {
+      const path = window.location.pathname
+      const top = scrolls.current.get(path) ?? 0
+      const next = findPage(path, globalItems)
+      if (next) {
+        if (lock.current) pageAfter.current = next
+        showPage(next, top)
+        return
+      }
+      const target = viewFromPath(path) ?? (path.startsWith('/brand/') ? 'archive' : null)
+      if (!target) return // a page of its own: Next.js opens it
+      // Back from an item or seller to the section under it.
+      if (target === targetRef.current) {
+        pageAfter.current = null
+        showPage(null, top)
+      } else transition(target, false)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [transition])
+  }, [transition, showPage, globalItems])
 
   const back = useCallback(() => navigate('menu'), [navigate])
 
@@ -269,11 +371,24 @@ export function Experience({
 
   return (
     <NavContext.Provider value={navigate}>
+    <OpenPageContext.Provider value={openPage}>
     <div className="relative min-h-dvh bg-background">
       <PromoModal view={view} />
       {guideUsed && <WhatsNew open={guideOpen} initialTab={guideTab} onClose={closeGuide} onOpen={openFromGuide} />}
       <TransitionCurtain phase={curtain} />
-      <div key={view}>
+      {page?.kind === 'item' && (
+        <ItemView.View
+          key={page.path}
+          item={page.item}
+          similar={page.similar}
+          shareUrl={`${SITE_URL}${itemPath(page.item)}`}
+          onBack={closePage}
+        />
+      )}
+      {page?.kind === 'seller' && (
+        <SellerView.View key={page.path} seller={page.seller} items={page.items} onBack={closePage} />
+      )}
+      <div key={view} hidden={Boolean(page)}>
         {view === 'menu' && (
           <P3Menu
             onNavigate={navigate}
@@ -330,6 +445,7 @@ export function Experience({
         )}
       </div>
     </div>
+    </OpenPageContext.Provider>
     </NavContext.Provider>
   )
 }

@@ -13,6 +13,7 @@ import { onBuyClick } from '@/lib/buy-gate'
 import { categoryLabel } from '@/lib/i18n'
 import { localeFor, type FxRates, type LocaleLang } from '@/lib/money'
 import { setRates, usePrefs, usePriceFormatter, useT } from '@/lib/prefs'
+import { PageLink } from '@/components/page-link'
 import { ProductImage } from '@/components/product-image'
 import { ShareButton } from '@/components/share-button'
 import { isLandingPage } from '@/components/landing-tracker'
@@ -38,12 +39,15 @@ export function ItemView({
   similar,
   shareUrl,
   rates,
+  onBack,
 }: {
   item: Product
   similar: Product[]
   shareUrl: string
   /** Today's exchange rates from the server (null if the rate service was down). */
-  rates: FxRates | null
+  rates?: FxRates | null
+  /** Opened inside <Experience>: closes the page again. */
+  onBack?: () => void
 }) {
   const router = useRouter()
   const t = useT()
@@ -60,7 +64,8 @@ export function ItemView({
   // Back to where the visitor came from on our site; people arriving from a
   // shared link (WhatsApp, Discord…) go to All Items instead of leaving.
   const goBack = () => {
-    if (isLandingPage()) router.push('/all')
+    if (onBack) onBack()
+    else if (isLandingPage()) router.push('/all')
     else router.back()
   }
 
@@ -97,11 +102,13 @@ export function ItemView({
         <div className="grid gap-8 md:grid-cols-2 md:gap-12">
           {/* photo */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="relative aspect-[4/5] w-full overflow-hidden border border-border bg-card"
           >
+            {/* The photo from the card, already downloaded, until the bigger one is in. */}
+            {onBack && <ProductImage src={item.image} alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" />}
             <ProductImage
               src={item.image}
               size={800}
@@ -119,18 +126,18 @@ export function ItemView({
 
           {/* details */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.3, delay: 0.05 }}
             className="flex flex-col"
           >
             {item.brand && (
-              <Link
+              <PageLink
                 href={brandPath(item.brand)}
-                className="self-start font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                className="-my-3 self-start py-3 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
               >
                 {item.label ? `${item.label} · ${item.brand}` : item.brand}
-              </Link>
+              </PageLink>
             )}
             <h1 className="mt-2 font-display text-4xl italic leading-[0.95] tracking-wide text-foreground text-balance md:text-6xl">
               {item.title}
@@ -150,13 +157,12 @@ export function ItemView({
             {(item.seller || added) && (
               <p className="mt-2 flex flex-wrap items-center gap-x-5 font-mono text-xs tracking-[0.2em] text-muted-foreground">
                 {item.seller && (
-                  <Link
+                  <PageLink
                     href={sellerPath(item.seller)}
-                    prefetch={false}
                     className="inline-flex min-h-[40px] items-center gap-2 text-foreground underline underline-offset-4 hover:text-primary"
                   >
                     {t.item.seller} · {item.seller}
-                  </Link>
+                  </PageLink>
                 )}
                 {added && <span>{t.item.added(added)}</span>}
               </p>
@@ -207,7 +213,7 @@ export function ItemView({
               {similar.map((p) => {
                 const pp = formatPrice(p.price)
                 return (
-                  <Link
+                  <PageLink
                     key={p.key}
                     href={itemPath(p)}
                     className="group flex flex-col overflow-hidden rounded-md border border-border bg-card"
@@ -232,7 +238,7 @@ export function ItemView({
                         </span>
                       )}
                     </div>
-                  </Link>
+                  </PageLink>
                 )
               })}
             </div>

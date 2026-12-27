@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { IntentLink } from '@/components/intent-link'
+import { PageLink } from '@/components/page-link'
 import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { pickMenuPhotos, type Product } from '@/lib/data'
 import { thumbUrl } from '@/lib/image'
@@ -55,7 +55,7 @@ export function MenuPhoto({
   const price = formatPrice(item.price)
 
   return (
-    <IntentLink
+    <PageLink
       href={itemPath(item)}
       aria-label={item.title}
       className={`block w-[clamp(84px,29vw,122px)] rotate-[7deg] outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 focus-visible:ring-2 focus-visible:ring-ring md:hidden ${className}`}
@@ -78,6 +78,6 @@ export function MenuPhoto({
         </picture>
         <span className="block truncate px-2 py-1.5 font-mono text-xs font-bold text-primary">{price.main || price.cny || price.raw}</span>
       </span>
-    </IntentLink>
+    </PageLink>
   )
 }

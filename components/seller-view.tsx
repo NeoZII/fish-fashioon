@@ -16,9 +16,20 @@ import { SearchBar } from '@/components/search-bar'
 import { SortPriceSelects } from '@/components/sort-price-selects'
 import { ProductGrid } from '@/components/product-grid'
 
-/** One seller's items, newest first. The page carries them itself, so it never downloads the full catalogue. */
-export function SellerView({ seller, items, rates }: { seller: string; items: Product[]; rates: FxRates | null }) {
-  const goBack = useGoBack('/sellers')
+/** One seller's items, newest first. */
+export function SellerView({
+  seller,
+  items,
+  rates,
+  onBack,
+}: {
+  seller: string
+  items: Product[]
+  rates?: FxRates | null
+  /** Opened inside <Experience>: closes the page again. */
+  onBack?: () => void
+}) {
+  const leave = useGoBack('/sellers')
   const picture = sellerPicture(seller, 200)
   const t = useT()
   const [category, setCategory] = useState('ALL')
@@ -49,7 +60,7 @@ export function SellerView({ seller, items, rates }: { seller: string; items: Pr
       instant
       title={seller}
       accent="primary"
-      onBack={goBack}
+      onBack={onBack ?? leave}
       backLabel={t.common.back}
       toolbar={
         <div className="flex flex-wrap items-center md:block md:divide-y md:divide-border">

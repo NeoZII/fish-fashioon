@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
 import { ArrowUpRight, Check, Flag, Flame, Shuffle, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { curtainCovers } from '@/lib/curtain-cover'
 import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
 import { PageLink } from '@/components/page-link'
@@ -333,6 +334,8 @@ function ProductCard({
   const rotateX = useSpring(tiltX, TILT_SPRING)
   const rotateY = useSpring(tiltY, TILT_SPRING)
 
+  const [underCurtain] = useState(curtainCovers)
+
   const handleMove = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     const el = ref.current
@@ -354,7 +357,7 @@ function ProductCard({
 
   return (
     <motion.div
-      initial={instant ? false : { opacity: 0, y: 16 }}
+      initial={instant || underCurtain ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}

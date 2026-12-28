@@ -14,6 +14,10 @@ type ToolsText = {
     intro: string
     country: string
     weight: string
+    /** Above the total to count on. */
+    total: string
+    totalNote: string
+    lines: string
     days: (from: number, to: number) => string
     source: (date: string) => string
     exact: string
@@ -38,8 +42,11 @@ const en: ToolsText = {
     intro: 'See roughly what Kakobuy charges to send your parcel, before you order.',
     country: 'SHIP TO',
     weight: 'PARCEL WEIGHT',
+    total: 'Count on',
+    totalNote: 'In total, with packaging and insurance. Your final price depends on the parcel’s size, the line you pick and Kakobuy’s prices that day.',
+    lines: 'PRICE PER LINE, FROM',
     days: (a, b) => `${a} to ${b} days`,
-    source: (date) => `Kakobuy’s own rates on ${date}, before coupons. Prices change, and big light parcels can be charged by size.`,
+    source: (date) => `Based on Kakobuy’s own rates on ${date} for a parcel of average size, before coupons. Prices change.`,
     exact: 'Check the exact price on Kakobuy',
     contents: 'What’s in the parcel?',
     contentsHow: 'Tap what you’re ordering and we’ll guess the weight.',
@@ -71,7 +78,7 @@ const en: ToolsText = {
       {
         title: 'Shipping and returns',
         items: [
-          { q: 'How much is shipping?', a: 'It depends on your country and the weight. A 3 kg parcel is about $55 to $60 in most of Europe, $40 to the UK and $75 to the US.', link: 'shipping' },
+          { q: 'How much is shipping?', a: 'It depends on your country, the weight and the size. For a 3 kg parcel, count on $70 to $100 in most of Europe, $45 to $65 to the UK and $100 to $145 to the US.', link: 'shipping' },
           { q: 'How long does it take?', a: 'First the shop sends the item to the warehouse. After you pay for shipping, most lines take 5 to 20 days. Sea lines are cheaper but take over a month.' },
           { q: 'Can I see my item before it ships?', a: 'Yes. The warehouse adds photos when it arrives. Kakobuy checks the look, style and size, but not whether it is authentic or how well it works, so look closely yourself.' },
           { q: 'Can I return something?', a: 'Ask Kakobuy within 5 days after it arrives at the warehouse, or within 14 days for an exchange. The shop has to agree, and the cost of sending it back can come off your refund. Check the photos before you ship.' },
@@ -98,8 +105,11 @@ const fr: ToolsText = {
     intro: 'Vois à peu près ce que Kakobuy demande pour envoyer ton colis, avant de commander.',
     country: 'PAYS DE LIVRAISON',
     weight: 'POIDS DU COLIS',
+    total: 'Compte sur',
+    totalNote: 'Au total, emballage et assurance compris. Le prix final dépend de la taille du colis, de la ligne choisie et des tarifs Kakobuy du jour.',
+    lines: 'PRIX PAR LIGNE, À PARTIR DE',
     days: (a, b) => `${a} à ${b} jours`,
-    source: (date) => `Tarifs de Kakobuy au ${date}, avant coupons. Les prix changent, et un colis léger mais volumineux peut être facturé selon sa taille.`,
+    source: (date) => `D’après les tarifs de Kakobuy au ${date} pour un colis de taille moyenne, avant coupons. Les prix changent.`,
     exact: 'Voir le prix exact sur Kakobuy',
     contents: 'Qu’y a-t-il dans le colis ?',
     contentsHow: 'Touche ce que tu commandes et on estime le poids.',
@@ -131,7 +141,7 @@ const fr: ToolsText = {
       {
         title: 'Livraison et retours',
         items: [
-          { q: 'Combien coûte la livraison ?', a: 'Ça dépend du pays et du poids. Un colis de 3 kg coûte environ 55 à 60 $ dans la plupart des pays d’Europe, 40 $ vers le Royaume-Uni et 75 $ vers les États-Unis.', link: 'shipping' },
+          { q: 'Combien coûte la livraison ?', a: 'Ça dépend du pays, du poids et de la taille. Pour un colis de 3 kg, compte 70 à 100 $ dans la plupart des pays d’Europe, 45 à 65 $ vers le Royaume-Uni et 100 à 145 $ vers les États-Unis.', link: 'shipping' },
           { q: 'Combien de temps ça prend ?', a: 'D’abord, la boutique envoie l’article à l’entrepôt. Une fois la livraison payée, la plupart des lignes prennent 5 à 20 jours. Le bateau est moins cher mais prend plus d’un mois.' },
           { q: 'Puis-je voir mon article avant l’envoi ?', a: 'Oui. L’entrepôt ajoute des photos à l’arrivée. Kakobuy contrôle l’aspect, le modèle et la taille, mais pas l’authenticité ni le fonctionnement : regarde bien toi-même.' },
           { q: 'Puis-je retourner un article ?', a: 'Demande à Kakobuy dans les 5 jours après l’arrivée à l’entrepôt, ou 14 jours pour un échange. La boutique doit être d’accord, et le retour peut être déduit du remboursement. Vérifie les photos avant l’envoi.' },
@@ -158,8 +168,11 @@ const ru: ToolsText = {
     intro: 'Узнай до заказа, сколько примерно Kakobuy берёт за отправку посылки.',
     country: 'СТРАНА ДОСТАВКИ',
     weight: 'ВЕС ПОСЫЛКИ',
+    total: 'Рассчитывай на',
+    totalNote: 'Всего, с упаковкой и страховкой. Итоговая цена зависит от размера посылки, выбранной линии и тарифов Kakobuy в этот день.',
+    lines: 'ЦЕНА ПО ЛИНИЯМ, ОТ',
     days: (a, b) => `${a}–${b} дней`,
-    source: (date) => `Тарифы Kakobuy на ${date}, без купонов. Цены меняются, а за большую лёгкую посылку могут посчитать по размеру.`,
+    source: (date) => `По тарифам Kakobuy на ${date} для посылки среднего размера, без купонов. Цены меняются.`,
     exact: 'Точная цена на Kakobuy',
     contents: 'Что в посылке?',
     contentsHow: 'Отметь, что заказываешь, и мы прикинем вес.',
@@ -191,7 +204,7 @@ const ru: ToolsText = {
       {
         title: 'Доставка и возврат',
         items: [
-          { q: 'Сколько стоит доставка?', a: 'Зависит от страны и веса. Посылка 3 кг стоит примерно $55–60 в большинство стран Европы, $40 в Великобританию и $75 в США.', link: 'shipping' },
+          { q: 'Сколько стоит доставка?', a: 'Зависит от страны, веса и размера. Посылка 3 кг обойдётся в $70–100 в большинство стран Европы, $45–65 в Великобританию и $100–145 в США.', link: 'shipping' },
           { q: 'Сколько это занимает?', a: 'Сначала магазин отправляет вещь на склад. После оплаты доставки большинство линий идут 5–20 дней. Морем дешевле, но больше месяца.' },
           { q: 'Можно увидеть вещь до отправки?', a: 'Да. Склад добавляет фото, когда она приходит. Kakobuy проверяет внешний вид, модель и размер, но не подлинность и не работу вещи, поэтому смотри внимательно сам.' },
           { q: 'Можно вернуть товар?', a: 'Напиши Kakobuy в течение 5 дней после прихода на склад, а для обмена в течение 14 дней. Магазин должен согласиться, а обратную пересылку могут вычесть из возврата. Проверь фото до отправки.' },
@@ -218,8 +231,11 @@ const pl: ToolsText = {
     intro: 'Sprawdź przed zamówieniem, ile mniej więcej Kakobuy bierze za wysłanie paczki.',
     country: 'KRAJ DOSTAWY',
     weight: 'WAGA PACZKI',
+    total: 'Licz się z kwotą',
+    totalNote: 'Razem, z pakowaniem i ubezpieczeniem. Ostateczna cena zależy od rozmiaru paczki, wybranej linii i cen Kakobuy w danym dniu.',
+    lines: 'CENA KAŻDEJ LINII, OD',
     days: (a, b) => `${a}–${b} dni`,
-    source: (date) => `Stawki Kakobuy z dnia ${date}, bez kuponów. Ceny się zmieniają, a duża lekka paczka może być liczona według rozmiaru.`,
+    source: (date) => `Według stawek Kakobuy z dnia ${date} dla paczki średniej wielkości, bez kuponów. Ceny się zmieniają.`,
     exact: 'Sprawdź dokładną cenę na Kakobuy',
     contents: 'Co jest w paczce?',
     contentsHow: 'Dotknij tego, co zamawiasz, a oszacujemy wagę.',
@@ -251,7 +267,7 @@ const pl: ToolsText = {
       {
         title: 'Wysyłka i zwroty',
         items: [
-          { q: 'Ile kosztuje wysyłka?', a: 'Zależy od kraju i wagi. Paczka 3 kg to około 55–60 $ do większości krajów Europy, 40 $ do Wielkiej Brytanii i 75 $ do USA.', link: 'shipping' },
+          { q: 'Ile kosztuje wysyłka?', a: 'Zależy od kraju, wagi i rozmiaru. Za paczkę 3 kg zapłacisz 70–100 $ do większości krajów Europy, 45–65 $ do Wielkiej Brytanii i 100–145 $ do USA.', link: 'shipping' },
           { q: 'Ile to trwa?', a: 'Najpierw sklep wysyła rzecz do magazynu. Po opłaceniu wysyłki większość linii trwa 5–20 dni. Statkiem jest taniej, ale ponad miesiąc.' },
           { q: 'Czy zobaczę produkt przed wysyłką?', a: 'Tak. Magazyn dodaje zdjęcia po przyjęciu. Kakobuy sprawdza wygląd, model i rozmiar, ale nie autentyczność ani działanie, więc obejrzyj je dokładnie.' },
           { q: 'Czy mogę coś zwrócić?', a: 'Napisz do Kakobuy w ciągu 5 dni od przyjęcia do magazynu, a przy wymianie w ciągu 14 dni. Sklep musi się zgodzić, a koszt odesłania może obniżyć zwrot. Sprawdź zdjęcia przed wysyłką.' },

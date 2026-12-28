@@ -304,3 +304,22 @@ html:lang(pl) .font-sans {
     background-position: 0 28px, 9px 30px;
   }
 }
+
+/* Next page on its way (components/page-link.tsx). Quick pages never show it. */
+.page-pending {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 90;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: 0 50%;
+  animation: page-pending 6s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both;
+}
+@keyframes page-pending {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}

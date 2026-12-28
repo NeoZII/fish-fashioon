@@ -54,22 +54,30 @@ export function normalize(text: string): string {
 
 type Indexed = { words: string[]; joined: string; compact: string; pairs: string[] }
 
-// Built once per catalogue array.
-const indexCache = new WeakMap<Product[], Map<Product, Indexed>>()
+// Built once per product.
+const indexCache = new WeakMap<Product, Indexed>()
 
-function indexFor(items: Product[]): Map<Product, Indexed> {
-  let index = indexCache.get(items)
-  if (index) return index
-  index = new Map()
-  for (const item of items) {
-    const joined = normalize(`${item.title} ${item.label ?? ''} ${item.brand} ${item.style} ${item.seller} ${item.category}`)
-    const words = joined.split(' ').filter(Boolean)
-    const pairs: string[] = []
-    for (let i = 0; i < words.length - 1; i++) pairs.push(words[i] + words[i + 1])
-    index.set(item, { words, joined, compact: joined.replace(/ /g, ''), pairs })
+function indexOf(item: Product): Indexed {
+  let doc = indexCache.get(item)
+  if (doc) return doc
+  const joined = normalize(`${item.title} ${item.label ?? ''} ${item.brand} ${item.style} ${item.seller} ${item.category}`)
+  const words = joined.split(' ').filter(Boolean)
+  const pairs: string[] = []
+  for (let i = 0; i < words.length - 1; i++) pairs.push(words[i] + words[i + 1])
+  doc = { words, joined, compact: joined.replace(/ /g, ''), pairs }
+  indexCache.set(item, doc)
+  return doc
+}
+
+/** Prepares the search in small steps, so the first letters typed don't stutter. Returns a stop function. */
+export function warmSearch(items: Product[]): () => void {
+  let at = 0
+  const step = () => {
+    for (const end = Math.min(at + 100, items.length); at < end; at++) indexOf(items[at])
+    if (at < items.length) timer = setTimeout(step, 16)
   }
-  indexCache.set(items, index)
-  return index
+  let timer = setTimeout(step, 1000)
+  return () => clearTimeout(timer)
 }
 
 /** Optimal-string-alignment distance with an early exit above `max`. */
@@ -170,14 +178,12 @@ function parseQuery(query: string): string[][] {
 export function searchItems(items: Product[], query: string): Product[] {
   const groups = parseQuery(query)
   if (!groups.length) return items
-  const index = indexFor(items)
 
   // Pass 1: score every query word against every item.
   const perItem: { item: Product; scores: number[]; i: number }[] = []
   const hasExact = groups.map(() => false)
   items.forEach((item, i) => {
-    const doc = index.get(item)
-    if (!doc) return
+    const doc = indexOf(item)
     const scores = groups.map((g) => scoreGroup(g, doc))
     if (scores.some((sc) => sc === 0)) return
     scores.forEach((sc, g) => {

@@ -203,12 +203,6 @@ export function categoryFilters(items: Product[]): string[] {
   return ['ALL', ...known, ...extras]
 }
 
-/** Derive a filter list of unique sellers, always led by "ALL". */
-export function sellerFilters(items: Product[]): string[] {
-  const unique = Array.from(new Set(items.map((i) => i.seller).filter(Boolean)))
-  return ['ALL', ...unique]
-}
-
 /** How many items carry each value of a field ('' not counted). */
 export function countBy(items: Product[], field: 'brand' | 'style'): Map<string, number> {
   const counts = new Map<string, number>()

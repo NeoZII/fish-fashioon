@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Flag, Flame, Shuffle, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
-import Link from 'next/link'
+import { PageLink } from '@/components/page-link'
 import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
@@ -351,9 +351,9 @@ function ProductCard({
 
   return (
     <motion.div
-      initial={instant ? false : { opacity: 0, y: 34 }}
+      initial={instant ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 12) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}
     >
       <motion.div
@@ -364,9 +364,8 @@ function ProductCard({
         className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card"
       >
         <div className="relative aspect-[4/5] overflow-hidden">
-          <Link
+          <PageLink
             href={itemPath(product)}
-            prefetch={false}
             aria-label={t.grid.viewAria(product.title)}
             className="absolute inset-0 z-0"
           />
@@ -411,9 +410,9 @@ function ProductCard({
             {product.label || product.brand}
           </span>
           <Heading className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
-            <Link href={itemPath(product)} prefetch={false} className="hover:text-primary">
+            <PageLink href={itemPath(product)} className="hover:text-primary">
               {product.title}
-            </Link>
+            </PageLink>
           </Heading>
           {/* Phones/small tablets: price line, then a full-width BUY (prices in €
               and longer BUY labels don't fit side by side in a half-width card). */}

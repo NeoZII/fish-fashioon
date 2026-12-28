@@ -2,11 +2,14 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  ArrowDownUp,
   ArrowRight,
   CalendarDays,
   Flame,
+  Gift,
   Globe,
   Heart,
+  HelpCircle,
   Link2,
   Play,
   Search,
@@ -14,7 +17,9 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Store,
   Ticket,
+  Truck,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,6 +27,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ViewId } from '@/lib/data'
 import type { WhatsNewCard } from '@/lib/i18n'
 import { useT } from '@/lib/prefs'
+import { useWishlistEvent } from '@/lib/wishlist-event'
 import { CARD_HREF, CARD_TARGET, CARDS_NEW, CARDS_RETURNING } from '@/lib/whats-new'
 
 const ICONS: Record<WhatsNewCard, LucideIcon> = {
@@ -37,6 +43,11 @@ const ICONS: Record<WhatsNewCard, LucideIcon> = {
   links: ShieldCheck,
   trending: Flame,
   weekly: CalendarDays,
+  wishlist: Gift,
+  sellers: Store,
+  shipping: Truck,
+  sort: ArrowDownUp,
+  faq: HelpCircle,
 }
 
 /** Cards in pink (favourites features); the rest use the site's cyan. */
@@ -85,7 +96,8 @@ export function WhatsNew({
     }
   }, [open, onClose])
 
-  const cards = tab === 'back' ? CARDS_RETURNING : CARDS_NEW
+  const wishlistOn = useWishlistEvent()
+  const cards = (tab === 'back' ? CARDS_RETURNING : CARDS_NEW).filter((c) => c !== 'wishlist' || wishlistOn)
   const kicker = tab === 'back' ? t.whatsNew.kickerBack : t.whatsNew.kickerNew
   const title = tab === 'back' ? t.whatsNew.titleBack : t.whatsNew.titleNew
   const lead = tab === 'back' ? t.whatsNew.leadBack : t.whatsNew.leadNew

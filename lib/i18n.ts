@@ -56,6 +56,11 @@ type SectionId =
 type Step = { title: string; body: string }
 
 export type WhatsNewCard =
+  | 'wishlist'
+  | 'sellers'
+  | 'shipping'
+  | 'sort'
+  | 'faq'
   | 'find'
   | 'favs'
   | 'shareFavs'
@@ -114,7 +119,13 @@ export type Messages = {
     /** Intro on a brand page: brand, item count, its top categories (already translated). */
     brandIntro: (brand: string, n: number, categories: string) => string
   }
-  sellers: { intro: string }
+  sellers: {
+    intro: string
+    /** Heading above the smaller sellers. */
+    more: string
+    /** Seller page: name, item count, top categories (already translated). */
+    pageIntro: (seller: string, n: number, categories: string) => string
+  }
   grid: {
     shuffle: string
     shuffleAria: string
@@ -177,8 +188,30 @@ export type Messages = {
     findSeller: string
     noMatch: (q: string) => string
   }
+  /** Links to the shipping estimate and the FAQ. */
+  tools: {
+    shippingCard: string
+    faqCard: string
+    /** On an item page: opens the estimate for that kind of item. */
+    estimate: string
+  }
+  sort: {
+    sort: string
+    price: string
+    /** Names of the pages' own orders. */
+    mixed: string
+    hottest: string
+    newest: string
+    low: string
+    high: string
+    anyPrice: string
+    under: (amount: string) => string
+    /** Continues a Sellers search in All Items. */
+    searchAll: (query: string) => string
+  }
   item: {
     seller: string
+    added: (date: string) => string
     buyOn: string
     note: string
     eurNote: string
@@ -205,6 +238,9 @@ export type Messages = {
     /** Community Hub (/community): intro under the title. */
     intro: string
     /** Hub tiles: the live one, and the placeholder for what comes next. */
+    /** Shown while the event runs (lib/wishlist-event.ts). */
+    wishTile: string
+    wishTileSub: string
     icTile: string
     icTileSub: string
     soonTile: string
@@ -384,7 +420,12 @@ const en: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('en', n)} ${brand} ${n === 1 ? 'find' : 'finds'} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. New pieces added every day.`,
   },
-  sellers: { intro: 'Every plug in one place, every seller verified before they touch the feed.' },
+  sellers: {
+    intro: 'Every plug in one place, every seller verified before they touch the feed.',
+    more: 'MORE SELLERS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('en', n)} ${n === 1 ? 'find' : 'finds'} from ${seller} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. Newest first.`,
+  },
   grid: {
     shuffle: 'SHUFFLE',
     shuffleAria: 'Shuffle products',
@@ -445,8 +486,26 @@ const en: Messages = {
     findSeller: 'Find a seller…',
     noMatch: (q) => `No matches for “${q}”.`,
   },
+  tools: {
+    shippingCard: 'What will shipping cost?',
+    faqCard: 'Questions and answers',
+    estimate: 'SHIPPING ESTIMATE',
+  },
+  sort: {
+    sort: 'SORT',
+    price: 'PRICE',
+    mixed: 'MIXED',
+    hottest: 'MOST WANTED',
+    newest: 'NEWEST',
+    low: 'PRICE: LOW TO HIGH',
+    high: 'PRICE: HIGH TO LOW',
+    anyPrice: 'ANY',
+    under: (x) => `UNDER ${x}`,
+    searchAll: (q) => `SEARCH ALL ITEMS FOR “${q}”`,
+  },
   item: {
     seller: 'SELLER',
+    added: (d) => `ADDED ${d}`,
     buyOn: 'BUY ON KAKOBUY',
     note: 'Price is the seller’s listing converted by Kakobuy. Shipping is paid separately once your haul reaches the warehouse.',
     eurNote: 'Prices in € are an estimate at today’s exchange rate.',
@@ -496,6 +555,8 @@ const en: Messages = {
   offerSignup: 'Create your Kakobuy account',
   community: {
     intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
+    wishTile: 'WIN YOUR WISHLIST',
+    wishTileSub: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).',
     icTile: 'INTEREST CHECKS VOTE',
     icTileSub: 'Vote for your grails so the sellers make them',
     soonTile: 'MORE SOON',
@@ -618,6 +679,11 @@ const en: Messages = {
     gotIt: 'GOT IT',
     open: 'OPEN',
     cards: {
+      wishlist: { title: 'WIN YOUR WISHLIST', body: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).' },
+      sellers: { title: 'SELLER PAGES', body: 'Every seller now has a picture and a page with all their finds.' },
+      shipping: { title: 'SHIPPING ESTIMATE', body: 'Tap what you’re ordering, pick your country and see what the parcel will cost.' },
+      sort: { title: 'SORT BY PRICE', body: 'Lowest or highest first, or only the price range you want.' },
+      faq: { title: 'QUESTIONS AND ANSWERS', body: 'Ordering, shipping and returns, answered in one place.' },
       find: { title: 'FIND A PIECE', body: 'Latest Drops shows the week’s new finds. All Items has everything, with search and filters.' },
       favs: { title: 'SAVE WHAT YOU LIKE', body: 'Tap the ♥ on any item to keep it in My Favourites. No account, no sign-up.' },
       shareFavs: { title: 'SHARE YOUR FAVOURITES', body: 'Send your whole list in one link. Friends can save it to theirs in one tap.' },
@@ -695,7 +761,12 @@ const fr: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('fr', n)} ${n > 1 ? 'trouvailles' : 'trouvaille'} ${brand} avec liens Kakobuy directs${categories ? `, surtout : ${categories}` : ''}. De nouvelles pièces chaque jour.`,
   },
-  sellers: { intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.' },
+  sellers: {
+    intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.',
+    more: 'AUTRES VENDEURS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('fr', n)} ${n === 1 ? 'article' : 'articles'} de ${seller} avec liens Kakobuy directs${categories ? `, surtout ${categories}` : ''}. Les plus récents d’abord.`,
+  },
   grid: {
     shuffle: 'MÉLANGER',
     shuffleAria: 'Mélanger les articles',
@@ -760,8 +831,26 @@ const fr: Messages = {
     findSeller: 'Chercher un vendeur…',
     noMatch: (q) => `Aucun résultat pour « ${q} ».`,
   },
+  tools: {
+    shippingCard: 'Combien coûtera la livraison ?',
+    faqCard: 'Questions et réponses',
+    estimate: 'ESTIMER LA LIVRAISON',
+  },
+  sort: {
+    sort: 'TRI',
+    price: 'PRIX',
+    mixed: 'MÉLANGÉ',
+    hottest: 'LES PLUS DEMANDÉS',
+    newest: 'NOUVEAUTÉS',
+    low: 'PRIX CROISSANT',
+    high: 'PRIX DÉCROISSANT',
+    anyPrice: 'TOUS',
+    under: (x) => `MOINS DE ${x}`,
+    searchAll: (q) => `CHERCHER « ${q} » DANS TOUS LES ARTICLES`,
+  },
   item: {
     seller: 'VENDEUR',
+    added: (d) => `AJOUTÉ LE ${d}`,
     buyOn: 'ACHETER SUR KAKOBUY',
     note: 'Prix de l’annonce du vendeur, converti par Kakobuy. La livraison se paie à part, une fois ton colis arrivé à l’entrepôt.',
     eurNote: 'Les prix en € sont une estimation au taux de change du jour.',
@@ -811,6 +900,8 @@ const fr: Messages = {
   offerSignup: 'Crée ton compte Kakobuy',
   community: {
     intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
+    wishTile: 'GAGNE TA WISHLIST',
+    wishTileSub: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).',
     icTile: 'VOTES INTEREST CHECKS',
     icTileSub: 'Vote pour tes grails pour que les vendeurs les produisent',
     soonTile: 'BIENTÔT PLUS',
@@ -933,6 +1024,11 @@ const fr: Messages = {
     gotIt: 'COMPRIS',
     open: 'OUVRIR',
     cards: {
+      wishlist: { title: 'GAGNE TA WISHLIST', body: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).' },
+      sellers: { title: 'UNE PAGE PAR VENDEUR', body: 'Chaque vendeur a maintenant une photo et une page avec tous ses articles.' },
+      shipping: { title: 'ESTIMER LA LIVRAISON', body: 'Touche ce que tu commandes, choisis ton pays et vois combien coûtera le colis.' },
+      sort: { title: 'TRI PAR PRIX', body: 'Du moins cher au plus cher, l’inverse, ou seulement la gamme de prix que tu veux.' },
+      faq: { title: 'QUESTIONS ET RÉPONSES', body: 'Commande, livraison et retours, tout au même endroit.' },
       find: { title: 'TROUVE UNE PIÈCE', body: 'Nouveautés montre les trouvailles de la semaine. Le Catalogue contient tout, avec recherche et filtres.' },
       favs: { title: 'GARDE CE QUI TE PLAÎT', body: 'Touche le ♥ sur n’importe quel article pour le garder dans Mes favoris. Sans compte, sans inscription.' },
       shareFavs: { title: 'PARTAGE TES FAVORIS', body: 'Envoie toute ta liste en un seul lien. Tes potes peuvent l’ajouter à leurs favoris en un geste.' },
@@ -1046,7 +1142,12 @@ const ru: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))} с прямыми ссылками на Kakobuy${categories ? `, чаще всего ${categories}` : ''}. Новые вещи каждый день.`,
   },
-  sellers: { intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.' },
+  sellers: {
+    intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.',
+    more: 'ДРУГИЕ ПРОДАВЦЫ',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('ru', n)} ${plural('ru', n, ruForms('товар', 'товара', 'товаров'))} от ${seller} с прямыми ссылками на Kakobuy${categories ? `, в основном ${categories}` : ''}. Сначала новые.`,
+  },
   grid: {
     shuffle: 'ПЕРЕМЕШАТЬ',
     shuffleAria: 'Перемешать товары',
@@ -1108,8 +1209,26 @@ const ru: Messages = {
     findSeller: 'Найти продавца…',
     noMatch: (q) => `Ничего не найдено по запросу «${q}».`,
   },
+  tools: {
+    shippingCard: 'Сколько будет стоить доставка?',
+    faqCard: 'Вопросы и ответы',
+    estimate: 'РАССЧИТАТЬ ДОСТАВКУ',
+  },
+  sort: {
+    sort: 'СОРТИРОВКА',
+    price: 'ЦЕНА',
+    mixed: 'ВПЕРЕМЕШКУ',
+    hottest: 'САМЫЕ ПОПУЛЯРНЫЕ',
+    newest: 'СНАЧАЛА НОВЫЕ',
+    low: 'СНАЧАЛА ДЕШЁВЫЕ',
+    high: 'СНАЧАЛА ДОРОГИЕ',
+    anyPrice: 'ЛЮБАЯ',
+    under: (x) => `ДО ${x}`,
+    searchAll: (q) => `ИСКАТЬ «${q}» ПО ВСЕМ ТОВАРАМ`,
+  },
   item: {
     seller: 'ПРОДАВЕЦ',
+    added: (d) => `ДОБАВЛЕНО ${d}`,
     buyOn: 'КУПИТЬ НА KAKOBUY',
     note: 'Цена продавца, пересчитанная Kakobuy. Доставка оплачивается отдельно, когда посылка придёт на склад.',
     eurNote: 'Цены в € — примерный пересчёт по сегодняшнему курсу.',
@@ -1159,6 +1278,8 @@ const ru: Messages = {
   offerSignup: 'Создай аккаунт Kakobuy',
   community: {
     intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
+    wishTile: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ',
+    wishTileSub: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).',
     icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
     icTileSub: 'Голосуй за свои грейлы, чтобы продавцы их сделали',
     soonTile: 'СКОРО ЕЩЁ',
@@ -1281,6 +1402,11 @@ const ru: Messages = {
     gotIt: 'ПОНЯТНО',
     open: 'ОТКРЫТЬ',
     cards: {
+      wishlist: { title: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ', body: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).' },
+      sellers: { title: 'СТРАНИЦЫ ПРОДАВЦОВ', body: 'У каждого продавца теперь есть картинка и страница со всеми его товарами.' },
+      shipping: { title: 'РАСЧЁТ ДОСТАВКИ', body: 'Отметь, что заказываешь, выбери страну и узнай, сколько будет стоить посылка.' },
+      sort: { title: 'СОРТИРОВКА ПО ЦЕНЕ', body: 'Сначала дешёвые, сначала дорогие или только нужный диапазон цен.' },
+      faq: { title: 'ВОПРОСЫ И ОТВЕТЫ', body: 'Заказ, доставка и возврат: всё в одном месте.' },
       find: { title: 'НАЙДИ ВЕЩЬ', body: 'В Новинках — находки этой недели. В Каталоге — всё сразу, с поиском и фильтрами.' },
       favs: { title: 'СОХРАНЯЙ ПОНРАВИВШЕЕСЯ', body: 'Нажми ♥ на любом товаре, чтобы сохранить его в Избранное. Без аккаунта и регистрации.' },
       shareFavs: { title: 'ДЕЛИСЬ ИЗБРАННЫМ', body: 'Отправь весь список одной ссылкой. Друзья смогут сохранить его к себе одним нажатием.' },
@@ -1394,7 +1520,12 @@ const pl: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('pl', n)} ${plural('pl', n, plForms('znalezisko', 'znaleziska', 'znalezisk'))} z bezpośrednimi linkami do Kakobuy${categories ? `, głównie ${categories}` : ''}. Nowe rzeczy codziennie.`,
   },
-  sellers: { intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.' },
+  sellers: {
+    intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.',
+    more: 'INNI SPRZEDAWCY',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('pl', n)} ${plural('pl', n, { one: 'produkt', few: 'produkty', many: 'produktów', other: 'produktu' })} od ${seller} z bezpośrednimi linkami Kakobuy${categories ? `, głównie ${categories}` : ''}. Najnowsze na początku.`,
+  },
   grid: {
     shuffle: 'WYMIESZAJ',
     shuffleAria: 'Wymieszaj produkty',
@@ -1456,8 +1587,26 @@ const pl: Messages = {
     findSeller: 'Szukaj sprzedawcy…',
     noMatch: (q) => `Brak wyników dla „${q}”.`,
   },
+  tools: {
+    shippingCard: 'Ile będzie kosztować wysyłka?',
+    faqCard: 'Pytania i odpowiedzi',
+    estimate: 'OBLICZ KOSZT WYSYŁKI',
+  },
+  sort: {
+    sort: 'SORTUJ',
+    price: 'CENA',
+    mixed: 'WYMIESZANE',
+    hottest: 'NAJPOPULARNIEJSZE',
+    newest: 'NAJNOWSZE',
+    low: 'CENA ROSNĄCO',
+    high: 'CENA MALEJĄCO',
+    anyPrice: 'DOWOLNA',
+    under: (x) => `PONIŻEJ ${x}`,
+    searchAll: (q) => `SZUKAJ „${q}” WE WSZYSTKICH`,
+  },
   item: {
     seller: 'SPRZEDAWCA',
+    added: (d) => `DODANO ${d}`,
     buyOn: 'KUP NA KAKOBUY',
     note: 'Cena z oferty sprzedawcy przeliczona przez Kakobuy. Za wysyłkę płacisz osobno, gdy paczka dotrze do magazynu.',
     eurNote: 'Ceny w € to szacunek według dzisiejszego kursu.',
@@ -1507,6 +1656,8 @@ const pl: Messages = {
   offerSignup: 'Załóż konto Kakobuy',
   community: {
     intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
+    wishTile: 'WYGRAJ SWOJĄ WISHLISTĘ',
+    wishTileSub: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).',
     icTile: 'GŁOSOWANIE NA INTEREST CHECKI',
     icTileSub: 'Głosuj na swoje graile, żeby sprzedawcy je zrobili',
     soonTile: 'WIĘCEJ WKRÓTCE',
@@ -1629,6 +1780,11 @@ const pl: Messages = {
     gotIt: 'ROZUMIEM',
     open: 'OTWÓRZ',
     cards: {
+      wishlist: { title: 'WYGRAJ SWOJĄ WISHLISTĘ', body: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).' },
+      sellers: { title: 'STRONY SPRZEDAWCÓW', body: 'Każdy sprzedawca ma teraz zdjęcie i stronę ze wszystkimi swoimi produktami.' },
+      shipping: { title: 'KOSZT WYSYŁKI', body: 'Zaznacz, co zamawiasz, wybierz kraj i zobacz, ile będzie kosztować paczka.' },
+      sort: { title: 'SORTOWANIE PO CENIE', body: 'Od najtańszych, od najdroższych albo tylko wybrany zakres cen.' },
+      faq: { title: 'PYTANIA I ODPOWIEDZI', body: 'Zamówienia, wysyłka i zwroty w jednym miejscu.' },
       find: { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'W Nowościach są znaleziska z tego tygodnia. W Katalogu jest wszystko, z wyszukiwarką i filtrami.' },
       favs: { title: 'ZAPISUJ TO, CO LUBISZ', body: 'Kliknij ♥ przy dowolnym produkcie, żeby zapisać go w Ulubionych. Bez konta i bez rejestracji.' },
       shareFavs: { title: 'UDOSTĘPNIAJ ULUBIONE', body: 'Wyślij całą listę jednym linkiem. Znajomi zapiszą ją u siebie jednym kliknięciem.' },

@@ -236,7 +236,7 @@ function look(quick) {
   for (const e of document.querySelectorAll('#sws [data-bg]')) e.setAttribute('aria-pressed', L.c === e.dataset.bg && ['solid', 'grad'].includes(L.bg));
   $('grad').setAttribute('aria-pressed', L.bg === 'grad'); $('none').setAttribute('aria-pressed', L.bg === 'none'); $('photo').setAttribute('aria-pressed', L.bg === 'photo');
   for (const e of document.querySelectorAll('[data-r]')) e.setAttribute('aria-pressed', st.ratio === e.dataset.r); for (const e of document.querySelectorAll('[data-arr]')) e.setAttribute('aria-pressed', fit().arr === e.dataset.arr);
-  for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).checked = L[n]; chips('pats', PATTERNS, 'pat', L.pat || 'none', v => t('pat.' + v));
+  $('same').hidden = st.fits.length < 2 || room.look === 'arr'; for (const n of ['name', 'total', 'tags', 'mark']) $('x-' + n).checked = L[n]; chips('pats', PATTERNS, 'pat', L.pat || 'none', v => t('pat.' + v));
 }
 function chips(id, list, d, on, word, style) { $(id).innerHTML = list.map(v => `<button data-${d}="${v}" aria-pressed="${v === on}"${style ? ` style="${style(v)}"` : ''}>${esc(word(v))}</button>`).join(''); }
 function colours(id, list, d, on) { // swatches, and a picker for any other colour
@@ -267,7 +267,7 @@ function video() {
   const [W, H] = RATIOS[st.ratio];
   for (const e of ['open', 'end']) { const c = document.querySelector(`[data-s="${e}"] canvas`); if (!c) continue; c.width = 180; c.height = Math.round(180 * H / W); edgeReady(e).then(() => { if (c.isConnected) still(c.getContext('2d'), edgeN(e), 180 / W, {st, shots: new Map, opts: opts()}); }); }
   st.fits.forEach((f, n) => { const c = document.querySelector(`[data-s="${n}"] canvas`); c.width = 180; c.height = Math.round(180 * H / W); ready(f).then(() => { if (c.isConnected) draw(c.getContext('2d'), {...f, L: {...f.L, tags: false}}, st.ratio, 180 / W, opts()); }); });
-  $('left').disabled = !st.cur || intro() || !!busy; $('right').disabled = intro() || st.cur >= st.fits.length - 1 || !!busy; $('del').disabled = $('same').disabled = st.fits.length < 2 || intro() || !!busy; $('capBox').hidden = intro();
+  $('left').disabled = !st.cur || intro() || !!busy; $('left').parentNode.hidden = st.fits.length < 2; $('right').disabled = intro() || st.cur >= st.fits.length - 1 || !!busy; $('del').disabled = st.fits.length < 2 || intro() || !!busy; $('capBox').hidden = intro();
   chips('motions', INS, 'm', one ? motionOf(st, st.cur) : st.motion, v => t('m.' + v));
   $('speeds').innerHTML = [30, 60].map(n => `<button data-f="${n}" aria-pressed="${(dc.inside ? 30 : st.fps) === n}">${t('fps', {n})}</button>`).join(''); $('speeds').hidden = dc.inside || pics;
   $('pace').value = st.pace; $('paceb').textContent = sec(st.pace) + ' s'; $('x-zone').checked = st.zone; $('zoneRow').hidden = st.ratio !== '9:16';
@@ -289,17 +289,28 @@ function ui() { hold(render); }
 function sums() {
   const f = fit(), n = total(f), b = st.mode === 'budget', over = b && n > BUDGET, film = pane === 'video', pics = film && st.kind === 'pics';
   $('shuf').hidden = $('done').hidden = film; $('mk').hidden = !film; $('play').hidden = !film || pics; $('prog').hidden = !busy;
-  $('play').textContent = playing ? t('stop') : t('play'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t(pics ? 'makePics' : 'make'); $('total').className = over && !film ? 'over' : '';
+  $('play').textContent = playing ? t(big() ? 'edit' : 'stop') : t('play'); $('done').textContent = t(st.fits.length > 1 ? 'toVideo' : 'finish'); $('new').classList.toggle('tight', st.mode !== 'free'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t(pics ? 'makePics' : 'make'); $('total').className = over && !film ? 'over' : '';
   if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || (cleaning && t('cleaning')) || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(asFilm(st)).toFixed(1)}); }
   else { $('total').textContent = money(n); $('info').textContent = note || (cleaning ? t('cleaning') : over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
-  $('done').disabled = f.items.length < 1 || over; $('mk').disabled = !busy && !st.fits.some(q => q.items.length);
+  $('done').disabled = st.fits.length < 2 && (f.items.length < 1 || over); $('mk').disabled = !busy && !st.fits.some(q => q.items.length);
 }
 let note = '', noteEnd = 0, cleaning = 0; const tell = s => { note = s; clearTimeout(noteEnd); noteEnd = setTimeout(() => { note = ''; sums(); }, 5000); sums(); };
-const PANES = ['clothes', 'add', 'look', 'video'];
+const PANES = ['clothes', 'add', 'look', 'video'], ROOMS = {add: ['words', 'stickers', 'draw'], look: ['ground', 'shadow', 'arr', 'text', 'ratio'], video: ['style', 'fits', 'title', 'form', 'sound', 'cuts', 'moves', 'type', 'fx', 'size']}, room = {add: 'words', look: 'ground', video: 'style'}; // every panel shows one small section at a time
+const svg = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, ARROW = svg('m7 3 6 6-6 6'), PLUS = svg('M9 3v12M3 9h12'), CROSS = svg('m4 4 10 10M14 4 4 14');
+function rooms() {
+  const list = ROOMS[pane]?.filter(r => st.kind !== 'pics' || pane !== 'video' || !['sound', 'cuts', 'moves'].includes(r)); if (!list) return; if (!list.includes(room[pane])) room[pane] = list[0]; const now = room[pane], N = document.querySelector(`#${pane} .rooms`), key = list.join();
+  if (N.dataset.k !== key) { N.dataset.k = key; N.innerHTML = list.map(r => `<button data-room="${r}">${t('room.' + r)}</button>`).join(''); }
+  for (const e of N.children) e.setAttribute('aria-pressed', e.dataset.room === now); for (const e of document.querySelectorAll(`#${pane} .room`)) e.hidden = !e.dataset.in.split(' ').includes(now);
+}
+function enter(r) { room[pane] = r; if (pane === 'video') { atEdge = r === 'title' || r === 'type'; if (r === 'type') which = 'open'; } if (r !== 'draw') pen = false; ui(); $(pane).scrollTop = 0; const e = document.querySelector(`#${pane} [data-room="${r}"]`), N = e.parentNode; N.scrollTo({left: e.offsetLeft - (N.clientWidth - e.offsetWidth) / 2, behavior: calm}); }
+// Where the arrows next to the board go
+const stops = () => { const a = st.fits.map((f, n) => n).filter(n => pane !== 'video' || st.format !== 'versus' || n % 2 === 0); return pane === 'video' ? [...(st.open.on ? ['open'] : []), ...a, 'end'] : a; }, spotNow = () => intro() || (pane === 'video' && st.format === 'versus' ? st.cur - st.cur % 2 : st.cur);
+const goTo = v => { atEdge = v === 'open' || v === 'end'; if (atEdge) which = v; else st.cur = +v; sel = null; ui(); };
+function plus() { const f = fit(); keep(); const n = newFit({L: {...copy(f.L), cap: ''}, arr: f.arr, name: t('fitN', {n: st.fits.length + 1}), lock: f.lock}); mix(n); atEdge = false; st.fits.push(n); st.cur = st.fits.length - 1; sel = null; ui(); }
 function render() {
   const f = fit(), [W, H] = RATIOS[st.ratio];
-  if (!$('m-free')) $('modes').innerHTML = MODES.map(m => pressed('m-' + m, false, t('mode.' + m))).join('');
-  MODES.forEach((m, n) => { $('m-' + m).setAttribute('aria-pressed', st.mode === m); if (st.mode === m) $('modes').style.setProperty('--m', n); });
+  $('m-free').hidden = st.mode === 'free'; $('mine').hidden = st.mode !== 'free'; $('m-free').innerHTML = st.mode === 'free' ? '' : `${t('mode.' + st.mode)} ${CROSS}`; $('m-free').setAttribute('aria-label', t('leave', {m: t('mode.' + st.mode)}));
+  rooms(); const s = stops(), at = s.indexOf(spotNow()); $('prev').hidden = at < 1; $('next').hidden = at === s.length - 1 && (pane === 'video' || st.fits.length > 19); $('next').innerHTML = at < s.length - 1 ? ARROW : PLUS; $('next').setAttribute('aria-label', t(at < s.length - 1 ? 'next' : 'newFit')); $('nth').textContent = intro() ? t(intro() + 'Tile') : st.fits.length > 1 ? `${+spotNow() + 1}${both() ? ' + ' + (+spotNow() + 2) : ''} / ${st.fits.length}` : '';
   $('panes').innerHTML = PANES.map(p => pressed('p-' + p, pane === p, t('pane.' + p))).join('');
   for (const p of PANES) $(p).hidden = pane !== p;
   B.style.setProperty('--ar', W / H); $('zone').toggleAttribute('hidden', !(st.zone && pane === 'video' && st.ratio === '9:16'));
@@ -316,7 +327,7 @@ $('app').addEventListener('click', ev => {
   else if (d.hue) { hue = hue === d.hue ? '' : d.hue; ui(); } else if (d.a) { const i = f.items.find(q => q.id === sel); if (i) { act[d.a](i); if (d.a !== 'remove') { save(); tools(); paint(); } } }
   else if (d.bg) { keep(); f.L.c = d.bg; if (f.L.bg !== 'grad') f.L.bg = 'solid'; ui(); } else if (id === 'grad') { keep(); f.L.bg = f.L.bg === 'grad' ? 'solid' : 'grad'; ui(); } else if (id === 'none') { keep(); f.L.bg = f.L.bg === 'none' ? 'solid' : 'none'; ui(); }
   else if (id === 'photo') { if (photo && f.L.bg !== 'photo') { keep(); f.L.bg = 'photo'; ui(); } else $('bgfile').click(); }
-  else if (d.form) { keep(); st.format = d.form; if (d.form !== 'show') atEdge = false; ui(); if (st.kind === 'video') play(st.cur); } else if (id === 'again') again(); else if (id === 'sadd') $('sfile').click(); else if (id === 'sgone') { keep(); st.sound = sound = null; ui(); } else if (id === 'new') ideas(); else if (id === 'tidy') { tidying = !tidying; ui(); }
+  else if (d.form) { keep(); st.format = d.form; if (d.form !== 'show') atEdge = false; ui(); if (st.kind === 'video') play(st.cur); } else if (id === 'again') again(); else if (id === 'sadd') $('sfile').click(); else if (id === 'sgone') { keep(); st.sound = sound = null; ui(); } else if (id === 'new' || id === 'mine') ideas(id === 'new' ? 'ideas' : 'posts'); else if (id === 'tidy') { tidying = !tidying; ui(); }
   else if (d.kind) { st.kind = d.kind; ui(); } else if (d.cat) { cat = d.cat; ui(); $(id)?.focus(); } else if (d.line) { keep(); atEdge = true; st.open.line = d.line; ui(); $('ot').value = titleOf(st, total, which); } else if (d.ol) { keep(); atEdge = true; st[which].look = d.ol; ui(); } else if (d.oe) { keep(); st[which].fx = d.oe; ui(); play(which === 'end' ? st.fits.length : undefined); }
   else if (d.e) { which = d.e; atEdge = true; ui(); } else if (d.st || id === 'surprise') { keep(); if (d.st) applyStyle(st, STYLES[d.st]); else surprise(st); faces(); ui(); play(); }
   else if (d.face) { keep(); atEdge = true; st.face = d.face; faces(); ui(); } else if (d.let) { keep(); atEdge = true; st.letters = d.let; ui(); } else if (d.tint) { keep(); atEdge = true; st.tint = d.tint; if (st.letters === 'plain') st.letters = 'box'; ui(); }
@@ -325,10 +336,10 @@ $('app').addEventListener('click', ev => {
   else if (id === 'wadd') { pen = false; if (bitSel('text')) { sel = null; $('wt').value = ''; } else if (!$('wt').value.trim()) { $('wt').focus(); return; } else { sel = addBit({kind: 'text', text: $('wt').value.trim(), face: brush.face, mode: brush.mode, c: inkNow(), tint: brush.tint}) || sel; } ui(); }
   else if (d.scope) { scope = d.scope; atEdge = false; ui(); } else if (d.tr) { keep(); if (scope === 'one') f.tr = d.tr; else { st.trans = d.tr; for (const q of st.fits) delete q.tr; } ui(); play(scope === 'one' ? st.cur : 1); }
   else if (d.r) { keep(); st.ratio = d.r; ui(); } else if (d.arr) { keep(); arrange(f, d.arr); sel = null; ui(); } else if (d.f) { st.fps = +d.f; ui(); }
-  else if (d.s) { atEdge = d.s === 'open' || d.s === 'end'; if (atEdge) which = d.s; else st.cur = +d.s; sel = null; ui(); } else if (id === 'plus') { keep(); const n = newFit({L: {...copy(f.L), cap: ''}, arr: f.arr, name: t('fitN', {n: st.fits.length + 1}), lock: f.lock}); mix(n); atEdge = false; st.fits.push(n); st.cur = st.fits.length - 1; sel = null; ui(); }
+  else if (d.s) { goTo(d.s); if (atEdge) enter('title'), goTo(d.s); } else if (id === 'plus') plus(); else if (d.room) enter(d.room); else if (id === 'prev' || id === 'next') { const s = stops(), to = s[s.indexOf(spotNow()) + (id === 'next' ? 1 : -1)]; to === undefined ? plus() : goTo(to); }
   else if (id === 'left' || id === 'right') { keep(); const n = st.cur + (id === 'left' ? -1 : 1); [st.fits[st.cur], st.fits[n]] = [st.fits[n], st.fits[st.cur]]; st.cur = n; ui(); } else if (id === 'del') { keep(); st.fits.splice(st.cur, 1); st.cur = Math.min(st.cur, st.fits.length - 1); sel = null; ui(); } else if (id === 'same') { keep(); st.fits.forEach(q => q.L = {...copy(f.L), cap: q.L.cap || ''}); ui(); }
-  else if (d.m) { keep(); const own = scope === 'one' ? [f] : st.fits; if (scope === 'one') f.m = d.m; else { st.motion = d.m; for (const q of own) delete q.m; } for (const q of own) for (const i of q.items) delete i.m; ui(); play(scope === 'one' ? st.cur : 0); } else if (id === 'play') playing ? stop() : play(); else if (id === 'mk') { if (busy) { busy.stop = true; busy.halt?.(); } else if (st.kind === 'pics') makePics(); else make(); }
-  else if (id === 'undo' || id === 'redo') step(id === 'redo'); else if (id === 'clear') { keep(); f.items = f.items.filter(i => i.id === f.lock); layout(f); ui(); } else if (id === 'shuf') { keep(); mix(f); sel = null; ui(); } else if (id === 'done') finish(); else if (id === 'bye') $('hello').hidden = true;
+  else if (d.m) { keep(); const own = scope === 'one' ? [f] : st.fits; if (scope === 'one') f.m = d.m; else { st.motion = d.m; for (const q of own) delete q.m; } for (const q of own) for (const i of q.items) delete i.m; ui(); play(scope === 'one' ? st.cur : 0); } else if (id === 'play') playing ? stop() : play(undefined, true); else if (id === 'mk') { if (busy) { busy.stop = true; busy.halt?.(); } else if (st.kind === 'pics') makePics(); else make(); }
+  else if (id === 'undo' || id === 'redo') step(id === 'redo'); else if (id === 'clear') { keep(); f.items = f.items.filter(i => i.id === f.lock); layout(f); ui(); } else if (id === 'shuf') { keep(); mix(f); sel = null; ui(); } else if (id === 'done') { if (st.fits.length > 1) { pane = 'video'; ui(); } else finish(); } else if (id === 'bye') $('hello').hidden = true;
 });
 // Text pieces: a tap changes the picked one, and what the next one will look like
 function restyle(d) {
@@ -387,14 +398,14 @@ async function makePost(rule) {
   const fits = clothe(rule); if (!fits) { const m = least(PIECES, {...rule, max: undefined}); $('iWhy').textContent = m ? t('tooCheap', {m: '$' + m}) : t('noFits'); return; }
   await another(fresh()); const names = Object.keys(STYLES), s = STYLES[rule.style] || STYLES[pick(names)];
   Object.assign(st, {ratio: '9:16', format: rule.format || 'show', count: rule.count || 'plain', pace: fits.length > 5 ? 1.2 : 1.6, rule: {...rule, text: undefined}, fits: fits.map((ids, n) => newFit({name: t('fitN', {n: n + 1}), items: ids.map(id => ({id, a: 0})), L: {...LOOK, cap: rule.caps?.[n] || ''}}))});
-  st.fits.forEach(f => layout(f)); applyStyle(st, s); if (rule.text) Object.assign(st.open, {line: '', text: rule.text}); else st.open.line = rule.line; touched = true; pane = 'video'; $('video').scrollTop = 0; $('ideas').close(); faces(); ui(); play(); tell(t('madeIt'));
+  st.fits.forEach(f => layout(f)); applyStyle(st, s); if (rule.text) Object.assign(st.open, {line: '', text: rule.text}); else st.open.line = rule.line; touched = true; pane = 'video'; $('video').scrollTop = 0; $('ideas').close(); room.video = 'style'; faces(); ui(); play(undefined, true); tell(t('madeIt'));
 }
 // The same idea in other clothes. The look stays.
 function again() { const fits = clothe({...st.rule, n: st.fits.length}); if (!fits) return; keep(); st.fits.slice(0, fits.length).forEach((f, n) => { f.items = [...fits[n].map(id => ({id, a: 0})), ...f.items.filter(i => isBit(i.id))]; f.at = {}; layout(f); }); sel = null; ui(); play(); }
 $('ideas').addEventListener('click', ev => {
   const b = ev.target.closest('button'), d = b?.dataset; if (ev.target === $('ideas')) return $('ideas').close(); if (!b) return;
   if (d.idea) { const {text, ...v} = IDEAS[d.idea]; makePost({...v, ...(text && {text: t('i.' + text + '.o', {n: v.n})})}); } else if (d.shelf) ideas(d.shelf); else if (b.id === 'iclose' || b.id === 'iown') { if (b.id === 'iown') { another(fresh()).then(() => { fit().name = t('fitN', {n: 1}); pane = 'clothes'; ui(); }); } $('ideas').close(); }
-  else if (d.open) openPost(d.open); else if (d.twin) openPost(d.twin, true); else if (d.gone) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('sure'); return; } if (d.gone === st.id) { clearTimeout(saver); touched = false; } store.drop('posts', d.gone).then(posts); }
+  else if (d.round) { another(fresh()).then(() => { fit().name = t('fitN', {n: 1}); pane = 'clothes'; mode(d.round); touched = true; tell(t('mode.' + d.round + '.x')); }); $('ideas').close(); } else if (d.open) openPost(d.open); else if (d.twin) openPost(d.twin, true); else if (d.gone) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('sure'); return; } if (d.gone === st.id) { clearTimeout(saver); touched = false; } store.drop('posts', d.gone).then(posts); }
 });
 $('iform').addEventListener('submit', ev => { ev.preventDefault(); const v = $('iask').value.trim(); if (!v) { $('iask').focus(); return; } doneTyping(); makePost(understand(v, PIECES)); });
 
@@ -414,7 +425,7 @@ for (const [n, key] of [['edge', 'on'], ['by', 'by']]) $('x-' + n).addEventListe
 // Any colour from the picker. While it is dragged, one step for Undo
 let picking = false; for (const id of ['inks', 'wtints', 'tints']) { $(id).addEventListener('input', ev => { const d = ev.target.dataset.any, v = ev.target.value; if (!d) return; if (d === 'tint') { if (!picking) keep(); st.tint = v; if (st.letters === 'plain') st.letters = 'box'; atEdge = true; paint(); } else { const c = d === 'wc' ? {c: v} : {tint: v}; Object.assign(brush, c); if (bitSel()) { if (!picking) keep(); redoBit(c, false); } paint(); } picking = true; }); $(id).addEventListener('change', () => { picking = false; ui(); }); }
 let writing = false; $('wt').addEventListener('input', () => { if (!bitSel('text') || !$('wt').value.trim()) return; if (!writing) { redoBit({text: $('wt').value}); writing = true; } else redoBit({text: $('wt').value}, false); save(); select(); paint(); }); $('wt').addEventListener('change', () => { writing = false; }); $('pw').addEventListener('input', () => { brush.w = +$('pw').value; }); $('pw').addEventListener('change', () => { if (bitSel('line')) { redoBit({w: brush.w}); ui(); } });
-for (const e of document.querySelectorAll('.sec')) e.addEventListener('toggle', () => more());
+$('each').addEventListener('toggle', () => more());
 // Typing counts as one step for Undo
 const typed = (e, fn) => { let on = false; e.addEventListener('input', () => { stop(); if (!on) { keep(); on = true; } fn(e.value); save(); paint(); }); e.addEventListener('change', () => { on = false; setTimeout(ui, 250); }); }; // later, or the button that was tapped to leave the field would be replaced under the finger
 typed($('ot'), v => { atEdge = true; st.open.line = ''; st.open.text = v; for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atEdge = true; ui(); });
@@ -533,22 +544,24 @@ $('oback').addEventListener('click', () => $('out').close()); $('out').addEventL
 
 // "There is more below" buttons: gone once the panel is scrolled, or the Save button is in view
 const seen = new Set, dn = $('tosave').firstElementChild;
-function more() { const e = $(pane); $('more').hidden = pane === 'clothes' || seen.has(pane) || e.scrollHeight - e.clientHeight < 40; }
-for (const id of ['look', 'video']) $(id).addEventListener('scroll', () => { if ($(id).scrollTop > 16) { seen.add(id); more(); } }, {passive: true});
+const seat = () => pane + room[pane];
+function more() { const e = $(pane); $('more').hidden = pane === 'clothes' || seen.has(seat()) || e.scrollHeight - e.clientHeight < 40; }
+for (const id of ['look', 'video', 'add']) $(id).addEventListener('scroll', () => { if (pane === id && $(id).scrollTop > 16) { seen.add(seat()); more(); } }, {passive: true});
 $('more').addEventListener('click', ev => { ev.stopPropagation(); const e = $(pane); e.scrollBy({top: e.clientHeight * .8, behavior: calm}); });
 new ResizeObserver(more).observe($('side')); new IntersectionObserver(([e]) => { dn.hidden = e.isIntersecting; }, {root: $('dlg')}).observe($('save'));
 dn.addEventListener('click', () => $('save').scrollIntoView({block: 'center', behavior: calm}));
 
 // Video. The preview and the file use the same scene().
-async function play(from) { // from: the fit to start at, shown with the change into it. Without it, from the very beginning
-  stop(); if (sound) song.wake(); sel = null; const me = playing = performance.now(); $('sel').hidden = $('empty').hidden = true; sums(); await Promise.all([openReady(), ...st.fits.map(ready)]); if (playing !== me) return;
+const big = () => document.body.classList.contains('watch'), narrow = matchMedia('(max-width:699px)');
+async function play(from, whole) { // whole: on a phone, the preview gets the screen. from: the fit to start at, shown with the change into it. Without it, from the very beginning
+  stop(); if (sound) song.wake(); sel = null; const me = playing = performance.now(); if (whole && narrow.matches) { document.body.classList.add('watch'); board(); } $('sel').hidden = $('empty').hidden = true; sums(); await Promise.all([openReady(), ...st.fits.map(ready)]); if (playing !== me) return;
   const S = asFilm(st), at = momentOf(st, Math.min(from ?? 0, st.fits.length)) + (st.format === 'versus' && from >= st.fits.length ? st.fits.length % 2 : 0), late = from > 0 && at ? Math.max(0, openFor(S) + at * S.pace - Math.min(.6, S.pace * .5)) : from >= 0 ? openFor(S) : 0, began = sound && st.sound && st.kind === 'video' ? await song.sing(sound.buf, st.sound.start, length(S), late).catch(() => 0) : 0; if (playing !== me) { if (!playing) song.hush(); return; }
   const c = $('cv'), g = c.getContext('2d'), ctx = {st: S, shots: new Map, opts: opts()}, t0 = began || performance.now() - late * 1000, z = k, frame = now => {
     if (playing !== me) { for (const o of ctx.shots.values()) o.width = o.height = 0; return; }
     if (z !== k) { ctx.shots.clear(); } g.clearRect(0, 0, c.width, c.height); scene(g, Math.max(0, (now - t0) / 1000) % length(S), c.width / RATIOS[st.ratio][0], ctx); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
-function stop() { if (!playing) return; song.hush(); playing = 0; sums(); paint(); }
+function stop() { if (!playing) return; song.hush(); playing = 0; document.body.classList.remove('watch'); sums(); paint(); }
 
 const FONTS = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).filter(r => r instanceof CSSFontFaceRule).map(r => { const v = n => r.style.getPropertyValue(n); return [v('font-family').replace(/["']/g, ''), new URL(/url\("?([^")]+)/.exec(v('src'))[1], document.baseURI).href, v('unicode-range') || 'U+0-10FFFF', v('font-weight') || 'normal', v('font-style') || 'normal']; });
 // 1. In a worker: the page stays quick

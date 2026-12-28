@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
+import { SELLER_URL, useUrlState } from '@/hooks/use-url-state'
 import { categoryFilters, type Product } from '@/lib/data'
 import type { FxRates } from '@/lib/money'
 import { setRates, useT } from '@/lib/prefs'
@@ -32,9 +33,9 @@ export function SellerView({
   const leave = useGoBack('/sellers')
   const picture = sellerPicture(seller, 200)
   const t = useT()
-  const [category, setCategory] = useState('ALL')
-  const [query, setQuery] = useState('')
-  const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: t.sort.newest, newest: false })
+  const [pickedCategory, setCategory] = useUrlState('category', SELLER_URL)
+  const [query, setQuery] = useUrlState('q', SELLER_URL, '')
+  const { groups: sortGroups, apply } = useSortPrice({ page: SELLER_URL, defaultLabel: t.sort.newest, newest: false })
   const catLabel = (c: string) => categoryLabel(t, c)
 
   useEffect(() => {
@@ -42,11 +43,11 @@ export function SellerView({
   }, [rates])
 
   const categories = useMemo(() => categoryFilters(items), [items])
+  const category = categories.includes(pickedCategory) ? pickedCategory : 'ALL'
   const shown = useMemo(
     () => apply(searchItems(items, query).filter((i) => category === 'ALL' || i.category === category)),
     [items, query, category, apply],
   )
-  const handleSearch = useCallback((value: string) => setQuery(value), [])
 
   const top = categories.slice(1)
     .map((c) => ({ c, n: items.filter((i) => i.category === c).length }))
@@ -66,7 +67,7 @@ export function SellerView({
         <div className="flex flex-wrap items-center md:block md:divide-y md:divide-border">
           <div className="min-w-0 flex-1 md:flex md:items-center">
             <div className="flex-1">
-              <SearchBar onChange={handleSearch} accent="primary" placeholder={t.common.searchPlaceholder} />
+              <SearchBar value={query} onChange={setQuery} accent="primary" placeholder={t.common.searchPlaceholder} />
             </div>
             <SortPriceSelects groups={sortGroups} accent="primary" />
           </div>

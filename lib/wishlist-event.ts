@@ -15,8 +15,8 @@ function subscribe(onChange: () => void) {
 
 const isOn = () => Date.now() < ENDS
 
-/** Id of the event's tile on the Community Hub. */
-export const WISHLIST_TILE_ID = 'wishlist-event'
+/** Anything on a page that shows the event carries this attribute (menu, Community Hub). */
+const EVENT_MARK = '[data-wishlist-event]'
 
 /**
  * Whether the event is running. While the page starts up it goes by the HTML
@@ -25,6 +25,6 @@ export const WISHLIST_TILE_ID = 'wishlist-event'
  */
 export function useWishlistEvent(): boolean {
   return useSyncExternalStore(subscribe, isOn, () =>
-    typeof document === 'undefined' ? isOn() : document.getElementById(WISHLIST_TILE_ID) !== null,
+    typeof document === 'undefined' ? isOn() : document.querySelector(EVENT_MARK) !== null,
   )
 }

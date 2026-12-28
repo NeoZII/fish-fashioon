@@ -50,7 +50,7 @@ export function PageLink({ href, onClick, children, ...rest }: Props) {
 }
 
 /** Thin bar at the top of the screen while the next page is on its way (appears after a moment, see globals.css). */
-function Pending() {
+export function Pending() {
   const { pending } = useLinkStatus()
   // In <body>: inside a moving card, "fixed" would mean the top of that card.
   return pending ? createPortal(<span className="page-pending" aria-hidden />, document.body) : null

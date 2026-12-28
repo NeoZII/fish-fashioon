@@ -11,6 +11,8 @@ import { setRates } from '@/lib/prefs'
 const ATTEMPT_TIMEOUT_MS = 15000
 /** Waits between attempts when the endpoint is slow or temporarily empty. */
 const RETRY_DELAYS_MS = [1500, 4000, 8000]
+/** After those: keep trying, so a page opened without a connection fills itself in. */
+const RETRY_LATER_MS = 20000
 
 /** Keys written by older versions of the site (up to ~1.5 MB each). */
 const LEGACY_CACHE_KEYS = ['fishfashion:catalogue:v1', 'fishfashion:catalogue:v2']
@@ -77,13 +79,10 @@ export function useGlobalItems() {
         }
       } catch (err) {
         if (!active) return
-        const delay = RETRY_DELAYS_MS[attempt]
-        if (delay === undefined) {
-          console.warn('Catalogue failed to load after retries:', err)
-          setLoading(false) // grids fall back to their normal empty state
-          return
-        }
-        retryTimer = setTimeout(() => load(attempt + 1), delay)
+        if (attempt === RETRY_DELAYS_MS.length) console.warn('Catalogue failed to load after retries:', err)
+        // `loading` stays on: products already in the HTML stay on screen, and
+        // nobody reads "nothing here yet" because their connection dropped.
+        retryTimer = setTimeout(() => load(attempt + 1), RETRY_DELAYS_MS[attempt] ?? RETRY_LATER_MS)
       } finally {
         clearTimeout(timeout)
       }

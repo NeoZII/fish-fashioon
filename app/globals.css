@@ -3,6 +3,8 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+/* Laptops with little height: the menu tightens so it still fits. */
+@custom-variant short (@media (min-width: 768px) and (max-height: 800px));
 
 @theme inline {
   --font-sans: var(--font-geist), system-ui, sans-serif;
@@ -171,40 +173,144 @@ html:lang(pl) .font-sans {
   animation: p3-grain 0.6s steps(2) infinite;
 }
 
-/* Floating decorative shapes on the menu — GPU-composited transform loop
-   (replaces per-shape JS/requestAnimationFrame animation). Duration is set
-   per-shape via the --float-dur custom property. */
-@keyframes p3-float {
+/* Soft colour behind the menu on phones. */
+.menu-glow {
+  background:
+    radial-gradient(circle at 90% 28%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 46%),
+    radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--secondary) 18%, transparent), transparent 42%);
+}
+
+/* Curtain between sections (components/transition-curtain.tsx) */
+.curtain-cover .curtain-panel {
+  transform-origin: 0 50%;
+  animation: curtain-in 220ms cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+.curtain-open .curtain-panel {
+  transform-origin: 100% 50%;
+  animation: curtain-out 290ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.curtain-cover .curtain-name {
+  animation: curtain-name 180ms 130ms backwards;
+}
+.curtain-open .curtain-name {
+  animation: curtain-name 120ms reverse both;
+}
+@keyframes curtain-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes curtain-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes curtain-name {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Offer banner on the menu: the site's cyan in every season, so it belongs to
+   the menu. The offer page itself keeps its seasonal colours. */
+.menu-offer {
+  color: var(--primary-foreground);
+  background: linear-gradient(100deg, var(--primary), oklch(0.88 0.09 212) 50%, var(--primary));
+}
+.menu-offer::after {
+  content: '';
+  position: absolute;
+  /* one stripe wider than the banner, so the pattern can slide without a gap */
+  inset: auto 0 0 -23px;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #0a0a0c 0 8px, #fff 8px 16px);
+  pointer-events: none;
+}
+.menu-offer-dust {
+  inset: -28px 0 0 -28px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9) 1.2px, transparent 1.7px) 0 0 / 28px 28px;
+}
+.menu-offer-shine {
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.85) 50%, transparent 78%);
+  transform: translateX(-120%);
+}
+/* Every 4.5 s: light sweeps across, the amount bumps, the popper goes off.
+   Only transform and opacity move, so phones don't repaint the page. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-offer::after {
+    animation: offer-edge 1.6s linear infinite;
+  }
+  .menu-offer-dust {
+    animation: offer-dust 5s linear infinite;
+  }
+  .menu-offer-shine {
+    animation: offer-shine 4.5s ease-in-out infinite;
+  }
+  .menu-offer-amount {
+    animation: offer-amount 4.5s ease-in-out infinite;
+  }
+  .menu-offer-pop {
+    animation: offer-pop 4.5s ease-in-out infinite;
+  }
+  .menu-offer-twinkle {
+    animation: offer-twinkle 2.25s ease-in-out infinite;
+  }
+}
+@keyframes offer-edge {
+  to {
+    transform: translateX(22.627px);
+  }
+}
+@keyframes offer-dust {
+  to {
+    transform: translate(28px, 28px);
+  }
+}
+@keyframes offer-shine {
   0%,
+  45% {
+    transform: translateX(-120%);
+  }
+  75%,
   100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-30px) rotate(45deg);
+    transform: translateX(400%);
   }
 }
-
-.p3-float {
-  animation: p3-float var(--float-dur, 10s) ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Pulsing glow behind the highlighted menu item (was an infinite JS loop). */
-@keyframes p3-menu-glow {
+@keyframes offer-amount {
   0%,
+  54%,
+  72%,
   100% {
-    opacity: 0.5;
-    transform: scale(0.96);
+    transform: none;
   }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
+  62% {
+    transform: scale(1.14) rotate(-3deg);
   }
 }
-
-.p3-menu-glow {
-  animation: p3-menu-glow 2s ease-in-out infinite;
-  will-change: opacity, transform;
+@keyframes offer-pop {
+  0%,
+  64%,
+  92%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: scale(1.35) rotate(-18deg);
+  }
+  77% {
+    transform: scale(1.2) rotate(14deg);
+  }
+  84% {
+    transform: scale(1.1) rotate(-8deg);
+  }
+}
+@keyframes offer-twinkle {
+  50% {
+    transform: scale(0.65) rotate(45deg);
+    opacity: 0.55;
+  }
 }
 
 /* Promo modal — subtle glow on the header banner */
@@ -240,9 +346,7 @@ html:lang(pl) .font-sans {
 @media (prefers-reduced-motion: reduce) {
   .promo-glow,
   .promo-pulse,
-  .p3-stripes::before,
-  .p3-float,
-  .p3-menu-glow {
+  .p3-stripes::before {
     animation: none;
   }
 }

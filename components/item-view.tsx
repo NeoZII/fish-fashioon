@@ -15,6 +15,7 @@ import { localeFor, type FxRates, type LocaleLang } from '@/lib/money'
 import { setRates, usePrefs, usePriceFormatter, useT } from '@/lib/prefs'
 import { PageLink } from '@/components/page-link'
 import { ProductImage } from '@/components/product-image'
+import { SectionLink } from '@/components/section-link'
 import { ShareButton } from '@/components/share-button'
 import { isLandingPage } from '@/components/landing-tracker'
 import { FavouriteButton } from '@/components/favourite-button'
@@ -198,9 +199,9 @@ export function ItemView({
             <p className="mt-6 max-w-md font-mono text-[11px] leading-relaxed tracking-wide text-muted-foreground">
               {t.item.note}
               {currency === 'EUR' ? ` ${t.item.eurNote}` : ''}{' '}
-              <Link href="/how-to-buy" className="underline underline-offset-4 hover:text-foreground">
+              <SectionLink view="manifesto" className="underline underline-offset-4 hover:text-foreground">
                 {t.item.howToBuy}
-              </Link>
+              </SectionLink>
             </p>
           </motion.div>
         </div>

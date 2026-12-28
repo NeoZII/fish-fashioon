@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUpRight, Bell, Gift, ImageIcon, Sparkles, Vote } from '
 import { ViewShell } from '@/components/view-shell'
 import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
-import { useWishlistEvent, WISHLIST_TILE_ID } from '@/lib/wishlist-event'
+import { useWishlistEvent } from '@/lib/wishlist-event'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
@@ -32,7 +32,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
       <div className="mb-16 grid max-w-4xl gap-4 sm:grid-cols-2">
         {wishlistOn && (
           <motion.a
-            id={WISHLIST_TILE_ID}
+            data-wishlist-event=""
             href={DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -63,7 +63,7 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           <Vote className="pointer-events-none absolute -right-4 -top-4 size-24 opacity-15" aria-hidden />
           <span className="pr-16 font-display text-2xl italic leading-tight tracking-wide md:text-3xl">{c.icTile}</span>
           <span className="flex items-end justify-between gap-4">
-            <span className="font-mono text-xs leading-relaxed opacity-90">{c.icTileSub}</span>
+            <span className="font-mono text-xs leading-relaxed">{c.icTileSub}</span>
             <ArrowDown className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-y-1" aria-hidden />
           </span>
         </motion.button>
@@ -98,11 +98,11 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           href={IC_INVITE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
+          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary-fill px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
         >
           <span className="flex flex-col gap-1 text-left">
             <span className="font-mono text-sm font-bold uppercase tracking-[0.2em]">{c.join}</span>
-            <span className="font-mono text-[11px] font-medium tracking-[0.08em] opacity-90">{c.joinSub}</span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.08em]">{c.joinSub}</span>
           </span>
           <ArrowUpRight className="size-5 shrink-0" aria-hidden />
         </a>

@@ -81,14 +81,33 @@ export type Messages = {
   tab: Record<SectionId, string>
   menu: {
     newBadge: (n: number) => string
-    /** Sticker next to a brand-new section in the menu. */
-    newTag: string
     ariaNew: (label: string, n: number) => string
     ariaSaved: (label: string, n: number) => string
-    navigate: string
-    confirm: string
     mainMenu: string
     slideshowAria: string
+    /** Small links under the main menu (screen readers). */
+    more: string
+    /** Community Hub block: the line under its name, with and without the event. */
+    hubEvent: string
+    hubVote: string
+    /** Sticker while the event runs, and what it means for screen readers. */
+    live: string
+    eventAria: string
+    savedCount: (n: number) => string
+    savedNone: string
+    /** Small tab that explains the site in three steps: find, buy, ship. */
+    newHere: string
+    newHereLead: string
+    steps: { title: string; body: string }[]
+    shipping: string
+    shippingSub: string
+    whatsNew: string
+    /** Bottom bar on phones. */
+    quickMenu: string
+    barMenu: string
+    barCommunity: string
+    barSaved: string
+    barShipping: string
   }
   common: {
     menu: string
@@ -383,13 +402,32 @@ const en: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} NEW`,
-    newTag: 'NEW',
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
-    navigate: 'NAVIGATE',
-    confirm: 'CONFIRM',
     mainMenu: 'Main menu',
     slideshowAria: 'Open all items',
+    more: 'More links',
+    hubEvent: 'Win your wishlist by Dec 31',
+    hubVote: 'Vote for your grails',
+    live: 'GIFT EVENT LIVE',
+    eventAria: 'Christmas gift event is live',
+    savedCount: (n) => `${n} saved`,
+    savedNone: 'Tap a heart',
+    newHere: 'New here?',
+    newHereLead: 'We find the pieces. You buy them on Kakobuy.',
+    steps: [
+      { title: 'FIND A PIECE', body: 'See this week’s new finds' },
+      { title: 'BUY IT ON KAKOBUY', body: 'Short video, step by step' },
+      { title: 'SHIP IT HOME', body: 'See the cost for your country' },
+    ],
+    shipping: 'SHIPPING',
+    shippingSub: 'Get an estimate',
+    whatsNew: 'What’s new',
+    quickMenu: 'Quick menu',
+    barMenu: 'Menu',
+    barCommunity: 'Community',
+    barSaved: 'Saved',
+    barShipping: 'Shipping',
   },
   common: {
     menu: 'MENU',
@@ -724,13 +762,32 @@ const fr: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${n > 1 ? 'NOUVEAUX' : 'NOUVEAU'}`,
-    newTag: 'NOUVEAU',
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
-    navigate: 'NAVIGUER',
-    confirm: 'VALIDER',
     mainMenu: 'Menu principal',
     slideshowAria: 'Ouvrir le catalogue',
+    more: 'Autres liens',
+    hubEvent: 'Gagne ta wishlist avant le 31 déc.',
+    hubVote: 'Vote pour tes grails',
+    live: 'CADEAUX À GAGNER',
+    eventAria: 'L’événement cadeaux de Noël est en cours',
+    savedCount: (n) => `${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
+    savedNone: 'Touche un cœur',
+    newHere: 'Nouveau ici ?',
+    newHereLead: 'On trouve les pièces. Tu les achètes sur Kakobuy.',
+    steps: [
+      { title: 'TROUVE UNE PIÈCE', body: 'Les nouveautés de la semaine' },
+      { title: 'ACHÈTE SUR KAKOBUY', body: 'Une courte vidéo, étape par étape' },
+      { title: 'FAIS-TOI LIVRER', body: 'Le prix pour ton pays' },
+    ],
+    shipping: 'LIVRAISON',
+    shippingSub: 'Estimer le prix',
+    whatsNew: 'Quoi de neuf',
+    quickMenu: 'Menu rapide',
+    barMenu: 'Menu',
+    barCommunity: 'Communauté',
+    barSaved: 'Favoris',
+    barShipping: 'Livraison',
   },
   common: {
     menu: 'MENU',
@@ -1104,13 +1161,32 @@ const ru: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('ru', n, ruForms('НОВЫЙ', 'НОВЫХ', 'НОВЫХ'))}`,
-    newTag: 'НОВОЕ',
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
-    navigate: 'НАВИГАЦИЯ',
-    confirm: 'ВЫБРАТЬ',
     mainMenu: 'Главное меню',
     slideshowAria: 'Открыть каталог',
+    more: 'Другие ссылки',
+    hubEvent: 'Выиграй вишлист до 31 декабря',
+    hubVote: 'Голосуй за свои грейлы',
+    live: 'РОЗЫГРЫШ ПОДАРКОВ',
+    eventAria: 'Идёт рождественский розыгрыш подарков',
+    savedCount: (n) => `Сохранено: ${n}`,
+    savedNone: 'Нажми на ♥',
+    newHere: 'Впервые здесь?',
+    newHereLead: 'Мы находим вещи. Ты покупаешь их на Kakobuy.',
+    steps: [
+      { title: 'НАЙДИ ВЕЩЬ', body: 'Новинки этой недели' },
+      { title: 'КУПИ НА KAKOBUY', body: 'Короткое видео, шаг за шагом' },
+      { title: 'ОФОРМИ ДОСТАВКУ', body: 'Узнай цену для своей страны' },
+    ],
+    shipping: 'ДОСТАВКА',
+    shippingSub: 'Узнать цену',
+    whatsNew: 'Что нового',
+    quickMenu: 'Быстрое меню',
+    barMenu: 'Меню',
+    barCommunity: 'Сообщество',
+    barSaved: 'Избранное',
+    barShipping: 'Доставка',
   },
   common: {
     menu: 'МЕНЮ',
@@ -1482,13 +1558,32 @@ const pl: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('pl', n, plForms('NOWY', 'NOWE', 'NOWYCH'))}`,
-    newTag: 'NOWE',
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
-    navigate: 'NAWIGACJA',
-    confirm: 'WYBIERZ',
     mainMenu: 'Menu główne',
     slideshowAria: 'Otwórz katalog',
+    more: 'Więcej linków',
+    hubEvent: 'Wygraj wishlistę do 31 grudnia',
+    hubVote: 'Głosuj na swoje graile',
+    live: 'TRWA KONKURS',
+    eventAria: 'Trwa świąteczny konkurs z prezentami',
+    savedCount: (n) => `Zapisane: ${n}`,
+    savedNone: 'Kliknij ♥',
+    newHere: 'Pierwszy raz tutaj?',
+    newHereLead: 'My znajdujemy rzeczy. Ty kupujesz je na Kakobuy.',
+    steps: [
+      { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'Nowości z tego tygodnia' },
+      { title: 'KUP NA KAKOBUY', body: 'Krótki film, krok po kroku' },
+      { title: 'ZAMÓW WYSYŁKĘ', body: 'Sprawdź koszt dla swojego kraju' },
+    ],
+    shipping: 'WYSYŁKA',
+    shippingSub: 'Oblicz koszt',
+    whatsNew: 'Co nowego',
+    quickMenu: 'Szybkie menu',
+    barMenu: 'Menu',
+    barCommunity: 'Społeczność',
+    barSaved: 'Ulubione',
+    barShipping: 'Wysyłka',
   },
   common: {
     menu: 'MENU',

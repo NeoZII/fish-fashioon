@@ -1,10 +1,10 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
+import { QuickBar } from '@/components/quick-bar'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
@@ -43,13 +43,15 @@ export function ViewShell({
   sharePreview?: string
   /**
    * No entrance animation: for pages whose content is already in the server
-   * HTML, so it shows at once instead of staying hidden until the script runs.
+   * HTML, so it shows at once.
    */
   instant?: boolean
   /** Text of the back button (default: MENU). */
   backLabel?: string
 }) {
   const t = useT()
+  // Decided once: dropping `instant` later (the catalogue has landed) must not replay the entrance.
+  const [still] = useState(instant)
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
 
   return (
@@ -70,7 +72,12 @@ export function ViewShell({
           <div className="flex items-center gap-2">
             <PrefsSwitch />
             {/* Favourites are per-browser, so that page has no shortcut or share. */}
-            {!hideFavouritesLink && <FavouritesLink />}
+            {!hideFavouritesLink && (
+              // Phones have it in the bottom bar.
+              <span className="hidden md:block">
+                <FavouritesLink />
+              </span>
+            )}
             {!hideFavouritesLink && (
               <ShareButton
                 url={shareUrl}
@@ -87,28 +94,28 @@ export function ViewShell({
 
       {/* big tilted title */}
       <div className="relative overflow-hidden px-4 pb-2 pt-6 md:px-10 md:pt-16">
-        <motion.h1
-          initial={instant ? false : { opacity: 0, x: -60, skewX: -8 }}
-          animate={{ opacity: 1, x: 0, skewX: -6 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        <h1
+          style={{ transform: 'skewX(-6deg)' }}
           className={cn(
+            !still && 'motion-safe:animate-in motion-safe:slide-in-from-left-12 motion-safe:duration-500 motion-safe:ease-out',
             'font-display text-[15vw] italic leading-[0.8] tracking-tight text-foreground text-balance [overflow-wrap:anywhere] md:text-[9vw]',
             titleClassName,
           )}
         >
           {title}
-        </motion.h1>
+        </h1>
         <div className={`mt-3 h-1 w-32 ${barClass}`} />
       </div>
 
-      <motion.main
-        initial={instant ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-        className="relative z-10 px-4 pb-24 pt-5 md:px-10 md:pt-8"
+      <main
+        className={cn(
+          'relative z-10 px-4 pb-28 pt-5 md:px-10 md:pb-24 md:pt-8',
+          !still && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-400',
+        )}
       >
         {children}
-      </motion.main>
+      </main>
+      <QuickBar />
     </div>
   )
 }

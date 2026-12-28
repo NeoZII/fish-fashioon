@@ -2,7 +2,8 @@
 
 import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { LATEST_URL, useUrlState } from '@/hooks/use-url-state'
 import { categoryFilters, brandFilters, inBrand, recentItems, type Product } from '@/lib/data'
 import { ViewShell } from '@/components/view-shell'
 import { FilterBar } from '@/components/filter-bar'
@@ -26,10 +27,10 @@ export function LatestDrops({
   /** Newest finds from the server, shown until the catalogue lands (see app/[section]/page.tsx). */
   starter?: Product[]
 }) {
-  const [category, setCategory] = useState<string>('ALL')
-  const [brand, setBrand] = useState<string>('ALL')
+  const [pickedCategory, setCategory] = useUrlState('category', LATEST_URL)
+  const [pickedBrand, setBrand] = useUrlState('brand', LATEST_URL)
   const t = useT()
-  const { groups: sortGroups, apply } = useSortPrice({ defaultLabel: t.sort.newest, newest: false })
+  const { groups: sortGroups, apply } = useSortPrice({ page: LATEST_URL, defaultLabel: t.sort.newest, newest: false })
   const catLabel = (c: string) => categoryLabel(t, c)
 
   // First narrow to the last-7-days feed (date-sorted, newest first).
@@ -38,6 +39,9 @@ export function LatestDrops({
   // Brand options derive from the recent feed so the list stays relevant.
   const brands = useMemo(() => brandFilters(recent), [recent])
   const categories = useMemo(() => categoryFilters(recent), [recent])
+  // An old link can name a filter that this week's drops don't have.
+  const category = categories.includes(pickedCategory) ? pickedCategory : 'ALL'
+  const brand = brands.includes(pickedBrand) ? pickedBrand : 'ALL'
 
   // The filters first, then the price range and sort order.
   const latest = useMemo(() => {

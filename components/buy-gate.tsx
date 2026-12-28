@@ -1,11 +1,10 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Play, Sparkles, X } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ProductImage } from '@/components/product-image'
+import { SectionLink } from '@/components/section-link'
 import {
   BUY_GATE_EVENT,
   dueOnReturn,
@@ -106,10 +105,14 @@ export function BuyGate() {
     document.body.style.overflow = 'hidden'
     sheetRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    // The browser's Back leaves the page the sheet was opened on.
+    const onPop = () => setRequest(null)
     window.addEventListener('keydown', onKey)
+    window.addEventListener('popstate', onPop)
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('popstate', onPop)
     }
   }, [open, close])
 
@@ -128,28 +131,19 @@ export function BuyGate() {
 
   return (
     <>
-      <AnimatePresence>
         {request && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[110] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
+          <div
+            className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 fixed inset-0 z-[110] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
             onClick={close}
             role="dialog"
             aria-modal="true"
             aria-labelledby="buy-gate-title"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            <div
               onClick={(e) => e.stopPropagation()}
               ref={sheetRef}
               tabIndex={-1}
-              className="relative max-h-[94dvh] w-full max-w-md overflow-y-auto border border-border bg-card pb-[env(safe-area-inset-bottom)] outline-none"
+              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-10 motion-safe:duration-300 relative max-h-[94dvh] w-full max-w-md overflow-y-auto border border-border bg-card pb-[env(safe-area-inset-bottom)] outline-none"
             >
               <div className="h-1.5 w-full bg-primary" />
               <button
@@ -199,14 +193,14 @@ export function BuyGate() {
                     </a>
                   </div>
 
-                  <Link
-                    href="/how-to-buy"
+                  <SectionLink
+                    view="manifesto"
                     onClick={close}
                     className="mt-4 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.2em] text-muted-foreground hover:text-primary"
                   >
                     <Play className="size-3.5" aria-hidden />
                     {t.gate.howItWorks}
-                  </Link>
+                  </SectionLink>
                 </div>
               ) : (
                 <div className="px-5 pb-5 pt-6 sm:px-7">
@@ -250,17 +244,16 @@ export function BuyGate() {
                   </div>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Reminder: floats over the page so nothing jumps. Item pages keep their BUY bar visible. */}
       {reminder && !request && (
         <aside
           aria-labelledby="signup-reminder-title"
           className={`fixed inset-x-3 z-[75] border-2 border-primary bg-card p-3 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300 sm:left-auto sm:right-6 sm:w-[380px] ${
-            onItemPage ? 'bottom-24 md:bottom-6' : 'bottom-3 sm:bottom-6'
+            onItemPage ? 'bottom-24 md:bottom-6' : 'bottom-[72px] md:bottom-6'
           }`}
         >
           <h2

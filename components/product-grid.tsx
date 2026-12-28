@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
 import { PageLink } from '@/components/page-link'
+import { Portal } from '@/components/portal'
 import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
@@ -255,31 +256,33 @@ export function ProductGrid({
         ))}
       </div>
 
-      <ReportModal
-        t={t}
-        product={reportTarget}
-        onClose={() => setReportTarget(null)}
-        onReported={handleReported}
-      />
+      <Portal>
+        <ReportModal
+          t={t}
+          product={reportTarget}
+          onClose={() => setReportTarget(null)}
+          onReported={handleReported}
+        />
 
-      <AnimatePresence>
-        {showToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4"
-            role="status"
-            aria-live="polite"
-          >
-            <div className="flex items-center gap-2 skew-x-[-6deg] bg-foreground px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-background shadow-lg">
-              <Check className="size-4 shrink-0" />
-              {t.grid.reported}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {showToast && (
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-x-0 bottom-20 z-[60] md:bottom-6 flex justify-center px-4"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="flex items-center gap-2 skew-x-[-6deg] bg-foreground px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-background shadow-lg">
+                <Check className="size-4 shrink-0" />
+                {t.grid.reported}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Portal>
 
       {hasMore && (
         <div className="mt-10 flex flex-col items-center gap-3">
@@ -356,11 +359,13 @@ function ProductCard({
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       style={{ perspective: 1000 }}
     >
+      {/* Flat on purpose: with 3D layers inside the card (preserve-3d,
+          translateZ), Chrome misses taps on BUY further down the page. */}
       <motion.div
         ref={ref}
         onPointerMove={handleMove}
         onPointerLeave={resetTilt}
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        style={{ rotateX, rotateY }}
         className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card"
       >
         <div className="relative aspect-[4/5] overflow-hidden">
@@ -405,7 +410,7 @@ function ProductCard({
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-3" style={{ transform: 'translateZ(24px)' }}>
+        <div className="flex flex-1 flex-col gap-1 p-3">
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
             {product.label || product.brand}
           </span>
@@ -468,6 +473,21 @@ function ReportModal({
       setSubmitting(false)
     }
   }, [product])
+
+  const open = product !== null
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+    // onClose is a new function on every render of the grid.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   const handleSubmit = async () => {
     if (!product || !reason || submitting) return

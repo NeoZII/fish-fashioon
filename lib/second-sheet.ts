@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache'
-import { cleanLink, KAKOBUY_AFFCODE } from './clean-catalogue'
+import { cleanLink, cleanPrice, KAKOBUY_AFFCODE } from './clean-catalogue'
 import type { Product } from './data'
 import { parsePriceNumbers } from './money'
 
@@ -8,12 +8,15 @@ import { parsePriceNumbers } from './money'
  * catalogue, used instead of the normal ones during set hours of the day.
  *
  * Tab "Settings": Switch (ON/OFF), Start and End (Brussels time).
- * Tab "Items": Normal link, Store link, Store price (¥), one row per item.
+ * Tabs "Clothes Spreadsheet" and "Items with sellers": copies of the normal
+ * sheet, where the owner replaces an item's link and price. Two hidden columns
+ * keep the normal link and price, which tell what was replaced and which item
+ * the row belongs to.
  *
  * Only the buy link and the price change. The item keeps its key, so its page
  * address, favourites and Trending taps are the same in both. Link and price
- * always change together: a row with only one of them is skipped, so the price
- * shown is always the price of the listing that BUY opens.
+ * always change together: a row where only one was replaced is skipped, so the
+ * price shown is always the price of the listing that BUY opens.
  *
  * Off unless SECOND_SHEET_ID is set in Vercel (the sheet's id or address; the
  * sheet must be viewable by anyone with the link). The id is not in the code
@@ -21,13 +24,13 @@ import { parsePriceNumbers } from './money'
  * the normal links.
  */
 const SETTINGS_GID = '1133403726'
-const ITEMS_GID = '459877085'
+const ITEM_GIDS = ['1222738012', '700003']
 const TIME_ZONE = 'Europe/Brussels'
 const REVALIDATE = 300
 /** After a failed read, wait this long before trying again. */
 const RETRY_AFTER_MS = 5 * 60 * 1000
 
-type Row = { title: string; link: string; storeLink: string; cny: number }
+type Row = { title: string; link: string; storeLink: string; storePrice: string }
 type SecondSheet = { on: boolean; start: number; end: number; rows: Row[] }
 
 /** Minimal CSV reader: quoted cells, doubled quotes, line breaks inside cells. */
@@ -89,24 +92,30 @@ function parseSettings(csv: string): Omit<SecondSheet, 'rows'> {
 function parseItems(csv: string): Row[] {
   const [header = [], ...body] = parseCsv(csv)
   const column = (name: string) => {
-    const i = header.findIndex((h) => h.trim().toLowerCase().startsWith(name))
+    const i = header.findIndex((h) => h.trim().toLowerCase() === name)
     if (i < 0) throw new Error(`Second sheet has no "${name}" column`)
     return i
   }
-  const title = column('item')
-  const link = column('normal link')
-  const storeLink = column('store link')
-  const storePrice = column('store price')
+  const title = column('title')
+  const link = column('link')
+  const price = column('price')
+  const normalLink = column('normal link')
+  const normalPrice = column('normal price')
   return body.flatMap((r) => {
-    if (!r[storeLink] || !r[storePrice]) return []
     const row = {
       title: normalTitle(r[title] ?? ''),
-      link: cleanLink(r[link]),
-      storeLink: storeLinkFrom(r[storeLink]),
-      cny: parsePriceNumbers(`¥${r[storePrice].replace(/[^\d.,]/g, '')}`).cny,
+      link: cleanLink(r[normalLink]),
+      storeLink: storeLinkFrom(r[link]),
+      storePrice: cleanPrice(r[price]),
     }
-    return row.link && row.storeLink && row.cny ? [{ ...row, cny: row.cny }] : []
+    const replaced = cleanLink(r[link]) !== row.link && row.storePrice !== cleanPrice(r[normalPrice])
+    return row.link && row.storeLink && replaced && numbers(row.storePrice).usd ? [row] : []
   })
+}
+
+/** Reads "￥168 ≈ $ 25.05" like the normal sheet, and a bare "168" as yuan. */
+function numbers(price: string) {
+  return parsePriceNumbers(/[¥￥$€]/.test(price) ? price : `¥${price.replace(/[^\d.,]/g, '')}`)
 }
 
 const normalTitle = (title: string) => title.replace(/\s+/g, ' ').trim().toLowerCase()
@@ -125,8 +134,8 @@ async function fetchTab(id: string, gid: string): Promise<string> {
 
 const cachedSecondSheet = unstable_cache(
   async (id: string): Promise<SecondSheet> => {
-    const [settings, items] = await Promise.all([fetchTab(id, SETTINGS_GID), fetchTab(id, ITEMS_GID)])
-    return { ...parseSettings(settings), rows: parseItems(items) }
+    const [settings, ...items] = await Promise.all([SETTINGS_GID, ...ITEM_GIDS].map((gid) => fetchTab(id, gid)))
+    return { ...parseSettings(settings), rows: items.flatMap(parseItems) }
   },
   ['second-sheet-v1'],
   { revalidate: REVALIDATE },
@@ -157,8 +166,14 @@ function isOpen({ on, start, end }: SecondSheet, now: Date): boolean {
   return start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end
 }
 
-/** Yuan price in the sheet's own format, with the dollar rate the item's normal price uses. */
-function storePriceText(cny: number, normalPrice: string): string {
+/**
+ * The store price in the sheet's own format. Dollars are worked out from the
+ * yuan, at the rate the item's normal price uses, so a dollar amount left over
+ * from the normal price is never shown.
+ */
+function storePriceText(storePrice: string, normalPrice: string): string {
+  const { cny } = numbers(storePrice)
+  if (!cny) return storePrice
   const normal = parsePriceNumbers(normalPrice)
   const usd = normal.usd && normal.cny ? (cny * normal.usd) / normal.cny : null
   return usd ? `￥${cny} ≈ $ ${usd.toFixed(2)}` : `￥${cny}`
@@ -177,7 +192,7 @@ function withStoreLinks(items: Product[], rows: Row[]): Product[] {
     const row =
       matches.find((r) => r.title === normalTitle(item.title)) ??
       (matches.length === 1 && uses.get(item.link) === 1 ? matches[0] : undefined)
-    return row ? { ...item, link: row.storeLink, price: storePriceText(row.cny, item.price) } : item
+    return row ? { ...item, link: row.storeLink, price: storePriceText(row.storePrice, item.price) } : item
   })
 }
 

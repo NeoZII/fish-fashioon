@@ -2,6 +2,14 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Computers always get the animations; phones follow their "reduce motion"
+   setting. Why: see lib/motion.ts, which has the same rule for scripts. */
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference), (pointer: fine), (pointer: none) {
+    @slot;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 /* Laptops with little height: the menu tightens so it still fits. */
 @custom-variant short (@media (min-width: 768px) and (max-height: 800px));
@@ -238,7 +246,7 @@ html:lang(pl) .font-sans {
 }
 /* Every 4.5 s: light sweeps across, the amount bumps, the popper goes off.
    Only transform and opacity move, so phones don't repaint the page. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference), (pointer: fine), (pointer: none) {
   .menu-offer::after {
     animation: offer-edge 1.6s linear infinite;
   }
@@ -343,7 +351,7 @@ html:lang(pl) .font-sans {
   animation: promo-pulse 2s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
   .promo-glow,
   .promo-pulse,
   .p3-stripes::before {
@@ -375,7 +383,7 @@ html:lang(pl) .font-sans {
   background-size: 28px 28px, 19px 19px;
   background-position: 0 0, 9px 11px;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference), (pointer: fine), (pointer: none) {
   .ny-glitter {
     animation: xmas-snowfall 6s linear infinite;
   }
@@ -398,7 +406,7 @@ html:lang(pl) .font-sans {
   background-size: 28px 28px, 19px 19px;
   background-position: 0 0, 9px 11px;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference), (pointer: fine), (pointer: none) {
   .xmas-snow {
     animation: xmas-snowfall 6s linear infinite;
   }

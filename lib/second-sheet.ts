@@ -8,10 +8,9 @@ import { parsePriceNumbers } from './money'
  * catalogue, used instead of the normal ones during set hours of the day.
  *
  * Tab "Settings": Switch (ON/OFF), Start and End (Brussels time).
- * Tabs "Clothes Spreadsheet" and "Items with sellers": copies of the normal
- * sheet, where the owner replaces an item's link and price. Two hidden columns
- * keep the normal link and price, which tell what was replaced and which item
- * the row belongs to.
+ * Tab "Clothes Spreadsheet": a copy of the normal sheet, where the owner
+ * replaces an item's link and price. Two hidden columns keep the normal link
+ * and price, which tell what was replaced and which item the row belongs to.
  *
  * Only the buy link and the price change. The item keeps its key, so its page
  * address, favourites and Trending taps are the same in both. Link and price
@@ -24,7 +23,7 @@ import { parsePriceNumbers } from './money'
  * the normal links.
  */
 const SETTINGS_GID = '1133403726'
-const ITEM_GIDS = ['1222738012', '700003']
+const ITEMS_GID = '1222738012'
 const TIME_ZONE = 'Europe/Brussels'
 const REVALIDATE = 300
 /** After a failed read, wait this long before trying again. */
@@ -134,8 +133,8 @@ async function fetchTab(id: string, gid: string): Promise<string> {
 
 const cachedSecondSheet = unstable_cache(
   async (id: string): Promise<SecondSheet> => {
-    const [settings, ...items] = await Promise.all([SETTINGS_GID, ...ITEM_GIDS].map((gid) => fetchTab(id, gid)))
-    return { ...parseSettings(settings), rows: items.flatMap(parseItems) }
+    const [settings, items] = await Promise.all([fetchTab(id, SETTINGS_GID), fetchTab(id, ITEMS_GID)])
+    return { ...parseSettings(settings), rows: parseItems(items) }
   },
   ['second-sheet-v1'],
   { revalidate: REVALIDATE },

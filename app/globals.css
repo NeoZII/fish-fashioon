@@ -124,37 +124,70 @@ html:lang(pl) .font-sans {
   }
 }
 
-/* Diagonal moving stripe background.
-   Driven by a GPU-composited transform on an oversized pseudo-element instead
-   of animating `background-position` (which repaints the whole viewport every
-   frame). Translating along the +45° axis slides the stripes along their own
-   direction, so the loop is perfectly seamless. */
-@keyframes p3-stripes-move {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(400px, 400px, 0);
-  }
-}
-
+/* Diagonal stripe background, the size of the screen. It never stretches with
+   the page: on All Items that made a layer 50+ screens tall, redrawn 60 times a
+   second, and computers struggled to scroll. */
 .p3-stripes {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
-}
-
-.p3-stripes::before {
-  content: '';
-  position: absolute;
-  inset: -420px;
-  background-image: repeating-linear-gradient(
+  background-image: var(--stripes);
+  --stripes: repeating-linear-gradient(
     -45deg,
     transparent 0px,
     transparent 38px,
     color-mix(in oklch, var(--primary) 8%, transparent) 38px,
     color-mix(in oklch, var(--primary) 8%, transparent) 40px
   );
+}
+
+/* Moving stripes, on the menu only: anything that moves all the time keeps the
+   graphics card busy all the time. A transform on an oversized layer, so nothing
+   is repainted; along the +45° axis the loop is seamless. */
+@keyframes p3-stripes-move {
+  to {
+    transform: translate3d(400px, 400px, 0);
+  }
+}
+.p3-stripes-moving {
+  background-image: none;
+}
+.p3-stripes-moving::before {
+  content: '';
+  position: absolute;
+  inset: -420px;
+  background-image: var(--stripes);
   animation: p3-stripes-move 12s linear infinite;
   will-change: transform;
+}
+
+/* Product cards (components/product-grid.tsx). The browser skips the ones off
+   screen, so a long list scrolls like a short one. */
+.product-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2400px;
+  /* Room for cards that lean past the edge: a skippable block cuts off what sticks out. */
+  margin: -12px;
+  padding: 12px;
+}
+.product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+  transition: transform 200ms ease-out;
+}
+@media (min-width: 1024px) {
+  .product-card {
+    contain-intrinsic-size: auto 480px;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.product-card-in {
+  animation: card-in 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes p3-grain {
@@ -269,6 +302,9 @@ html:lang(pl) .font-sans {
   .menu-offer-twinkle {
     animation: offer-twinkle 2.25s ease-in-out infinite;
   }
+  .menu-ping {
+    animation: menu-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
 }
 @keyframes offer-edge {
   to {
@@ -324,6 +360,22 @@ html:lang(pl) .font-sans {
     opacity: 0.55;
   }
 }
+/* Blinking dots: "LIVE" and unread news. */
+@keyframes menu-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+/* In another window or app: nothing on the menu keeps the computer busy
+   (data-away is set in components/p3-menu.tsx). */
+html[data-away] .p3-stripes-moving::before,
+html[data-away] .menu-offer::after,
+html[data-away] .menu-offer *,
+html[data-away] .menu-ping {
+  animation-play-state: paused;
+}
 
 /* Promo modal — subtle glow on the header banner */
 @keyframes promo-glow {
@@ -358,7 +410,8 @@ html:lang(pl) .font-sans {
 @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
   .promo-glow,
   .promo-pulse,
-  .p3-stripes::before {
+  .p3-stripes-moving::before,
+  .product-card-in {
     animation: none;
   }
 }

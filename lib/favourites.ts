@@ -95,6 +95,21 @@ export function clearFavourites() {
   write([])
 }
 
+let keySet: { list: Entry[]; keys: Set<string> } | null = null
+
+/** Is this one item saved? For cards: hundreds of them share one lookup, and only the changed one redraws. */
+export function useIsFavourite(key: string): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const list = read()
+      if (keySet?.list !== list) keySet = { list, keys: new Set(list.map((e) => e.k)) }
+      return keySet.keys.has(key)
+    },
+    () => false,
+  )
+}
+
 /** Live list of favourites (newest first) + helpers; empty during server render. */
 export function useFavourites() {
   const list = useSyncExternalStore(subscribe, read, () => EMPTY)

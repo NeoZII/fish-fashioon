@@ -6,6 +6,7 @@ import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { pickMenuPhotos, type Product } from '@/lib/data'
 import { thumbUrl } from '@/lib/image'
 import { itemPath } from '@/lib/item-key'
+import { prefersCalm } from '@/lib/motion'
 import { usePriceFormatter } from '@/lib/prefs'
 
 const ADVANCE_MS = 3800
@@ -33,7 +34,7 @@ export function MenuPhoto({
   const next = shown.length > 1 ? shown[(index + 1) % shown.length] : undefined
 
   useEffect(() => {
-    if (isDesktop || !next || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (isDesktop || !next || prefersCalm()) return
     let current = true
     const id = window.setInterval(() => {
       if (document.hidden) return

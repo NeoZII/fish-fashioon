@@ -18,6 +18,7 @@ import type { BrandInfo } from '@/components/views/the-archive'
 import { lazyView } from '@/lib/lazy-view'
 import { OpenPageContext } from '@/components/page-link'
 import { itemPath, keyFromSlug } from '@/lib/item-key'
+import { prefersCalm } from '@/lib/motion'
 import { useT } from '@/lib/prefs'
 import { sellerItems, type SellerSummary } from '@/lib/sellers'
 import { similarItems } from '@/lib/similar'
@@ -229,7 +230,7 @@ export function Experience({
     // Mid-animation (e.g. rapid Back presses): the running transition ends on the newest target.
     if (lock.current) return
     lock.current = true
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = prefersCalm()
     if (!still) setCurtain('cover')
     const covered = sleep(still ? 0 : CURTAIN_MS.cover)
     let shown: ViewId

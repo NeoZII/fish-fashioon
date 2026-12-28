@@ -1,9 +1,13 @@
 'use client'
 
 import { MotionConfig } from 'framer-motion'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
+import { prefersCalm } from '@/lib/motion'
 
-/** Visitors whose device asks for less motion get fades only, no movement. */
+/** Phones that ask for less motion get fades only, no movement (see lib/motion.ts). */
 export function MotionSettings({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>
+  // Read before the first animation mounts: framer-motion looks at it only then.
+  // It changes no HTML, so the server and the browser may differ.
+  const [calm] = useState(() => typeof window !== 'undefined' && prefersCalm())
+  return <MotionConfig reducedMotion={calm ? 'always' : 'never'}>{children}</MotionConfig>
 }

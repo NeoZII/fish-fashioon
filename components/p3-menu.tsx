@@ -74,6 +74,20 @@ export function P3Menu({
     return () => window.removeEventListener('keydown', onKey)
   }, [active, onNavigate])
 
+  // Working in another window: the menu's endless animations wait (see data-away in globals.css).
+  useEffect(() => {
+    const root = document.documentElement
+    const away = () => root.setAttribute('data-away', '')
+    const here = () => root.removeAttribute('data-away')
+    window.addEventListener('blur', away)
+    window.addEventListener('focus', here)
+    return () => {
+      window.removeEventListener('blur', away)
+      window.removeEventListener('focus', here)
+      here()
+    }
+  }, [])
+
   const hubText = eventOn ? t.menu.hubEvent : t.menu.hubVote
 
   return (
@@ -83,7 +97,7 @@ export function P3Menu({
     >
       {/* soft glow (phones) and moving stripes */}
       <div className="menu-glow pointer-events-none absolute inset-0 md:hidden" />
-      <div className="p3-stripes pointer-events-none absolute inset-0 opacity-70" />
+      <div className="p3-stripes p3-stripes-moving pointer-events-none opacity-70" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-[5px] bg-primary md:w-[6px]" />
 
       {isDesktop && <ProductSlideshow items={items} onOpenArchive={() => onNavigate('archive')} />}
@@ -213,7 +227,7 @@ export function P3Menu({
             {eventOn && (
               <span className="flex items-center gap-1.5 whitespace-nowrap bg-destructive px-2 py-1 font-mono text-[11px] font-bold leading-none tracking-wide text-white">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
+                  <span className="absolute inline-flex size-full rounded-full bg-white opacity-75 menu-ping" />
                   <span className="relative inline-flex size-2 rounded-full bg-white" />
                 </span>
                 {t.menu.live}
@@ -266,7 +280,7 @@ export function P3Menu({
 function UnseenDot({ className }: { className: string }) {
   return (
     <span className={`absolute flex size-2.5 ${className}`} aria-hidden>
-      <span className="absolute inline-flex size-full rounded-full bg-primary opacity-75 motion-safe:animate-ping" />
+      <span className="absolute inline-flex size-full rounded-full bg-primary opacity-75 menu-ping" />
       <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
     </span>
   )

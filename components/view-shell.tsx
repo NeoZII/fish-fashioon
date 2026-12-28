@@ -58,7 +58,7 @@ export function ViewShell({
 
   return (
     <div className="relative min-h-dvh w-full overflow-hidden">
-      <div className="p3-stripes pointer-events-none absolute inset-0 opacity-40" />
+      <div className="p3-stripes pointer-events-none opacity-40" />
 
       {/* sticky header + optional toolbar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/95">

@@ -46,6 +46,8 @@ export function ProductSlideshow({
   useEffect(() => {
     if (!isDesktop || slides.length <= 1) return
     const id = window.setInterval(() => {
+      // In another window or tab: don't change photos nobody watches.
+      if (document.hidden || document.documentElement.hasAttribute('data-away')) return
       setIndex((prev) => (prev + 1) % slides.length)
     }, ADVANCE_MS)
     return () => window.clearInterval(id)

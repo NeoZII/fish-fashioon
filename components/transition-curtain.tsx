@@ -2,7 +2,7 @@
 export type CurtainPhase = 'cover' | 'open'
 
 /** How long each phase takes, the last panel included (see .curtain-* in app/globals.css). */
-export const CURTAIN_MS: Record<CurtainPhase, number> = { cover: 310, open: 380 }
+export const CURTAIN_MS: Record<CurtainPhase, number> = { cover: 420, open: 480 }
 
 const PANELS = [
   { color: 'var(--background)' },
@@ -23,7 +23,7 @@ export function TransitionCurtain({ phase }: { phase: CurtainPhase | null }) {
           style={{
             background: color,
             clipPath: clip,
-            animationDelay: `${(phase === 'cover' ? i : PANELS.length - 1 - i) * 30}ms`,
+            animationDelay: `${(phase === 'cover' ? i : PANELS.length - 1 - i) * 40}ms`,
           }}
         />
       ))}

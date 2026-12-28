@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Product, ViewId } from '@/lib/data'
 import { VIEW_PATHS, viewFromPath } from '@/lib/sections'
 import { useGlobalItems } from '@/hooks/use-global-items'
@@ -17,6 +17,7 @@ import { OPEN_SECTION_EVENT } from '@/components/section-link'
 import type { BrandInfo } from '@/components/views/the-archive'
 import { lazyView } from '@/lib/lazy-view'
 import { OpenPageContext } from '@/components/page-link'
+import { setCurtainCovers } from '@/lib/curtain-cover'
 import { itemPath, keyFromSlug } from '@/lib/item-key'
 import { prefersCalm } from '@/lib/motion'
 import { useT } from '@/lib/prefs'
@@ -93,6 +94,18 @@ const loadSection = async (view: ViewId) => {
 }
 
 const sleep = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms))
+
+/** Until what was just rendered is on screen and the browser is done with it, at most 400 ms. */
+const settled = () =>
+  Promise.race([
+    new Promise<void>((done) =>
+      requestAnimationFrame(() =>
+        // Safari has no requestIdleCallback.
+        window.requestIdleCallback ? window.requestIdleCallback(() => done()) : window.setTimeout(done, 50),
+      ),
+    ),
+    sleep(400),
+  ])
 
 /** Fetches the other sections once the page is up and idle; not on a data-saving connection. */
 function warmUp(): () => void {
@@ -231,11 +244,14 @@ export function Experience({
     if (lock.current) return
     lock.current = true
     const still = prefersCalm()
-    if (!still) setCurtain('cover')
-    const covered = sleep(still ? 0 : CURTAIN_MS.cover)
     let shown: ViewId
+    let covered: Promise<void> | null = null
     do {
       shown = targetRef.current
+      if (!covered) {
+        if (!still) setCurtain('cover')
+        covered = sleep(still ? 0 : CURTAIN_MS.cover)
+      }
       try {
         await loadSection(shown)
       } catch {
@@ -246,12 +262,18 @@ export function Experience({
       await covered
       if (shown !== targetRef.current) continue
       // Swap the view while the screen is fully covered, then open the curtain on it.
+      setCurtainCovers(!still)
       setView(shown)
       setPage(pageAfter.current)
       window.scrollTo({ top: 0, behavior: 'instant' })
       if (still) continue
+      // Drawing a full section takes a moment: open only once it is there, or the curtain stutters.
+      await settled()
+      setCurtainCovers(false)
+      if (shown !== targetRef.current) continue
       setCurtain('open')
       await sleep(CURTAIN_MS.open)
+      covered = null // pressed Back meanwhile: close the curtain again first
     } while (shown !== targetRef.current)
     setCurtain(null)
     lock.current = false
@@ -369,6 +391,97 @@ export function Experience({
     [closeGuide, navigate],
   )
 
+  // Kept between renders, so a curtain step doesn't redraw the whole section (that made it stutter).
+  const content = useMemo(
+    () => (
+      <>
+        {page?.kind === 'item' && (
+          <ItemView.View
+            key={page.path}
+            item={page.item}
+            similar={page.similar}
+            shareUrl={`${SITE_URL}${itemPath(page.item)}`}
+            onBack={closePage}
+          />
+        )}
+        {page?.kind === 'seller' && (
+          <SellerView.View key={page.path} seller={page.seller} items={page.items} onBack={closePage} />
+        )}
+        <div key={view} hidden={Boolean(page)}>
+          {view === 'menu' && (
+            <P3Menu
+              onNavigate={navigate}
+              items={globalItems}
+              photos={initialView === 'menu' ? starter : undefined}
+              onWhatsNew={openGuide}
+              whatsNewUnseen={guideUnseen}
+            />
+          )}
+          {view === 'drops' && (
+            <LatestDrops.View
+              items={globalItems}
+              loading={loading}
+              onBack={back}
+              starter={initialView === 'drops' ? starter : undefined}
+            />
+          )}
+          {view === 'trending' && (
+            <Trending.View
+              items={globalItems}
+              loading={loading}
+              onBack={back}
+              starter={initialView === 'trending' ? starter : undefined}
+            />
+          )}
+          {view === 'archive' && (
+            <TheArchive.View
+              items={globalItems}
+              loading={loading}
+              onBack={back}
+              initialBrand={initialBrand}
+              starter={initialView === 'archive' ? starter : undefined}
+              starterInfo={starterInfo}
+              onBrandChange={setArchiveBrand}
+            />
+          )}
+          {view === 'sellers' && (
+            <Sellers.View
+              items={globalItems}
+              loading={loading}
+              onBack={back}
+              onSearchAll={searchAll}
+              starter={starterSellers}
+            />
+          )}
+          {view === 'manifesto' && <Manifesto.View onBack={back} />}
+          {view === 'socials' && <Socials.View onBack={back} />}
+          {view === 'countdown' && <Countdown.View onBack={back} />}
+          {view === 'community' && <CommunityHub.View onBack={back} />}
+          {view === 'favourites' && (
+            <Favourites.View items={globalItems} loading={loading} onBack={back} onNavigate={navigate} />
+          )}
+        </div>
+      </>
+    ),
+    [
+      page,
+      closePage,
+      view,
+      navigate,
+      globalItems,
+      loading,
+      initialView,
+      starter,
+      starterInfo,
+      starterSellers,
+      initialBrand,
+      openGuide,
+      guideUnseen,
+      back,
+      searchAll,
+    ],
+  )
+
   return (
     <NavContext.Provider value={navigate}>
     <OpenPageContext.Provider value={openPage}>
@@ -376,72 +489,7 @@ export function Experience({
       <PromoModal view={view} />
       {guideUsed && <WhatsNew open={guideOpen} initialTab={guideTab} onClose={closeGuide} onOpen={openFromGuide} />}
       <TransitionCurtain phase={curtain} />
-      {page?.kind === 'item' && (
-        <ItemView.View
-          key={page.path}
-          item={page.item}
-          similar={page.similar}
-          shareUrl={`${SITE_URL}${itemPath(page.item)}`}
-          onBack={closePage}
-        />
-      )}
-      {page?.kind === 'seller' && (
-        <SellerView.View key={page.path} seller={page.seller} items={page.items} onBack={closePage} />
-      )}
-      <div key={view} hidden={Boolean(page)}>
-        {view === 'menu' && (
-          <P3Menu
-            onNavigate={navigate}
-            items={globalItems}
-            photos={initialView === 'menu' ? starter : undefined}
-            onWhatsNew={openGuide}
-            whatsNewUnseen={guideUnseen}
-          />
-        )}
-        {view === 'drops' && (
-          <LatestDrops.View
-            items={globalItems}
-            loading={loading}
-            onBack={back}
-            starter={initialView === 'drops' ? starter : undefined}
-          />
-        )}
-        {view === 'trending' && (
-          <Trending.View
-            items={globalItems}
-            loading={loading}
-            onBack={back}
-            starter={initialView === 'trending' ? starter : undefined}
-          />
-        )}
-        {view === 'archive' && (
-          <TheArchive.View
-            items={globalItems}
-            loading={loading}
-            onBack={back}
-            initialBrand={initialBrand}
-            starter={initialView === 'archive' ? starter : undefined}
-            starterInfo={starterInfo}
-            onBrandChange={setArchiveBrand}
-          />
-        )}
-        {view === 'sellers' && (
-          <Sellers.View
-            items={globalItems}
-            loading={loading}
-            onBack={back}
-            onSearchAll={searchAll}
-            starter={starterSellers}
-          />
-        )}
-        {view === 'manifesto' && <Manifesto.View onBack={back} />}
-        {view === 'socials' && <Socials.View onBack={back} />}
-        {view === 'countdown' && <Countdown.View onBack={back} />}
-        {view === 'community' && <CommunityHub.View onBack={back} />}
-        {view === 'favourites' && (
-          <Favourites.View items={globalItems} loading={loading} onBack={back} onNavigate={navigate} />
-        )}
-      </div>
+      {content}
     </div>
     </OpenPageContext.Provider>
     </NavContext.Provider>

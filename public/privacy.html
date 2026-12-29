@@ -167,7 +167,7 @@
             <td>When you post, vote or report</td>
             <td>
               Abuse prevention: limits how many reviews, votes and reports can come from one network, so fake accounts can't flood or manipulate reviews.
-              It is kept for up to 31 days in a rate-limit log, and alongside your vote or report for as long as that vote or report exists. It cannot be
+              It is kept for up to 31 days in a rate-limit log, together with your anonymous ID and, for reviews, the item ID, and alongside your vote or report for as long as that vote or report exists. It cannot be
               turned back into your IP address and is never shown to anyone.
             </td>
           </tr>
@@ -180,7 +180,7 @@
 
       <h2>Network requests the extension makes</h2>
       <ul>
-        <li><strong>Supabase Auth</strong> (<code>/auth/v1</code>): creates or refreshes your anonymous session, only when you post, vote, report or delete.</li>
+        <li><strong>Supabase Auth</strong> (<code>/auth/v1</code>): creates or refreshes your anonymous session, when you post, vote, report or delete. If you already have an anonymous ID, opening the toolbar popup can also renew the session.</li>
         <li><strong>Supabase Database API</strong> (<code>/rest/v1</code>): reads reviews and statistics for the product you open (anonymous request), and writes your reviews, votes and reports.</li>
         <li><strong>Supabase Storage</strong> (<code>/storage/v1</code>): uploads and deletes your QC photos, and loads public QC photos.</li>
         <li><strong>Marketplace image servers</strong> (alicdn.com, geilicdn.com and similar): the toolbar popup may show product thumbnails from these servers, which receive a normal image request with no referrer.</li>
@@ -189,14 +189,17 @@
 
       <h2>3. Data stored only on your device</h2>
       <p>
-        These stay in your browser's extension storage and are never sent anywhere: your on/off setting for the panel, whether the panel is minimized,
-        the list of products you recently viewed (shown in the popup), the list of reviews you posted, the reviews you voted helpful, and your anonymous
-        ID's tokens. Uninstalling the extension deletes all of it.
+        These stay in your browser's extension storage and are not sent to us: your on/off setting for the panel, whether the panel is minimized,
+        and the list of products you recently viewed (shown in the popup). The extension also keeps a local copy of the list of reviews you posted and
+        the reviews you voted helpful; the reviews and votes themselves are sent to our database when you make them, as described in section 2. Your
+        anonymous ID's tokens are stored on your device too, and are sent only to Supabase, our hosting provider, to renew your anonymous session and to
+        prove that a post, vote, report or deletion is yours. Uninstalling the extension deletes everything stored on your device, but not the reviews,
+        votes and reports you already sent.
       </p>
 
       <h2>4. What we do NOT collect</h2>
       <ul>
-        <li>Your browsing history. The extension runs only on kakobuy.com and does nothing on other websites.</li>
+        <li>Your browsing history, apart from the item IDs of Kakobuy products you open, as described in section 2. The extension runs only on kakobuy.com and does nothing on other websites.</li>
         <li>Your Kakobuy account, password, cookies, orders, warehouse contents, addresses or payment information.</li>
         <li>Your name, email address, phone number or precise location.</li>
         <li>Analytics, tracking pixels, advertising identifiers or fingerprinting.</li>
@@ -204,7 +207,7 @@
       <p>The extension does not run remote code. All of its code ships inside the extension package.</p>
       <p>
         The extension shows links to the FashionSea website and Discord server. They open only when you click them; the extension adds no
-        tracking or affiliate parameters to them and does not change any links on Kakobuy pages. Those sites have their own privacy policies.
+        tracking or affiliate parameters to them and does not change any links on Kakobuy pages. This policy does not cover those sites.
       </p>
 
       <h2>5. Sharing</h2>

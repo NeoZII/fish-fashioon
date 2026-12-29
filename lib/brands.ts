@@ -423,6 +423,19 @@ export function brandFromTitle(title: string): string {
   return match ? (ALIAS_TO_BRAND.get(match[1]) ?? '') : ''
 }
 
+const BIG_BRAND_RE = new RegExp(
+  `(?<![a-z0-9])(${BRANDS.flat()
+    .map(fold)
+    .sort((a, b) => b.length - a.length)
+    .map(escape)
+    .join('|')})(?![a-z0-9])`,
+)
+
+/** Whether a title names any brand of the BRANDS list anywhere, short nicknames ("RO") included. */
+export function namesBigBrand(title: string): boolean {
+  return BIG_BRAND_RE.test(fold(title))
+}
+
 /** Work out the brand and style of one sheet row. */
 /**
  * Column F groups shown as a brand chip, not a style: every item in them is

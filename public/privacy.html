@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — Kakobuy QC Community</title>
+    <meta name="description" content="Privacy policy for the Kakobuy QC Community browser extension." />
+    <style>
+      :root {
+        --accent: #ff5000;
+        --text: #333;
+        --muted: #606266;
+        --line: #dcdfe6;
+        --bg-2: #f8f8f8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.65 "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        color: var(--text);
+        background: #fff;
+      }
+      header {
+        background: var(--accent);
+        color: #fff;
+        padding: 28px 20px;
+      }
+      header .wrap,
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+      }
+      header p {
+        margin: 0;
+        opacity: 0.9;
+      }
+      main {
+        padding: 28px 20px 60px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 32px 0 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      h2:first-of-type {
+        border-top: 0;
+        padding-top: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 14.5px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+      }
+      th {
+        background: var(--bg-2);
+      }
+      .summary {
+        background: #fff7f2;
+        border: 1px solid #ffd3bf;
+        border-radius: 6px;
+        padding: 14px 16px;
+      }
+      .summary ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Privacy Policy</h1>
+        <p>Kakobuy QC Community browser extension · Effective 11 December 2026 · Updated 29 December 2026</p>
+      </div>
+    </header>
+    <main>
+      <div class="summary">
+        <strong>Short version</strong>
+        <ul>
+          <li>No account, no email, no name. The extension creates a random anonymous ID only when you post, vote or report.</li>
+          <li>It only works on Kakobuy product pages and only sends the marketplace item ID of the product you open, so it can load reviews for it.</li>
+          <li>Reviews and QC photos you post are <strong>public</strong>. You can delete them at any time.</li>
+          <li>Apart from that item ID, we do not collect your browsing history. We never collect your Kakobuy login, cookies, orders, addresses or payment details. No ads, no analytics, no selling data.</li>
+        </ul>
+      </div>
+
+      <h2>1. Who we are</h2>
+      <p>
+        Kakobuy QC Community ("the extension", "we") is an independent community tool published by Fashion Sea. It is not affiliated with,
+        endorsed by or operated by Kakobuy or any marketplace. Contact: through the
+        <a href="https://www.fashionsea.online" rel="noopener">Fashion Sea website</a>.
+      </p>
+
+      <h2>2. What data is processed and why</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>When</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Marketplace item ID</strong> (e.g. "weidian 7696331142")</td>
+            <td>When you open a Kakobuy product page</td>
+            <td>
+              To load that item's reviews, QC photos and statistics. These requests are anonymous: they are not linked to your anonymous ID.
+              The ID is read from the page address and nothing else on the page is read for this.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Anonymous user ID</strong> (random UUID) and its access tokens</td>
+            <td>Created the first time you post a review, vote "helpful" or report a review</td>
+            <td>
+              To own your reviews (so only you can delete them), to apply one-review-per-item and anti-spam rate limits, and to count votes once.
+              It contains no personal information, is not linked to your Kakobuy account, and is never shown to other users.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Reviews you submit</strong>: star rating, fit verdict, size bought, shipping days, optional height and weight, batch/seller notes, review text</td>
+            <td>Only when you press "Post review"</td>
+            <td>Shown publicly to all extension users on that item.</td>
+          </tr>
+          <tr>
+            <td><strong>QC photos you upload or paste</strong></td>
+            <td>Only when you add them to a review</td>
+            <td>
+              Shown publicly with your review. Photos are resized and re-encoded on your device before upload, which also removes embedded metadata such as EXIF/GPS.
+              Please do not upload photos that show personal details such as shipping labels.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Product title and product image URL</strong> of the page you review</td>
+            <td>Only when you post a review</td>
+            <td>To label the item in the "Recently reviewed" list.</td>
+          </tr>
+          <tr>
+            <td><strong>Reports</strong> (reason only)</td>
+            <td>When you report a review</td>
+            <td>Moderation: a review is hidden automatically after reports from 5 different networks.</td>
+          </tr>
+          <tr>
+            <td><strong>Hashed network identifier</strong>: a salted, one-way SHA-256 hash of your IP address. The IP itself is never stored.</td>
+            <td>When you post, vote or report</td>
+            <td>
+              Abuse prevention: limits how many reviews, votes and reports can come from one network, so fake accounts can't flood or manipulate reviews.
+              It is kept for up to 31 days in a rate-limit log, and alongside your vote or report for as long as that vote or report exists. It cannot be
+              turned back into your IP address and is never shown to anyone.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Like any website, our hosting provider sees your IP address on each request. It uses it for security, for example limiting how many anonymous IDs
+        can be created per hour. We store IPs only as the salted hash described above, never in raw form and never with your reviews.
+      </p>
+
+      <h2>Network requests the extension makes</h2>
+      <ul>
+        <li><strong>Supabase Auth</strong> (<code>/auth/v1</code>): creates or refreshes your anonymous session, only when you post, vote, report or delete.</li>
+        <li><strong>Supabase Database API</strong> (<code>/rest/v1</code>): reads reviews and statistics for the product you open (anonymous request), and writes your reviews, votes and reports.</li>
+        <li><strong>Supabase Storage</strong> (<code>/storage/v1</code>): uploads and deletes your QC photos, and loads public QC photos.</li>
+        <li><strong>Marketplace image servers</strong> (alicdn.com, geilicdn.com and similar): the toolbar popup may show product thumbnails from these servers, which receive a normal image request with no referrer.</li>
+      </ul>
+      <p>Nothing else is contacted. Links to FashionSea, Discord or the marketplace are opened only when you click them.</p>
+
+      <h2>3. Data stored only on your device</h2>
+      <p>
+        These stay in your browser's extension storage and are never sent anywhere: your on/off setting for the panel, whether the panel is minimized,
+        the list of products you recently viewed (shown in the popup), the list of reviews you posted, the reviews you voted helpful, and your anonymous
+        ID's tokens. Uninstalling the extension deletes all of it.
+      </p>
+
+      <h2>4. What we do NOT collect</h2>
+      <ul>
+        <li>Your browsing history. The extension runs only on kakobuy.com and does nothing on other websites.</li>
+        <li>Your Kakobuy account, password, cookies, orders, warehouse contents, addresses or payment information.</li>
+        <li>Your name, email address, phone number or precise location.</li>
+        <li>Analytics, tracking pixels, advertising identifiers or fingerprinting.</li>
+      </ul>
+      <p>The extension does not run remote code. All of its code ships inside the extension package.</p>
+      <p>
+        The extension shows links to the FashionSea website and Discord server. They open only when you click them; the extension adds no
+        tracking or affiliate parameters to them and does not change any links on Kakobuy pages. Those sites have their own privacy policies.
+      </p>
+
+      <h2>5. Sharing</h2>
+      <p>
+        We do not sell, rent or share personal data, and we do not use it for advertising or credit decisions. Data is stored with our hosting provider
+        <a href="https://supabase.com/privacy" rel="noopener">Supabase</a> (database and file storage, hosted in the EU, Ireland), which processes it on our behalf.
+        Reviews and QC photos are public by design and can be seen by anyone using the extension.
+      </p>
+
+      <h2>6. Retention and deletion</h2>
+      <ul>
+        <li>Your reviews and photos are kept until you delete them. Press "Delete" on your review in the panel; the review and its photos are removed permanently.</li>
+        <li>Reviews hidden after reports may be removed by moderation.</li>
+        <li>If you clear the extension's data or uninstall it, you lose the ability to delete your past reviews yourself. Contact us and we will remove them.</li>
+      </ul>
+
+      <h2>7. Your rights</h2>
+      <p>
+        If you are in the EU/EEA or UK you have the right to access, correct, delete or object to processing of your data, and to complain to your data
+        protection authority. Because we hold no name or email, tell us which review(s) are yours, for example the item and the date posted, and we will act
+        on your request. The legal basis is our legitimate interest in running a community review service (art. 6(1)(f) GDPR) and, for content you choose to
+        publish, your request to publish it.
+      </p>
+
+      <h2>8. Children</h2>
+      <p>The extension is not directed at children under 16, and we do not knowingly process their data.</p>
+
+      <h2>9. Changes</h2>
+      <p>If this policy changes, we will update the date at the top. Material changes will also be announced in the extension's store listing.</p>
+
+      <p class="muted">This policy applies to the Chrome, Edge, Brave, Opera and Firefox versions of the extension.</p>
+    </main>
+  </body>
+</html>

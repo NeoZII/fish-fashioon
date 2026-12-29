@@ -159,7 +159,9 @@ function Line({ line }: { line: BuyLine }) {
   return (
     <li className="flex items-center gap-4 border-b border-border py-4">
       <Link href={itemPath(row)} className="shrink-0" aria-hidden tabIndex={-1}>
-        <ProductImage src={row.image} alt="" className="h-20 w-16 bg-card object-cover" />
+        {/* The cut-out from the fit itself: always there, also when the shop's own photo is not. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/fit-builder/t/${line.id}.webp`} alt="" loading="lazy" className="h-20 w-16 bg-white object-contain p-1" />
       </Link>
       <div className="min-w-0 flex-1">
         <Link href={itemPath(row)} className="line-clamp-2 font-mono text-sm leading-snug text-foreground hover:text-primary">

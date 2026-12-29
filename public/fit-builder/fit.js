@@ -26,7 +26,7 @@ export const CAP = 118; // room for two lines of text above the clothes
 export function frame(ratio, L) {
   const [W, H] = RATIOS[ratio], tall = ratio === '9:16', u = 1000 / 1080;
   const top = (tall ? COVERED.top * u : 45) + (L.cap ? CAP : 0), end = tall ? H - COVERED.bottom * u - 14 : H - 34, side = tall ? 88 : 45, edge = tall ? COVERED.right * u + 6 : 60;
-  const title = L.name || L.total, under = L.mark || L.total, foot = (title ? 62 : 0) + (under ? 52 : 0) + (title || under ? 14 : 0);
+  const title = L.name || L.total, under = L.mark || L.total, foot = (title ? tall ? 74 : 62 : 0) + (under ? 52 : 0) + (title || under ? 14 : 0);
   const s = Math.min((W - 2 * side) / 800, (end - top - foot) / 1000);
   return {W, H, s, top, ox: (W - 800 * s) / 2, oy: top + (end - top - foot - 1000 * s) / 2, edge, end, base: end - (under ? 66 : 14)};
 }

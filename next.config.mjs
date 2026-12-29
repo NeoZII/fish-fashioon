@@ -49,6 +49,7 @@ const nextConfig = {
   // Files read from disk by the share-preview routes.
   outputFileTracingIncludes: {
     '/fit/**': ['./assets/fonts/**', './public/fit-builder/index.html', './public/fit-builder/pieces.json', './public/fit-builder/p/**'],
+    '/api/fit-prices': ['./public/fit-builder/pieces.json'],
     '/item/**': ['./assets/fonts/**'],
     '/list/**': ['./assets/fonts/**'],
     '/week/**': ['./assets/fonts/**'],

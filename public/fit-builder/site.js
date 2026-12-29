@@ -8,6 +8,6 @@ export const SITE = {
   link: 'https://v0-fashionsea.vercel.app',
   discord: 'https://discord.gg/q2EJG25Ebc',
   members: '11.8k',
-  // The day the prices in pieces.json were copied from the catalogue.
+  // The day the prices in pieces.json were copied from the catalogue. Used only when today's prices can't be loaded.
   prices: '2026-12-24',
 };

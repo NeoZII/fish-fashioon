@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
 import { unpackAll } from '@/public/fit-builder/fit.js'
+import type { FitPiece } from '@/lib/fit-match'
+import { fitPieces, fitShop, priceOf } from '@/lib/fit-shop'
 import { linkUrl } from '@/lib/site'
 
 /**
@@ -10,7 +12,6 @@ import { linkUrl } from '@/lib/site'
  * The code itself holds the whole fit, so nothing is stored anywhere. Reading
  * the code and placing the clothes is done by the builder's own fit.js.
  */
-type Piece = { id: string; s: string; t: string; p: number; r: number }
 type Item = { id: string; x: number; y: number; w: number; a: number; z: number; f?: boolean }
 export type SharedFit = {
   name: string
@@ -26,30 +27,32 @@ const BUILDER = join(process.cwd(), 'public/fit-builder')
 const FONTS = join(process.cwd(), 'assets/fonts')
 const SEA = '#06323e'
 
-let catalogue: Promise<Record<string, Piece>> | undefined
-const pieces = () =>
-  (catalogue ??= readFile(join(BUILDER, 'pieces.json'), 'utf8').then((s) =>
-    Object.fromEntries((JSON.parse(s) as Piece[]).map((p) => [p.id, p])),
-  ))
+let byId: Promise<Record<string, FitPiece>> | undefined
+const pieces = () => (byId ??= fitPieces().then((all) => Object.fromEntries(all.map((p) => [p.id, p]))))
 
 /** Names are typed by visitors: no web addresses in a card that carries our name. */
 const cleanName = (name: string) => (/\w\.\w{2,}|:\/\/|@/.test(name) ? '' : name.trim())
 
-export async function readFit(code: string): Promise<SharedFit | null> {
+/** Every fit in a link, with today's prices. Pieces that are gone don't count. */
+export async function readFits(code: string): Promise<SharedFit[]> {
   const P = await pieces()
   const all = unpackAll(code, P) as { fits: { name: string; items: Item[]; L: Record<string, string> }[] } | null
-  if (!all) return null
-  const { name, items, L } = all.fits[0]
-  return {
+  if (!all) return []
+  // Without the catalogue the preview still works, with the prices the builder came with.
+  const rows = await fitShop().then((shop) => shop.rows).catch(() => null)
+  const price = (id: string) => (rows ? (priceOf(rows.get(id)) ?? 0) : P[id].p)
+  return all.fits.map(({ name, items, L }) => ({
     name: cleanName(name),
     count: items.length,
     fits: all.fits.length,
-    price: items.reduce((sum, i) => sum + P[i.id].p, 0),
+    price: items.reduce((sum, i) => sum + price(i.id), 0),
     items,
     ground: L.bg === 'none' ? '#ffffff' : L.c,
     shadow: L.sh !== 'none',
-  }
+  }))
 }
+
+export const readFit = async (code: string): Promise<SharedFit | null> => (await readFits(code))[0] ?? null
 
 /** Title and line of text for a fit. */
 export function fitText(fit: SharedFit) {
@@ -135,12 +138,11 @@ async function board(fit: SharedFit, w: number, h: number) {
       }
     }),
   )
-  const png = await sharp({ create: { width: W, height: H, channels: 4, background: fit.ground } })
-    .composite(inside.filter((l) => l !== null))
-    .png()
-    .toBuffer()
-  return `data:image/png;base64,${png.toString('base64')}`
+  return sharp({ create: { width: W, height: H, channels: 4, background: fit.ground } }).composite(inside.filter((l) => l !== null))
 }
+
+/** Only the clothes, for the "Buy this fit" page. */
+export const fitPicture = async (fit: SharedFit) => (await board(fit, 440, 550)).flatten().jpeg({ quality: 86, mozjpeg: true }).toBuffer()
 
 /** The preview card, 1200 x 630: a white panel on deep teal, like the builder itself. */
 export async function fitCard(fit: SharedFit, title: string, line: string, button: string) {
@@ -148,7 +150,7 @@ export async function fitCard(fit: SharedFit, title: string, line: string, butto
     readFile(join(FONTS, 'hanken-grotesk-latin-500-normal.woff')),
     readFile(join(FONTS, 'hanken-grotesk-latin-600-normal.woff')),
     readFile(join(FONTS, 'hanken-grotesk-latin-ext-600-normal.woff')),
-    board(fit, 540, 566),
+    board(fit, 540, 566).then(async (b) => `data:image/png;base64,${(await b.png().toBuffer()).toString('base64')}`),
   ])
   const render = async (heading: string) => {
     const res = new ImageResponse(

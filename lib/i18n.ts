@@ -265,6 +265,19 @@ export type Messages = {
     copyAria: (code: string) => string
   }
   /** A favourites list someone shared (/list/…). */
+  /** "Buy this fit": every piece of a fit from the Fit Builder. */
+  buyFit: {
+    title: string
+    titleMany: (n: number) => string
+    fitN: (n: number) => string
+    unnamed: string
+    pieces: (n: number) => string
+    noShipping: string
+    gone: (n: number) => string
+    unavailable: string
+    instead: string
+    change: string
+  }
   shared: {
     title: string
     lead: (n: number) => string
@@ -564,6 +577,18 @@ const en: Messages = {
     tapToCopy: 'TAP TO COPY',
     copied: 'COPIED!',
     copyAria: (code) => `Copy the code ${code}`,
+  },
+  buyFit: {
+    title: 'BUY THIS FIT',
+    titleMany: (n) => `BUY THESE ${n} FITS`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'The full fit',
+    pieces: (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
+    noShipping: 'Shipping is not included.',
+    gone: (n) => (n === 1 ? '1 piece is unavailable and not counted.' : `${n} pieces are unavailable and not counted.`),
+    unavailable: 'Not available right now',
+    instead: 'Similar pieces',
+    change: 'CHANGE THIS FIT',
   },
   shared: {
     title: 'SHARED LIST',
@@ -881,6 +906,18 @@ const fr: Messages = {
     tapToCopy: 'TOUCHE POUR COPIER',
     copied: 'COPIÉ !',
     copyAria: (code) => `Copier le code ${code}`,
+  },
+  buyFit: {
+    title: 'ACHÈTE CE FIT',
+    titleMany: (n) => `ACHÈTE CES ${n} FITS`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'Le fit complet',
+    pieces: (n) => `${n} ${n < 2 ? 'pièce' : 'pièces'}`,
+    noShipping: 'Livraison non comprise.',
+    gone: (n) => (n === 1 ? '1 pièce est indisponible et n’est pas comptée.' : `${n} pièces sont indisponibles et ne sont pas comptées.`),
+    unavailable: 'Indisponible pour le moment',
+    instead: 'Pièces similaires',
+    change: 'MODIFIER CE FIT',
   },
   shared: {
     title: 'LISTE PARTAGÉE',
@@ -1232,6 +1269,18 @@ const ru: Messages = {
     copied: 'СКОПИРОВАНО!',
     copyAria: (code) => `Скопировать код ${code}`,
   },
+  buyFit: {
+    title: 'КУПИТЬ ЭТОТ ОБРАЗ',
+    titleMany: (n) => `КУПИТЬ ОБРАЗЫ (${n})`,
+    fitN: (n) => `Образ ${n}`,
+    unnamed: 'Весь образ',
+    pieces: (n) => `Вещей: ${n}`,
+    noShipping: 'Доставка не включена.',
+    gone: (n) => `Нет в наличии и не посчитано: ${n}.`,
+    unavailable: 'Сейчас нет в наличии',
+    instead: 'Похожие вещи',
+    change: 'ИЗМЕНИТЬ ОБРАЗ',
+  },
   shared: {
     title: 'ОБЩИЙ СПИСОК',
     lead: (n) => `С тобой поделились: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))}.`,
@@ -1581,6 +1630,18 @@ const pl: Messages = {
     tapToCopy: 'DOTKNIJ, ABY SKOPIOWAĆ',
     copied: 'SKOPIOWANO!',
     copyAria: (code) => `Skopiuj kod ${code}`,
+  },
+  buyFit: {
+    title: 'KUP TEN FIT',
+    titleMany: (n) => `KUP TE FITY (${n})`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'Cały fit',
+    pieces: (n) => `Liczba rzeczy: ${n}`,
+    noShipping: 'Wysyłka nie jest wliczona.',
+    gone: (n) => `Niedostępne i niewliczone: ${n}.`,
+    unavailable: 'Teraz niedostępne',
+    instead: 'Podobne rzeczy',
+    change: 'ZMIEŃ TEN FIT',
   },
   shared: {
     title: 'UDOSTĘPNIONA LISTA',

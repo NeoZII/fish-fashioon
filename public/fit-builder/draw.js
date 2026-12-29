@@ -109,10 +109,11 @@ export function draw(g, fit, ratio, k, {pieces, image, photo, move, text = 1, ba
   // Under the clothes: name and price, then the badge and the number of pieces
   if (part === 'clothes') { g.restore(); return; }
   if (L.cap) g.fillStyle = ink, caption(g, L.cap, W, frame(ratio, L).top, ink, k, type);
-  const {base, end, edge: m} = frame(ratio, L), low = end - 22; g.fillStyle = ink; let room = W - 2 * m; const t = typeof sums(fit) === 'string' ? sums(fit) : money(sums(fit));
-  if (L.total) { g.font = '600 46px ' + FONT; g.textAlign = 'right'; g.fillText(t, W - m, base); room -= g.measureText(t).width + 30; }
-  if (L.name) { const n = fit.name || say('untitled'); let z = 46; g.textAlign = 'left'; g.font = `600 ${z}px ` + FONT; while (g.measureText(n).width > room && z > 20) g.font = `600 ${--z}px ` + FONT; g.fillText(n, m, base); }
-  if (L.total) { g.globalAlpha = text * .66; g.font = '500 25px ' + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.filter(i => !isBit(i.id)).length}), W - m, low + 9); }
+  const {base, end, edge: m} = frame(ratio, L), low = end - 22, tall = ratio === '9:16', big = tall ? 56 : 46; g.fillStyle = ink; let room = W - 2 * m; const t = typeof sums(fit) === 'string' ? sums(fit) : money(sums(fit));
+  if (L.total) { g.font = `600 ${big}px ` + FONT; g.textAlign = 'right'; g.fillText(t, W - m, base); room -= g.measureText(t).width + 30; }
+  // A long name first gets smaller, then loses its last words: tiny letters can't be read on a phone.
+  if (L.name) { let n = fit.name || say('untitled'), z = big; const min = tall ? 42 : 34, fits = () => { g.font = `600 ${z}px ` + FONT; return g.measureText(n).width <= room; }; g.textAlign = 'left'; while (!fits() && z > min) z--; while (!fits() && n.includes(' ')) n = n.slice(0, n.lastIndexOf(' ')); while (!fits() && z > 20) z--; g.fillText(n, m, base); }
+  if (L.total) { g.globalAlpha = text * .66; g.font = `500 ${tall ? 30 : 25}px ` + FONT; g.textAlign = 'right'; g.fillText(say('pieces', {n: fit.items.filter(i => !isBit(i.id) && !pieces[i.id]?.gone).length}), W - m, low + 9); }
   if (fit.vs) versus(g, fit, L, W, H, sums, k);
   g.restore(); if (stamp) mark(g, fit, ratio, k, {photo, back});
 }
@@ -122,7 +123,7 @@ function versus(g, fit, L, W, H, sums, k) {
   const {spots, fits, from} = fit.vs, {tall, mid, c} = L.split, pill = (x, y, t, z, a, ink, on) => { g.font = `650 ${z}px ` + FONT; const w = Math.max(z * 1.9, g.measureText(t).width + z * 1.1); g.fillStyle = ink; g.beginPath(); g.roundRect(a === 'left' ? x : x - w / 2, y - z * .95, w, z * 1.9, z); g.fill(); g.fillStyle = on; g.textAlign = 'center'; g.fillText(t, a === 'left' ? x + w / 2 : x, y + z * .35); };
   fits.forEach((f, q) => {
     const S = spots[q], ink = inkOn(q && c ? {...L, bg: 'solid', c} : L), on = ink === INK ? '#ffffff' : INK, v = sums(f), t = typeof v === 'string' ? v : v ? money(v) : '';
-    if (tall) { pill(70, S.y - 60, String(from + q + 1), 54, 'left', ink, on); if (t) { g.fillStyle = ink; g.textAlign = 'left'; g.font = '600 38px ' + FONT; g.fillText(t, 70, S.y + 52); } }
+    if (tall) { pill(70, S.y - 60, String(from + q + 1), 54, 'left', ink, on); if (t) { g.fillStyle = ink; g.textAlign = 'left'; g.font = '600 48px ' + FONT; g.fillText(t, 66, S.y + 58); } }
     else { pill(S.x, 74, String(from + q + 1), 40, 'mid', ink, on); if (t) { g.fillStyle = ink; g.textAlign = 'center'; g.font = '600 40px ' + FONT; g.fillText(t, S.x, H - 74); } }
   });
   const x = W / 2, y = tall ? mid : H / 2; g.shadowColor = 'rgba(12,26,31,.35)'; g.shadowBlur = 22 * k; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 56, 0, 7); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = INK; g.textAlign = 'center'; g.font = '700 46px ' + FONT; g.fillText('VS', x, y + 16);

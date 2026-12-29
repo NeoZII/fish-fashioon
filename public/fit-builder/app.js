@@ -16,15 +16,19 @@ import {FORMATS, film as asFilm, momentOf} from './film.js';
 import {IDEAS, dress, least, swap, understand} from './ideas.js';
 import * as store from './store.js';
 import * as song from './sound.js';
-import {write} from './caption.js';
+import {write, broken} from './caption.js';
 import {SIZE, rateFor, codecFor, encode} from './render.js';
 const $ = i => document.getElementById(i);
 const WORDS = {tee: 't-shirt tshirt shirt', shirt: 'tee t-shirt tshirt', jeans: 'denim trousers pants', denim: 'jeans', pants: 'trousers', sweatpants: 'joggers trousers', hoodie: 'hoody sweatshirt', zipup: 'zip up hoodie', longsleeve: 'long sleeve', cap: 'hat', beanie: 'hat', boots: 'shoes', puffer: 'jacket coat', sweater: 'jumper knit', necklace: 'chain jewelry jewellery', bracelet: 'jewelry jewellery'};
 const piece = p => ({...p, src: `p/${p.id}.webp`, thumb: `t/${p.id}.webp`, k: (p.t + ' ' + Object.keys(WORDS).filter(w => p.t.toLowerCase().includes(w)).map(w => WORDS[w]).join(' ')).toLowerCase()});
-const P = Object.fromEntries((await (await fetch('pieces.json')).json()).map(p => [p.id, piece(p)]));
-const PIECES = Object.values(P), OWN = [], MODES = ['free', 'budget', 'lock'], BUDGET = 150;
+// Today's prices from the shop. Without them the tool works with the prices it came with, and says from which day they are.
+const shop = async () => { try { const r = await fetch('/api/fit-prices', {signal: AbortSignal.timeout(3000)}); if (!r.ok) throw Error(r.status); const q = await r.json(), a = Object.values(q.prices); if (a.length < 100 || a.filter(p => p > 0).length < a.length * .7) throw Error('odd'); return q; } catch (e) { console.info('Prices:', e.message); return null; } };
+const [came, today] = await Promise.all([fetch('pieces.json').then(r => r.json()), shop()]);
+if (today) for (const p of came) if (p.id in today.prices) { p.p = today.prices[p.id] || 0; p.gone = !p.p; } // gone: the shop doesn't have it any more
+const P = Object.fromEntries(came.map(p => [p.id, piece(p)]));
+const PIECES = Object.values(P).filter(p => !p.gone), OWN = [], MODES = ['free', 'budget', 'lock'], BUDGET = 150;
 const PRICE = {low: p => p < 30, mid: p => p >= 30 && p <= 60, high: p => p > 60, left: (p, s) => p <= BUDGET - total(fit()) + (s === 'extra' ? 0 : fit().items.reduce((a, i) => a + (slot(i) === s ? P[i.id].p : 0), 0))}; // a new top takes the place of the old one, so that money comes back
-const day = new Intl.DateTimeFormat(lang, {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(SITE.prices));
+const day = new Intl.DateTimeFormat(lang, {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(today?.day || SITE.prices));
 const phone = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const fresh = () => ({v: 5, id: 'p' + Date.now().toString(36), format: 'show', sound: null, rule: null, mode: 'free', ratio: '4:5', cur: 0, motion: 'pop', trans: 'flow', kind: 'video', open: {...OPEN}, pace: 1.6, fps: 60, face: 'clean', letters: 'plain', tint: '#ff5b45', fx: 'none', idle: 'none', count: 'plain', drift: false, end: {...END}, zone: false, fits: [newFit()]});
 let st = fresh(), sound = null, tidying = false; // sound: the file behind st.sound, opened
@@ -286,12 +290,13 @@ async function putPost() {
   await store.put('posts', {id, at: Date.now(), name, n, data, thumb: c.toDataURL('image/jpeg', .8)});
 }
 function ui() { hold(render); }
+const dear = () => { const x = broken(st, total); return x ? t('dear', {m: '$' + x.m, s: '$' + x.s}) : ''; };
 function sums() {
   const f = fit(), n = total(f), b = st.mode === 'budget', over = b && n > BUDGET, film = pane === 'video', pics = film && st.kind === 'pics';
   $('shuf').hidden = $('done').hidden = film; $('mk').hidden = !film; $('play').hidden = !film || pics; $('prog').hidden = !busy;
   $('play').textContent = playing ? t(big() ? 'edit' : 'stop') : t('play'); $('done').textContent = t(st.fits.length > 1 ? 'toVideo' : 'finish'); $('new').classList.toggle('tight', st.mode !== 'free'); $('play').disabled = !!busy; $('mk').textContent = busy ? t('cancel') : t(pics ? 'makePics' : 'make'); $('total').className = over && !film ? 'over' : '';
-  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : note || (cleaning && t('cleaning')) || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(asFilm(st)).toFixed(1)}); }
-  else { $('total').textContent = money(n); $('info').textContent = note || (cleaning ? t('cleaning') : over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
+  if (film) { $('total').textContent = busy ? Math.round((busy.p || 0) * 100) + '%' : t('fits', {n: st.fits.length}); $('info').textContent = busy ? t('making') : dear() || note || (cleaning && t('cleaning')) || (pics ? t('nPics', {n: pictures()}) : '') || t('seconds', {n: length(asFilm(st)).toFixed(1)}); }
+  else { $('total').textContent = money(n); $('info').textContent = note || (cleaning ? t('cleaning') : f.items.some(i => P[i.id].gone) ? t('goneHere', {n: f.items.filter(i => P[i.id].gone).length}) : over ? t('over', {m: money(n - BUDGET)}) : b ? t('left', {m: money(BUDGET - n)}) : f.lock ? t('today', {t: P[f.lock].t}) : t('asOf', {d: day})); }
   $('done').disabled = st.fits.length < 2 && (f.items.length < 1 || over); $('mk').disabled = !busy && !st.fits.some(q => q.items.length);
 }
 let note = '', noteEnd = 0, cleaning = 0; const tell = s => { note = s; clearTimeout(noteEnd); noteEnd = setTimeout(() => { note = ''; sums(); }, 5000); sums(); };
@@ -370,8 +375,8 @@ for (const n of ['pace', 'secs']) $(n).addEventListener('change', () => { if (so
 async function openSound() { const want = st.sound; sound = null; if (!want) return; const r = await store.get('sounds', want.id); try { if (!r) throw Error('gone'); const s = await song.open(r.blob); if (st.sound?.id !== want.id) return; sound = {...s, id: want.id, beat: song.beat(s, want.start)}; } catch { if (st.sound?.id === want.id) st.sound = null; } if (pane === 'video') ui(); }
 
 // Captions for under the post
-let turnOf = 0; function words(on) { $('caps').hidden = !on; turnOf = 0; if (on) $('capt').value = write(st, total, P, 0); $('ccopy').textContent = t('copyCap'); }
-$('cnext').addEventListener('click', () => { $('capt').value = write(st, total, P, ++turnOf); $('ccopy').textContent = t('copyCap'); });
+let turnOf = 0; function words(on) { const n = st.fits.length > 1; toBuy('obuy', mine(on && n)); $('obuy').textContent = t(on && n ? 'buyAll' : 'buy'); $('caps').hidden = !on; turnOf = 0; if (on) { $('capt').value = write(st, total, P, 0, day); $('capw').textContent = dear(); } $('ccopy').textContent = t('copyCap'); }
+$('cnext').addEventListener('click', () => { $('capt').value = write(st, total, P, ++turnOf, day); $('ccopy').textContent = t('copyCap'); });
 $('ccopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('capt').value); $('ccopy').textContent = t('capCopied'); } catch { $('capt').select(); tell2(t('capHand')); } });
 
 // --- Ideas and your posts -----------------------------------------------------------------------
@@ -428,7 +433,7 @@ let writing = false; $('wt').addEventListener('input', () => { if (!bitSel('text
 $('each').addEventListener('toggle', () => more());
 // Typing counts as one step for Undo
 const typed = (e, fn) => { let on = false; e.addEventListener('input', () => { stop(); if (!on) { keep(); on = true; } fn(e.value); save(); paint(); }); e.addEventListener('change', () => { on = false; setTimeout(ui, 250); }); }; // later, or the button that was tapped to leave the field would be replaced under the finger
-typed($('ot'), v => { atEdge = true; st.open.line = ''; st.open.text = v; for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atEdge = true; ui(); });
+typed($('ot'), v => { atEdge = true; st.open.line = ''; st.open.text = v; sums(); for (const e of $('lines').children) e.setAttribute('aria-pressed', false); }); $('ot').addEventListener('focus', () => { stop(); atEdge = true; ui(); });
 for (const e of document.querySelectorAll('.cap')) { typed(e, v => { fit().L.cap = v.trim(); }); e.addEventListener('focus', () => { stop(); if (atEdge) { atEdge = false; ui(); } }); }
 $('each').addEventListener('change', ev => { const i = fit().items.find(q => q.id === ev.target.dataset.im); if (!i) return; keep(); if (ev.target.value) i.m = ev.target.value; else delete i.m; ui(); play(st.cur); });
 $('price').addEventListener('change', ev => { price = ev.target.value; ui(); });
@@ -480,6 +485,8 @@ $('bgfile').addEventListener('change', async ev => { const file = ev.target.file
 const HOST = dc.inside || /(^|\.)fashionsea\.online$/.test(location.hostname) ? SITE.link : location.origin;
 const linkTo = code => HOST + '/fit/' + code;
 const mine = (all = st.fits.length > 1) => all ? packAll(st, P) : fit().items.some(i => slot(i) !== 'own') ? pack(fit(), st.ratio, P) : '';
+// "Buy this fit": a page on the site with every piece, today's price and a link to the shop
+const toBuy = (id, code) => { $(id).hidden = !code; if (code) $(id).href = linkTo(code) + '/buy'; };
 async function share(all, say) {
   const code = mine(all), url = code ? linkTo(code) : HOST + '/fit-builder';
   if (dc.inside && code && await dc.share(code, t('shareText'))) return;
@@ -500,8 +507,8 @@ async function card() {
 }
 async function finish() {
   sel = null; ui(); $('msg').textContent = ''; $('name').value = fit().name; $('cut').checked = false; $('save').textContent = t(canShare('image/png') ? 'sharePic' : 'savePic'); $('copy').hidden = dc.inside || canShare('image/png') || !window.ClipboardItem; $('send').hidden = !dc.canSend(); $('save').className = dc.canSend() ? 'line' : 'go';
-  $('list').innerHTML = SLOTS.flatMap(s => fit().items.filter(i => slot(i) === s && !isBit(i.id))).map(i => { const p = P[i.id]; return `<li><span>${p.l ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</span><span>${p.p ? money(p.p) : ''}</span></li>`; }).join('') + `<li><span>${t('total')}</span><span>${money(total(fit()))}</span></li>`;
-  $('card').src = $('cv').toDataURL('image/jpeg', .85); $('dlg').showModal(); card(); $('back').focus({preventScroll: true}); $('dlg').scrollTop = 0;
+  $('list').innerHTML = SLOTS.flatMap(s => fit().items.filter(i => slot(i) === s && !isBit(i.id))).map(i => { const p = P[i.id]; return `<li><span>${esc(p.t)}</span><span>${p.p ? money(p.p) : p.gone ? t('gone') : ''}</span></li>`; }).join('') + `<li><span>${t('total')}</span><span>${money(total(fit()))}</span></li>`;
+  toBuy('buy', mine(false)); $('card').src = $('cv').toDataURL('image/jpeg', .85); $('dlg').showModal(); card(); $('back').focus({preventScroll: true}); $('dlg').scrollTop = 0;
 }
 $('name').addEventListener('input', () => { fit().name = $('name').value.trim(); save(); card(); }); $('cut').addEventListener('change', card);
 $('back').addEventListener('click', () => $('dlg').close()); $('dlg').addEventListener('close', () => { run++; pic = null; show($('card')); ui(); });
@@ -643,9 +650,9 @@ function open(given) {
   // Your own fits stay: the linked one goes next to them. A linked slideshow opens on its own, and Undo brings yours back.
   const next = old && s.fits.length === 1 && st.ratio === s.ratio && st.mode === 'free' && st.fits.length < 12, same = f => JSON.stringify([f.name, f.L, f.items]), n = next ? st.fits.findIndex(f => same(f) === same(s.fits[0])) : -1;
   st = n >= 0 ? {...st, cur: n} : next ? {...st, cur: st.fits.length, fits: [...st.fits, ...s.fits]} : {...st, mode: 'free', ratio: s.ratio, cur: 0, fits: s.fits, ...(s.motion && {motion: s.motion}), ...(s.trans && {trans: s.trans}), ...(s.pace && {pace: s.pace})}; sel = null; if (s.fits.length > 1) pane = 'video';
-  $('helloText').textContent = t('remix', {t: s.fits[0].name || t('untitled')}) + (s.gone ? ' ' + t('remixGone', {n: s.gone}) : ''); $('hello').hidden = false;
+  $('helloText').textContent = t('remix', {t: s.fits[0].name || t('untitled')}) + (s.gone ? ' ' + t('remixGone', {n: s.gone}) : ''); toBuy('hbuy', m); $('hbuy').textContent = t(s.fits.length > 1 ? 'buyAll' : 'buy'); $('hello').hidden = false;
 }
-translate(document); $('home').href = dc.inside ? SITE.link : '/'; $('built').href = dc.inside ? SITE.link : '/'; $('notice').textContent = t('notice', {d: day}); $('join').textContent = t('plug.join', {n: SITE.members}); for (const e of document.querySelectorAll('.site')) e.textContent = SITE.show; for (const e of document.querySelectorAll('.disc')) e.href = SITE.discord;
+translate(document); $('home').href = dc.inside ? SITE.link : '/'; $('notice').textContent = t('notice', {d: day}); $('join').textContent = t('plug.join', {n: SITE.members}); for (const e of document.querySelectorAll('.disc')) e.href = SITE.discord;
 const linked = /^\/fit\/|^#f=/.test(location.pathname.startsWith('/fit/') ? location.pathname : location.hash) || dc.inside; open(); addEventListener('hashchange', () => { open(); ui(); }); if (dc.inside) { $('where').hidden = true; st.fps = 30; }
 dc.start({open: c => { open(c); ui(); }, small: on => document.body.classList.toggle('small', on)}).catch(e => console.info('Discord:', e.message));
 ui(); if (!old && !linked) ideas(); document.fonts.load('600 40px "Hanken Grotesk"').then(() => paint()).catch(() => {});

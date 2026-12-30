@@ -25,12 +25,16 @@ export const BADGE_TOP = 10
 const EMPTY: TrendingState = { loaded: false, enabled: false, items: [], rank: new Map() }
 let state: TrendingState = EMPTY
 let started = false
+/** Without an answer by then, Trending shows the newest finds instead of waiting. */
+const TIMEOUT_MS = 10000
 const listeners = new Set<() => void>()
 
 function load() {
   if (started) return
   started = true
-  fetch('/api/trending')
+  const controller = new AbortController()
+  setTimeout(() => controller.abort(), TIMEOUT_MS)
+  fetch('/api/trending', { signal: controller.signal })
     .then((r) => (r.ok ? r.json() : { enabled: false, items: [] }))
     .then((data: { enabled?: boolean; items?: { key: string; n: number }[] }) => {
       const items = (data.items ?? []).filter((i) => i && typeof i.key === 'string' && i.n >= MIN_TAPS)

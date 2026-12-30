@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useDraft } from '@/hooks/use-url-state'
 import { useT } from '@/lib/prefs'
 
 /**
@@ -10,23 +10,21 @@ import { useT } from '@/lib/prefs'
  * on every keystroke.
  */
 export function SearchBar({
+  value,
   onChange,
   accent = 'primary',
   placeholder,
   delay = 250,
 }: {
+  /** The search in effect. */
+  value: string
   onChange: (value: string) => void
   accent?: 'primary' | 'secondary'
   placeholder?: string
   delay?: number
 }) {
-  const [draft, setDraft] = useState('')
+  const { draft, type, flush } = useDraft(value, onChange, delay)
   const t = useT()
-
-  useEffect(() => {
-    const id = window.setTimeout(() => onChange(draft.trim()), delay)
-    return () => window.clearTimeout(id)
-  }, [draft, delay, onChange])
 
   const focusRing =
     accent === 'primary'
@@ -42,15 +40,17 @@ export function SearchBar({
         <input
           type="text"
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => type(e.target.value)}
+          onBlur={flush}
           placeholder={placeholder ?? t.common.searchPlaceholder}
           aria-label={t.common.searchAria}
-          className="skew-x-[8deg] w-full bg-transparent py-2.5 font-mono text-[13px] tracking-wide text-foreground placeholder:text-muted-foreground focus:outline-none"
+          // 16px on phones: iPhones zoom the page in on anything smaller.
+          className="skew-x-[8deg] w-full bg-transparent py-2.5 font-mono text-base tracking-wide text-foreground placeholder:text-[13px] placeholder:text-muted-foreground focus:outline-none md:text-[13px]"
         />
         {draft && (
           <button
             type="button"
-            onClick={() => setDraft('')}
+            onClick={() => type('')}
             aria-label={t.common.clearSearch}
             className="flex size-6 shrink-0 skew-x-[8deg] items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >

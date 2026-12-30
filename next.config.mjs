@@ -54,6 +54,7 @@ const nextConfig = {
     '/item/**': ['./assets/fonts/**'],
     '/list/**': ['./assets/fonts/**'],
     '/week/**': ['./assets/fonts/**'],
+    '/api/cron/drop-alerts': ['./assets/fonts/**'],
   },
 }
 

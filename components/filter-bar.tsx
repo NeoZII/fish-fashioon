@@ -29,7 +29,7 @@ export function FilterBar({
   const activeClass =
     accent === 'primary'
       ? 'bg-primary text-primary-foreground border-primary'
-      : 'bg-secondary text-secondary-foreground border-secondary'
+      : 'bg-secondary-fill text-secondary-foreground border-secondary'
 
   // Only hijack mouse pointers — touch devices keep their native swipe scroll.
   const onPointerDown = (e: React.PointerEvent) => {

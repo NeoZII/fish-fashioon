@@ -1,7 +1,10 @@
 import { preload } from 'react-dom'
 import { Experience } from '@/components/experience'
 import { JsonLd } from '@/components/json-ld'
+import { getCatalogue } from '@/lib/catalogue'
 import { CATALOGUE_ENDPOINT } from '@/lib/catalogue-endpoint'
+import { pickMenuPhotos } from '@/lib/data'
+import { thumbUrl } from '@/lib/image'
 import { SITE_NAME } from '@/lib/site'
 import { siteJsonLd } from '@/lib/structured-data'
 
@@ -12,22 +15,29 @@ import { siteJsonLd } from '@/lib/structured-data'
 //
 // Previously this page was rendered per request with the whole catalogue
 // inlined, to dodge an "empty catalogue frozen into static HTML" bug. That bug
-// can't happen any more: the HTML contains no catalogue, and the API route
-// refuses to cache an empty response.
+// can't happen any more: the HTML only contains the few products of the phone
+// menu's photo (none if the sheet is down: the client then picks them), and the
+// API route refuses to cache an empty response.
 // Rebuilt hourly so the offer banner follows the season (lib/season.ts).
 export const revalidate = 3600
 
-export default function Page() {
+export default async function Page() {
   // Start downloading the catalogue in parallel with the JS bundle instead of
   // after hydration. The client fetch in useGlobalItems reuses this request.
-  preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
+  // Low priority: the menu itself, with its photo, comes first.
+  preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low' })
+  const menuPhotos = pickMenuPhotos(await getCatalogue())
+  if (menuPhotos[0]) {
+    // Phones only, like the photo itself (components/menu-photo.tsx).
+    preload(thumbUrl(menuPhotos[0].image, 320), { as: 'image', media: '(max-width: 767px)', referrerPolicy: 'no-referrer' })
+  }
   return (
     <>
       {/* The menu is all imagery and animation, so give search engines and
           screen readers a real page heading without changing the design. */}
       <h1 className="sr-only">{SITE_NAME}: luxury and underground fashion finds with Kakobuy links</h1>
       <JsonLd data={siteJsonLd()} />
-      <Experience />
+      <Experience starter={menuPhotos} />
     </>
   )
 }

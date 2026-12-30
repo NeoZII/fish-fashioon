@@ -21,6 +21,8 @@ export type FilterGroup = {
   formatOption?: (option: string) => string
 }
 
+const ROW = 'flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
 /**
  * Phones only: a single FILTERS button (with the active filters as removable
  * chips) that opens a slide-up panel with every option. Desktop keeps the
@@ -30,17 +32,20 @@ export function MobileFilters({
   groups,
   resultCount,
   accent = 'primary',
+  besideSearch = false,
 }: {
   groups: FilterGroup[]
   resultCount: number
   accent?: 'primary' | 'secondary'
+  /** Share one row with the search box; the parent must be a wrapping flex row. */
+  besideSearch?: boolean
 }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const display = (g: FilterGroup, o: string) => (g.formatOption ? g.formatOption(o) : o === 'ALL' ? t.common.all : o)
   const activeGroups = groups.filter((g) => g.active !== 'ALL')
 
-  const accentBg = accent === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
+  const accentBg = accent === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-secondary-fill text-secondary-foreground'
   const accentBorder = accent === 'primary' ? 'border-primary' : 'border-secondary'
 
   // Lock page scroll + Escape to close while the panel is open.
@@ -62,36 +67,48 @@ export function MobileFilters({
 
   const clearAll = () => groups.forEach((g) => g.onChange('ALL'))
 
+  const filtersButton = (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-haspopup="dialog"
+      className={`flex min-h-[40px] shrink-0 items-center gap-2 border px-4 font-mono text-[11px] font-bold tracking-[0.2em] ${
+        activeGroups.length ? `${accentBg} ${accentBorder}` : 'border-border text-foreground'
+      }`}
+      style={{ transform: 'skewX(-8deg)' }}
+    >
+      <SlidersHorizontal className="size-4" aria-hidden />
+      {t.filters.title}
+      {activeGroups.length ? ` · ${activeGroups.length}` : ''}
+    </button>
+  )
+  const activeChips = activeGroups.map((g) => (
+    <button
+      key={g.id}
+      type="button"
+      onClick={() => g.onChange('ALL')}
+      aria-label={t.filters.remove(g.label, display(g, g.active))}
+      className={`flex min-h-[40px] shrink-0 items-center gap-1.5 border px-3 font-mono text-[11px] font-bold tracking-[0.15em] text-foreground ${accentBorder}`}
+      style={{ transform: 'skewX(-8deg)' }}
+    >
+      {display(g, g.active)}
+      <X className="size-3.5" aria-hidden />
+    </button>
+  ))
+
   return (
-    <div className="md:hidden">
-      <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          className={`flex min-h-[40px] shrink-0 items-center gap-2 border px-4 font-mono text-[11px] font-bold tracking-[0.2em] ${
-            activeGroups.length ? `${accentBg} ${accentBorder}` : 'border-border text-foreground'
-          }`}
-          style={{ transform: 'skewX(-8deg)' }}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden />
-          {t.filters.title}
-          {activeGroups.length ? ` · ${activeGroups.length}` : ''}
-        </button>
-        {activeGroups.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => g.onChange('ALL')}
-            aria-label={t.filters.remove(g.label, display(g, g.active))}
-            className={`flex min-h-[40px] shrink-0 items-center gap-1.5 border px-3 font-mono text-[11px] font-bold tracking-[0.15em] text-foreground ${accentBorder}`}
-            style={{ transform: 'skewX(-8deg)' }}
-          >
-            {display(g, g.active)}
-            <X className="size-3.5" aria-hidden />
-          </button>
-        ))}
-      </div>
+    <div className={besideSearch ? 'contents md:hidden' : 'md:hidden'}>
+      {besideSearch ? (
+        <>
+          <div className="shrink-0 pr-4">{filtersButton}</div>
+          {activeGroups.length > 0 && <div className={`basis-full pb-2 ${ROW}`}>{activeChips}</div>}
+        </>
+      ) : (
+        <div className={`py-2 ${ROW}`}>
+          {filtersButton}
+          {activeChips}
+        </div>
+      )}
 
       <AnimatePresence>
         {open && (
@@ -225,7 +242,7 @@ function FilterSection({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={group.searchPlaceholder ?? t.filters.findBrand}
             aria-label={group.searchPlaceholder ?? t.filters.findBrand}
-            className="w-full bg-transparent py-2.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent py-2.5 font-mono text-base text-foreground placeholder:text-[13px] placeholder:text-muted-foreground md:text-[13px] focus:outline-none"
           />
           {query && (
             <button type="button" onClick={() => setQuery('')} aria-label={t.common.clearSearch} className="text-muted-foreground">

@@ -1,6 +1,5 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Link2, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/prefs'
@@ -120,15 +119,10 @@ export function ShareButton({ url, title, text, className = '', label, previewIm
         <span className={compact ? 'hidden sm:inline' : undefined}>{buttonLabel}</span>
       </button>
 
-      <AnimatePresence>
         {open && (
-          <motion.div
+          <div
             role="menu"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.15 }}
-            className={`absolute top-full z-50 mt-2 w-60 border border-border bg-card p-2 shadow-2xl ${align === 'right' ? 'right-0' : 'left-0'}`}
+            className={`absolute motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-150 top-full z-50 mt-2 w-60 border border-border bg-card p-2 shadow-2xl ${align === 'right' ? 'right-0' : 'left-0'}`}
           >
             <button
               type="button"
@@ -158,9 +152,8 @@ export function ShareButton({ url, title, text, className = '', label, previewIm
                 {t.name.toUpperCase()}
               </a>
             ))}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   )
 }

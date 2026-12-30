@@ -46,10 +46,21 @@ export function ProductSlideshow({
   useEffect(() => {
     if (!isDesktop || slides.length <= 1) return
     const id = window.setInterval(() => {
+      // In another window or tab: don't change photos nobody watches.
+      if (document.hidden || document.documentElement.hasAttribute('data-away')) return
       setIndex((prev) => (prev + 1) % slides.length)
     }, ADVANCE_MS)
     return () => window.clearInterval(id)
   }, [isDesktop, slides.length])
+
+  // Have the next photo ready before it is shown.
+  const upcoming = slides.length > 1 ? slides[(index + 1) % slides.length] : undefined
+  useEffect(() => {
+    if (!isDesktop || !upcoming) return
+    const img = new Image()
+    img.referrerPolicy = 'no-referrer'
+    img.src = thumbUrl(upcoming.image, 800)
+  }, [isDesktop, upcoming])
 
   // Don't render (or load any images) unless we're on desktop with content.
   if (!isDesktop || slides.length === 0) return null
@@ -79,6 +90,8 @@ export function ProductSlideshow({
               // Fall back to the original photo if the resized one is refused.
               const img = e.currentTarget
               if (current.image && img.src !== current.image) img.src = current.image
+              // The original is gone too: move on instead of showing a broken picture.
+              else setIndex((prev) => (prev + 1) % slides.length)
             }}
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -98,11 +111,12 @@ export function ProductSlideshow({
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.4 }}
               className="flex flex-col gap-1.5"
+              style={{ skewX: 4 }}
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
                 {current.seller || current.brand || t.common.seller}
               </span>
-              <span className="line-clamp-1 font-display text-2xl italic leading-none text-foreground 2xl:text-3xl">
+              <span className="line-clamp-1 font-display text-2xl leading-none text-foreground 2xl:text-3xl">
                 {current.title}
               </span>
               {(() => {

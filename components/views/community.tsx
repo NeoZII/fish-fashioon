@@ -2,18 +2,17 @@
 
 import { motion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Bell, Gift, ImageIcon, Vote } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { FitDeck } from '@/components/fit-deck'
 import { ViewShell } from '@/components/view-shell'
 import { FIT_BUILDER_URL } from '@/lib/community-fits'
+import { SOCIALS } from '@/lib/data'
 import { useT } from '@/lib/prefs'
+import { useWishlistEvent } from '@/lib/wishlist-event'
 
 /** Invite made from #🗳️┃interest-checks, so new members land in that channel. */
 const IC_INVITE_URL = 'https://discord.gg/YePvMM7cgm'
 const IC_ANCHOR = 'interest-checks'
-const DISCORD_URL = 'https://discord.gg/q2EJG25Ebc'
-/** Christmas wishlist event: entries close Dec 31, 20:00 in Brussels. */
-const WISHLIST_ENDS = Date.UTC(2026, 11, 31, 19)
+const DISCORD_URL = SOCIALS.find((s) => s.label === 'DISCORD')?.href ?? '/socials'
 
 const TILE =
   'group relative flex min-h-[150px] flex-col justify-between gap-5 overflow-hidden p-6 text-left transition-colors hover:bg-foreground hover:text-background'
@@ -28,10 +27,7 @@ const TILE_SHAPE = { clipPath: 'polygon(0 0, 100% 0, 97% 100%, 0 100%)' }
 export function CommunityHub({ onBack }: { onBack: () => void }) {
   const t = useT()
   const c = t.community
-
-  // Decided in the browser: the page itself is built ahead of time.
-  const [wishlist, setWishlist] = useState(false)
-  useEffect(() => setWishlist(Date.now() < WISHLIST_ENDS), [])
+  const wishlistOn = useWishlistEvent()
 
   const openIc = () => document.getElementById(IC_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
@@ -61,8 +57,8 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
 
       {/* Tiles */}
       <div className="mb-16 grid max-w-6xl gap-4 md:grid-cols-2">
-        {wishlist && (
-          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={`${TILE} bg-[#c8102e] text-white`} style={TILE_SHAPE}>
+        {wishlistOn && (
+          <a data-wishlist-event="" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={`${TILE} bg-[#c8102e] text-white`} style={TILE_SHAPE}>
             <Gift className={TILE_ICON} aria-hidden />
             <span className="pr-16 font-display text-3xl italic leading-tight tracking-wide">{c.wishTile}</span>
             <span className="flex items-end justify-between gap-4">
@@ -92,11 +88,11 @@ export function CommunityHub({ onBack }: { onBack: () => void }) {
           href={IC_INVITE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
+          className="mb-12 flex min-h-[52px] w-full items-center justify-between gap-4 bg-secondary-fill px-6 py-4 text-secondary-foreground transition-colors hover:bg-foreground hover:text-background sm:w-auto sm:max-w-md"
         >
           <span className="flex flex-col gap-1 text-left">
             <span className="font-mono text-sm font-bold uppercase tracking-[0.2em]">{c.join}</span>
-            <span className="font-mono text-[11px] font-medium tracking-[0.08em] opacity-90">{c.joinSub}</span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.08em]">{c.joinSub}</span>
           </span>
           <ArrowUpRight className="size-5 shrink-0" aria-hidden />
         </a>

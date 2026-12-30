@@ -1,6 +1,5 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Globe } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { LANG_NAMES, LANGS } from '@/lib/i18n'
@@ -47,7 +46,7 @@ export function PrefsSwitch({
   }, [open])
 
   const symbol = currency === 'EUR' ? '€' : '$'
-  const offset = direction === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'
+  const offset = direction === 'up' ? 'bottom-full mb-2 slide-in-from-bottom-2' : 'top-full mt-2 slide-in-from-top-2'
   const side = align === 'right' ? 'right-0' : 'left-0'
 
   return (
@@ -63,24 +62,21 @@ export function PrefsSwitch({
         }`}
         style={{ transform: 'skewX(-8deg)' }}
       >
-        <Globe className="size-4" aria-hidden />
-        <span>
-          {LANG_NAMES[lang].short}
-          <span className="px-1 text-muted-foreground">·</span>
-          {symbol}
+        <span className="flex items-center gap-1.5" style={{ transform: 'skewX(8deg)' }}>
+          <Globe className="size-4" aria-hidden />
+          <span>
+            {LANG_NAMES[lang].short}
+            <span className="px-1 text-muted-foreground">·</span>
+            {symbol}
+          </span>
         </span>
       </button>
 
-      <AnimatePresence>
         {open && (
-          <motion.div
+          <div
             role="dialog"
             aria-label={t.prefs.aria}
-            initial={{ opacity: 0, y: direction === 'up' ? 6 : -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: direction === 'up' ? 6 : -6 }}
-            transition={{ duration: 0.15 }}
-            className={`absolute z-50 w-56 border border-border bg-card p-3 shadow-2xl ${offset} ${side}`}
+            className={`absolute motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150 z-50 w-56 border border-border bg-card p-3 shadow-2xl ${offset} ${side}`}
           >
             <p className="mb-2 font-mono text-[10px] font-bold tracking-[0.3em] text-muted-foreground">
               {t.prefs.language}
@@ -138,9 +134,8 @@ export function PrefsSwitch({
             <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
               {t.prefs.rate(rates.EUR.toFixed(3).replace('.', lang === 'en' ? '.' : ','), ratesLive)}
             </p>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   )
 }

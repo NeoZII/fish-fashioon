@@ -1,3 +1,5 @@
+import { thumbUrl } from './image'
+
 export type ViewId =
   | 'menu'
   | 'drops'
@@ -10,123 +12,12 @@ export type ViewId =
   | 'community'
   | 'favourites'
 
-export type MenuItem = {
-  /** The offer page isn't a menu item: the banner opens it. */
-  id: Exclude<ViewId, 'menu' | 'countdown'>
-  label: string
-  index: string
-  sub: string
-  fontSize: number
-  skewX: number
-  skewY: number
-  offsetX: number
-  /** Show a small "NEW" sticker next to the label. */
-  badge?: string
-  /** Render the label in a glowing red treatment to grab attention. */
-  glowRed?: boolean
-  /** Tint the label slightly red (softer than glowRed). */
-  redAccent?: boolean
-  /** Hot-pink "favourites" treatment: glowing label, heart, pink highlight slab. */
-  glowFav?: boolean
-  /** Flame icon before the label (Trending). */
-  flame?: boolean
-  /** People icon before the label (Community Hub). */
-  people?: boolean
-  /** Small "NEW" sticker after the label, for a section that just launched. */
-  isNew?: boolean
-  /** Real fits next to the label; also keeps the entry fully lit. */
-  fits?: boolean
-}
-
-export const MENU_ITEMS: MenuItem[] = [
-  {
-    id: 'drops',
-    label: 'LATEST DROPS',
-    index: '01',
-    sub: 'THE FEED',
-    fontSize: 70,
-    skewX: -7,
-    skewY: 6,
-    offsetX: 0,
-    badge: 'NEW',
-  },
-  {
-    id: 'trending',
-    label: 'TRENDING',
-    index: '02',
-    sub: 'THE HEAT',
-    fontSize: 62,
-    skewX: -9,
-    skewY: -4,
-    offsetX: 22,
-    flame: true,
-  },
-  {
-    id: 'archive',
-    label: 'ALL ITEMS',
-    index: '02',
-    sub: 'THE GALLERY',
-    fontSize: 74,
-    skewX: -11,
-    skewY: -8,
-    offsetX: 34,
-    glowRed: true,
-  },
-  {
-    id: 'community',
-    label: 'COMMUNITY HUB',
-    index: '06',
-    sub: 'THE COMMUNITY',
-    fontSize: 56,
-    skewX: -8,
-    skewY: -4,
-    offsetX: 24,
-    redAccent: true,
-    people: true,
-    fits: true,
-  },
-  {
-    id: 'sellers',
-    label: 'SELLERS',
-    index: '03',
-    sub: 'THE PLUGS',
-    fontSize: 72,
-    skewX: -5,
-    skewY: 5,
-    offsetX: 12,
-  },
-  {
-    id: 'manifesto',
-    label: 'HOW TO BUY',
-    index: '04',
-    sub: 'THE TUTORIAL',
-    fontSize: 54,
-    skewX: -4,
-    skewY: 7,
-    offsetX: 20,
-    glowRed: true,
-  },
-  {
-    id: 'socials',
-    label: 'SOCIALS',
-    index: '05',
-    sub: 'THE NETWORK',
-    fontSize: 72,
-    skewX: -9,
-    skewY: -5,
-    offsetX: 28,
-  },
-  {
-    id: 'favourites',
-    label: 'MY FAVOURITES',
-    index: '06',
-    sub: 'THE STASH',
-    fontSize: 54,
-    skewX: -6,
-    skewY: 4,
-    offsetX: 10,
-    glowFav: true,
-  },
+/** The four big shopping words of the menu. */
+export const MENU_WORDS: { id: 'drops' | 'trending' | 'archive' | 'sellers' }[] = [
+  { id: 'drops' },
+  { id: 'trending' },
+  { id: 'archive' },
+  { id: 'sellers' },
 ]
 
 /**
@@ -203,12 +94,6 @@ export function categoryFilters(items: Product[]): string[] {
     .filter((c) => !knownSet.has(c))
     .sort((a, b) => a.localeCompare(b))
   return ['ALL', ...known, ...extras]
-}
-
-/** Derive a filter list of unique sellers, always led by "ALL". */
-export function sellerFilters(items: Product[]): string[] {
-  const unique = Array.from(new Set(items.map((i) => i.seller).filter(Boolean)))
-  return ['ALL', ...unique]
 }
 
 /** How many items carry each value of a field ('' not counted). */
@@ -325,6 +210,20 @@ export const SOCIALS: Social[] = [
 const PLACEHOLDER_DATE_FLOOR = new Date('2020-01-01T00:00:00').getTime()
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
+/** How many products a page puts in its HTML: one grid batch. */
+export const STARTER_SIZE = 16
+
+/** `n` products picked at random. */
+export function pickRandom(items: Product[], n: number): Product[] {
+  const pool = [...items]
+  const count = Math.min(n, pool.length)
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
+
 /** Items added in the last 7 days, newest first (the Latest Drops feed). */
 export function recentItems(items: Product[], now: number = Date.now()): Product[] {
   return items
@@ -332,4 +231,15 @@ export function recentItems(items: Product[], now: number = Date.now()): Product
     .filter(({ ts }) => !Number.isNaN(ts) && ts > PLACEHOLDER_DATE_FLOOR && now - ts <= SEVEN_DAYS_MS)
     .sort((a, b) => b.ts - a.ts)
     .map(({ item }) => item)
+}
+
+/** Few enough that the photos of one visit stay light. */
+const MENU_PHOTO_COUNT = 6
+
+/** Random photos for the phone menu: this week's drops, or the last rows of the sheet in a quiet week. */
+export function pickMenuPhotos(items: Product[]): Product[] {
+  // Only photos whose host can shrink them (see lib/image.ts): the menu must not load a 4 MB original.
+  const light = (i: Product) => i.image && thumbUrl(i.image, 320) !== i.image
+  const fresh = recentItems(items).filter(light)
+  return pickRandom(fresh.length >= MENU_PHOTO_COUNT ? fresh : items.filter(light).slice(-60), MENU_PHOTO_COUNT)
 }

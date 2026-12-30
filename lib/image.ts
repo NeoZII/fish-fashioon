@@ -12,7 +12,7 @@
  * URL if a thumbnail fails to load (see components/product-image.tsx).
  */
 
-export type ThumbSize = 580 | 800
+export type ThumbSize = 200 | 320 | 400 | 580 | 800
 
 const ALICDN = /(^|\.)alicdn\.com$/i
 const ALICDN_SIZED = /_\d+x\d+/ // already has a size suffix
@@ -30,7 +30,9 @@ export function thumbUrl(src: string, size: ThumbSize = 580): string {
 
   if (ALICDN.test(url.hostname)) {
     if (ALICDN_SIZED.test(url.pathname)) return src
-    return `${url.origin}${url.pathname}_${size}x${size}q75.jpg_.webp`
+    // These are ~9 KB at 580 already, and the limit is on the longest side: less only blurs them.
+    const box = size === 320 || size === 400 ? 580 : size
+    return `${url.origin}${url.pathname}_${box}x${box}q75.jpg_.webp`
   }
 
   if (GEILICDN.test(url.hostname)) {
@@ -48,3 +50,20 @@ export function thumbUrl(src: string, size: ThumbSize = 580): string {
 
   return src
 }
+
+/**
+ * Two sizes to choose from, for photos in a grid. Weidian only sends JPEG:
+ * ~140 KB at 580 px, ~65 KB at 400 px, with no visible difference on a phone
+ * card. Undefined for hosts where the smaller size saves nothing.
+ */
+export function gridSrcSet(src: string): string | undefined {
+  const small = thumbUrl(src, 400)
+  const large = thumbUrl(src, 580)
+  return small === large ? undefined : `${small} 400w, ${large} 580w`
+}
+
+/**
+ * Goes with gridSrcSet. Phones are told a card is narrower than it is, so
+ * very sharp screens also take the 400 px file.
+ */
+export const GRID_SIZES = '(max-width: 767px) 130px, 300px'

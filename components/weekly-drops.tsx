@@ -51,7 +51,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
   return (
     <ViewShell title={t.week.title(week.week)} accent="primary" onBack={goBack} instant>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">{t.week.lead(items.length, range)}</p>
+        <p className="max-w-xl font-mono text-sm leading-relaxed text-muted-foreground">{t.week.lead(items.length, range).replace(/\.\.$/, '.') /* "16–22 nov." + "." */}</p>
         <div className="flex gap-3">
           <Link href={`/week/${prevId}`} className={nav} style={{ transform: 'skewX(-8deg)' }}>
             <ArrowLeft className="size-4" aria-hidden />
@@ -72,7 +72,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
             <Flame className="size-4 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
             {t.week.top}
           </h2>
-          <ProductGrid items={top} accent="primary" shuffleItems={false} instant />
+          <ProductGrid items={top} accent="primary" shuffleItems={false} instant cardHeading="h3" />
         </section>
       )}
 
@@ -80,7 +80,7 @@ export function WeeklyDrops({ data, rates }: { data: WeekData; rates: FxRates | 
         {top.length >= 3 && (
           <h2 className="mb-4 font-mono text-xs font-bold tracking-[0.25em] text-foreground">{t.week.all}</h2>
         )}
-        <ProductGrid items={items} accent="primary" shuffleItems={false} emptyMessage={t.week.empty} instant />
+        <ProductGrid items={items} accent="primary" shuffleItems={false} emptyMessage={t.week.empty} instant cardHeading={top.length >= 3 ? 'h3' : 'h2'} />
       </section>
     </ViewShell>
   )

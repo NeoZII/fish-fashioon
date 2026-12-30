@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/prefs'
 import { PROMO_CLOSED_EVENT } from '@/lib/whats-new'
 import { onSignupClick, SIGNUP_URL } from '@/lib/buy-gate'
+import { modalOpen } from '@/lib/modal-open'
 
 const STORAGE_KEY = 'fishfashion:promo-seen'
 const REPEAT_MS = 24 * 60 * 60 * 1000
@@ -50,9 +51,12 @@ export function PromoModal({ view }: { view: string }) {
   useEffect(() => {
     if (!eligible || open) return
     let timer: number | undefined
+    // Someone in the middle of another pop-up (e.g. the sign-up gate) isn't
+    // interrupted: the offer waits for their next page load.
+    const openOffer = () => (modalOpen() ? setEligible(false) : setOpen(true))
     const show = (delay: number) => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setOpen(true), delay)
+      timer = window.setTimeout(openOffer, delay)
     }
     if (view !== landingView.current) {
       show(AFTER_NAV_MS)
@@ -62,7 +66,7 @@ export function PromoModal({ view }: { view: string }) {
       if (window.scrollY > window.innerHeight * 0.9) show(300)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    const idle = window.setTimeout(() => setOpen(true), IDLE_MS)
+    const idle = window.setTimeout(openOffer, IDLE_MS)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.clearTimeout(idle)

@@ -7,13 +7,25 @@ import { recentItems, type Product } from '@/lib/data'
 import { useT } from '@/lib/prefs'
 import { useTrending } from '@/lib/trending'
 import { ViewShell } from '@/components/view-shell'
-import { ProductGrid } from '@/components/product-grid'
-import { LoadingScreen } from '@/components/loading-screen'
+import { MIN_TRENDING_ITEMS } from '@/lib/trending-rules'
+import { GridSkeleton, ProductGrid } from '@/components/product-grid'
+import { MobileFilters } from '@/components/mobile-filters'
+import { SortPriceSelects } from '@/components/sort-price-selects'
+import { TRENDING_URL } from '@/hooks/use-url-state'
+import { useSortPrice } from '@/hooks/use-sort-price'
 
-/** Below this many trending items, show the newest drops instead. */
-const MIN_ITEMS = 4
-
-export function Trending({ items, loading, onBack }: { items: Product[]; loading: boolean; onBack: () => void }) {
+export function Trending({
+  items,
+  loading,
+  onBack,
+  starter = [],
+}: {
+  items: Product[]
+  loading: boolean
+  onBack: () => void
+  /** The ranking's top items from the server, shown until the catalogue and the live ranking land. */
+  starter?: Product[]
+}) {
   const t = useT()
   const trending = useTrending()
 
@@ -22,17 +34,34 @@ export function Trending({ items, loading, onBack }: { items: Product[]; loading
     return trending.items.map((i) => byKey.get(i.key)).filter((p): p is Product => Boolean(p))
   }, [items, trending.items])
 
-  const warming = trending.loaded && ranked.length < MIN_ITEMS
+  const warming = trending.loaded && ranked.length < MIN_TRENDING_ITEMS
   const fallback = useMemo(() => (warming ? recentItems(items).slice(0, 32) : []), [warming, items])
 
-  if (loading || !trending.loaded) return <LoadingScreen />
+  const waiting = loading || !trending.loaded
+  const early = waiting && starter.length > 0
+  const { groups: sortGroups, apply } = useSortPrice({ page: TRENDING_URL, defaultLabel: warming ? t.sort.newest : t.sort.hottest, newest: !warming })
+  const feed = early ? starter : warming ? fallback : ranked
+  const shown = useMemo(() => apply(feed), [feed, apply])
 
   return (
-    <ViewShell index="02" title={t.section.trending} subtitle="THE HEAT" accent="primary" onBack={onBack}>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <ViewShell
+      instant={early}
+      index="02"
+      title={t.section.trending}
+      subtitle="THE HEAT"
+      accent="primary"
+      onBack={onBack}
+      toolbar={
+        <>
+          <SortPriceSelects groups={sortGroups} accent="primary" alone />
+          <MobileFilters accent="primary" resultCount={shown.length} groups={sortGroups} />
+        </>
+      }
+    >
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-8">
         <p className="flex max-w-xl items-start gap-2 font-mono text-sm leading-relaxed text-muted-foreground">
           <Flame className="mt-0.5 size-4 shrink-0 text-orange-400" fill="currentColor" strokeWidth={0} aria-hidden />
-          {warming ? t.trending.warming : t.trending.intro}
+          {warming && !waiting ? t.trending.warming : t.trending.intro}
         </p>
         <Link
           href="/week"
@@ -43,7 +72,17 @@ export function Trending({ items, loading, onBack }: { items: Product[]; loading
           {t.week.latestLink}
         </Link>
       </div>
-      <ProductGrid items={warming ? fallback : ranked} accent="primary" shuffleItems={false} />
+      {waiting && !early ? (
+        <GridSkeleton />
+      ) : (
+        <ProductGrid
+          items={shown}
+          accent="primary"
+          shuffleItems={false}
+          instant={early}
+          emptyMessage={t.common.emptyDrawer}
+        />
+      )}
     </ViewShell>
   )
 }

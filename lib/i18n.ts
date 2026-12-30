@@ -56,6 +56,11 @@ type SectionId =
 type Step = { title: string; body: string }
 
 export type WhatsNewCard =
+  | 'wishlist'
+  | 'sellers'
+  | 'shipping'
+  | 'sort'
+  | 'faq'
   | 'find'
   | 'favs'
   | 'shareFavs'
@@ -77,14 +82,33 @@ export type Messages = {
   tab: Record<SectionId, string>
   menu: {
     newBadge: (n: number) => string
-    /** Sticker next to a brand-new section in the menu. */
-    newTag: string
     ariaNew: (label: string, n: number) => string
     ariaSaved: (label: string, n: number) => string
-    navigate: string
-    confirm: string
     mainMenu: string
     slideshowAria: string
+    /** Small links under the main menu (screen readers). */
+    more: string
+    /** Community Hub block: the line under its name, with and without the event. */
+    hubEvent: string
+    hubVote: string
+    /** Sticker while the event runs, and what it means for screen readers. */
+    live: string
+    eventAria: string
+    savedCount: (n: number) => string
+    savedNone: string
+    /** Small tab that explains the site in three steps: find, buy, ship. */
+    newHere: string
+    newHereLead: string
+    steps: { title: string; body: string }[]
+    shipping: string
+    shippingSub: string
+    whatsNew: string
+    /** Bottom bar on phones. */
+    quickMenu: string
+    barMenu: string
+    barCommunity: string
+    barSaved: string
+    barShipping: string
   }
   common: {
     menu: string
@@ -117,7 +141,13 @@ export type Messages = {
     /** Intro on a brand page: brand, item count, its top categories (already translated). */
     brandIntro: (brand: string, n: number, categories: string) => string
   }
-  sellers: { intro: string }
+  sellers: {
+    intro: string
+    /** Heading above the smaller sellers. */
+    more: string
+    /** Seller page: name, item count, top categories (already translated). */
+    pageIntro: (seller: string, n: number, categories: string) => string
+  }
   grid: {
     shuffle: string
     shuffleAria: string
@@ -180,8 +210,30 @@ export type Messages = {
     findSeller: string
     noMatch: (q: string) => string
   }
+  /** Links to the shipping estimate and the FAQ. */
+  tools: {
+    shippingCard: string
+    faqCard: string
+    /** On an item page: opens the estimate for that kind of item. */
+    estimate: string
+  }
+  sort: {
+    sort: string
+    price: string
+    /** Names of the pages' own orders. */
+    mixed: string
+    hottest: string
+    newest: string
+    low: string
+    high: string
+    anyPrice: string
+    under: (amount: string) => string
+    /** Continues a Sellers search in All Items. */
+    searchAll: (query: string) => string
+  }
   item: {
     seller: string
+    added: (date: string) => string
     buyOn: string
     note: string
     eurNote: string
@@ -320,9 +372,13 @@ export type Messages = {
     haveAccount: string
     howItWorks: string
     kickerDone: string
-    titleDone: string
+    titleDone: (item: string) => string
     bodyDone: string
-    openItem: string
+    yesOpen: (item: string) => string
+    notYet: string
+    savedTitle: string
+    finishSignup: string
+    signedUp: string
   }
   whatsNew: {
     button: string
@@ -363,13 +419,32 @@ const en: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} NEW`,
-    newTag: 'NEW',
     ariaNew: (label, n) => `${label}, ${n} new this week`,
     ariaSaved: (label, n) => `${label}, ${n} saved`,
-    navigate: 'NAVIGATE',
-    confirm: 'CONFIRM',
     mainMenu: 'Main menu',
     slideshowAria: 'Open all items',
+    more: 'More links',
+    hubEvent: 'Win your wishlist by Dec 31',
+    hubVote: 'Vote for your grails',
+    live: 'GIFT EVENT LIVE',
+    eventAria: 'Christmas gift event is live',
+    savedCount: (n) => `${n} saved`,
+    savedNone: 'Tap a heart',
+    newHere: 'New here?',
+    newHereLead: 'We find the pieces. You buy them on Kakobuy.',
+    steps: [
+      { title: 'FIND A PIECE', body: 'See this week’s new finds' },
+      { title: 'BUY IT ON KAKOBUY', body: 'Short video, step by step' },
+      { title: 'SHIP IT HOME', body: 'See the cost for your country' },
+    ],
+    shipping: 'SHIPPING',
+    shippingSub: 'Get an estimate',
+    whatsNew: 'What’s new',
+    quickMenu: 'Quick menu',
+    barMenu: 'Menu',
+    barCommunity: 'Community',
+    barSaved: 'Saved',
+    barShipping: 'Shipping',
   },
   common: {
     menu: 'MENU',
@@ -401,7 +476,12 @@ const en: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('en', n)} ${brand} ${n === 1 ? 'find' : 'finds'} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. New pieces added every day.`,
   },
-  sellers: { intro: 'Every plug in one place, every seller verified before they touch the feed.' },
+  sellers: {
+    intro: 'Every plug in one place, every seller verified before they touch the feed.',
+    more: 'MORE SELLERS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('en', n)} ${n === 1 ? 'find' : 'finds'} from ${seller} with direct Kakobuy links${categories ? `, mostly ${categories}` : ''}. Newest first.`,
+  },
   grid: {
     shuffle: 'SHUFFLE',
     shuffleAria: 'Shuffle products',
@@ -462,8 +542,26 @@ const en: Messages = {
     findSeller: 'Find a seller…',
     noMatch: (q) => `No matches for “${q}”.`,
   },
+  tools: {
+    shippingCard: 'What will shipping cost?',
+    faqCard: 'Questions and answers',
+    estimate: 'SHIPPING ESTIMATE',
+  },
+  sort: {
+    sort: 'SORT',
+    price: 'PRICE',
+    mixed: 'MIXED',
+    hottest: 'MOST WANTED',
+    newest: 'NEWEST',
+    low: 'PRICE: LOW TO HIGH',
+    high: 'PRICE: HIGH TO LOW',
+    anyPrice: 'ANY',
+    under: (x) => `UNDER ${x}`,
+    searchAll: (q) => `SEARCH ALL ITEMS FOR “${q}”`,
+  },
   item: {
     seller: 'SELLER',
+    added: (d) => `ADDED ${d}`,
     buyOn: 'BUY ON KAKOBUY',
     note: 'Price is the seller’s listing converted by Kakobuy. Shipping is paid separately once your haul reaches the warehouse.',
     eurNote: 'Prices in € are an estimate at today’s exchange rate.',
@@ -625,16 +723,20 @@ const en: Messages = {
   },
   gate: {
     kicker: 'BEFORE YOU BUY',
-    title: 'FIRST TIME ON KAKOBUY?',
-    body: `Kakobuy buys the item in China and ships it to you. Create your account with our link first: new accounts get $${COUPON_VALUE}+ in coupons.`,
+    title: 'TWO STEPS TO GET THIS ITEM',
+    body: `First make a free Kakobuy account with our link: new accounts get $${COUPON_VALUE}+ in coupons. Then come back here and we’ll open your item.`,
     newHere: 'I’M NEW · CREATE MY ACCOUNT',
     newHereSub: `+ $${COUPON_VALUE}+ in coupons, then come back here`,
     haveAccount: 'I ALREADY HAVE AN ACCOUNT',
     howItWorks: 'HOW IT WORKS (VIDEO)',
     kickerDone: 'NEXT STEP',
-    titleDone: 'ACCOUNT READY?',
+    titleDone: (item) => `ACCOUNT MADE? OPEN YOUR ${item}`,
     bodyDone: 'Once you’ve signed up in the other tab, open the item: it’ll be waiting for you on Kakobuy.',
-    openItem: 'OPEN THE ITEM',
+    yesOpen: (item) => `YES, OPEN MY ${item}`,
+    notYet: 'NOT YET, FINISH SIGNUP',
+    savedTitle: 'YOUR ITEM IS STILL SAVED',
+    finishSignup: 'FINISH SIGNUP',
+    signedUp: 'I’VE SIGNED UP, OPEN IT',
   },
   whatsNew: {
     button: 'WHAT’S NEW',
@@ -647,6 +749,11 @@ const en: Messages = {
     gotIt: 'GOT IT',
     open: 'OPEN',
     cards: {
+      wishlist: { title: 'WIN YOUR WISHLIST', body: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).' },
+      sellers: { title: 'SELLER PAGES', body: 'Every seller now has a picture and a page with all their finds.' },
+      shipping: { title: 'SHIPPING ESTIMATE', body: 'Tap what you’re ordering, pick your country and see what the parcel will cost.' },
+      sort: { title: 'SORT BY PRICE', body: 'Lowest or highest first, or only the price range you want.' },
+      faq: { title: 'QUESTIONS AND ANSWERS', body: 'Ordering, shipping and returns, answered in one place.' },
       find: { title: 'FIND A PIECE', body: 'Latest Drops shows the week’s new finds. All Items has everything, with search and filters.' },
       favs: { title: 'SAVE WHAT YOU LIKE', body: 'Tap the ♥ on any item to keep it in My Favourites. No account, no sign-up.' },
       shareFavs: { title: 'SHARE YOUR FAVOURITES', body: 'Send your whole list in one link. Friends can save it to theirs in one tap.' },
@@ -688,13 +795,32 @@ const fr: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${n > 1 ? 'NOUVEAUX' : 'NOUVEAU'}`,
-    newTag: 'NOUVEAU',
     ariaNew: (label, n) => `${label}, ${n} ${n > 1 ? 'nouveautés' : 'nouveauté'} cette semaine`,
     ariaSaved: (label, n) => `${label}, ${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
-    navigate: 'NAVIGUER',
-    confirm: 'VALIDER',
     mainMenu: 'Menu principal',
     slideshowAria: 'Ouvrir le catalogue',
+    more: 'Autres liens',
+    hubEvent: 'Gagne ta wishlist avant le 31 déc.',
+    hubVote: 'Vote pour tes grails',
+    live: 'CADEAUX À GAGNER',
+    eventAria: 'L’événement cadeaux de Noël est en cours',
+    savedCount: (n) => `${n} ${n > 1 ? 'enregistrés' : 'enregistré'}`,
+    savedNone: 'Touche un cœur',
+    newHere: 'Nouveau ici ?',
+    newHereLead: 'On trouve les pièces. Tu les achètes sur Kakobuy.',
+    steps: [
+      { title: 'TROUVE UNE PIÈCE', body: 'Les nouveautés de la semaine' },
+      { title: 'ACHÈTE SUR KAKOBUY', body: 'Une courte vidéo, étape par étape' },
+      { title: 'FAIS-TOI LIVRER', body: 'Le prix pour ton pays' },
+    ],
+    shipping: 'LIVRAISON',
+    shippingSub: 'Estimer le prix',
+    whatsNew: 'Quoi de neuf',
+    quickMenu: 'Menu rapide',
+    barMenu: 'Menu',
+    barCommunity: 'Communauté',
+    barSaved: 'Favoris',
+    barShipping: 'Livraison',
   },
   common: {
     menu: 'MENU',
@@ -726,7 +852,12 @@ const fr: Messages = {
     brandIntro: (brand, n, categories) =>
       `${formatCount('fr', n)} ${n > 1 ? 'trouvailles' : 'trouvaille'} ${brand} avec liens Kakobuy directs${categories ? `, surtout : ${categories}` : ''}. De nouvelles pièces chaque jour.`,
   },
-  sellers: { intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.' },
+  sellers: {
+    intro: 'Tous les vendeurs au même endroit, chacun vérifié avant d’apparaître ici.',
+    more: 'AUTRES VENDEURS',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('fr', n)} ${n === 1 ? 'article' : 'articles'} de ${seller} avec liens Kakobuy directs${categories ? `, surtout ${categories}` : ''}. Les plus récents d’abord.`,
+  },
   grid: {
     shuffle: 'MÉLANGER',
     shuffleAria: 'Mélanger les articles',
@@ -791,8 +922,26 @@ const fr: Messages = {
     findSeller: 'Chercher un vendeur…',
     noMatch: (q) => `Aucun résultat pour « ${q} ».`,
   },
+  tools: {
+    shippingCard: 'Combien coûtera la livraison ?',
+    faqCard: 'Questions et réponses',
+    estimate: 'ESTIMER LA LIVRAISON',
+  },
+  sort: {
+    sort: 'TRI',
+    price: 'PRIX',
+    mixed: 'MÉLANGÉ',
+    hottest: 'LES PLUS DEMANDÉS',
+    newest: 'NOUVEAUTÉS',
+    low: 'PRIX CROISSANT',
+    high: 'PRIX DÉCROISSANT',
+    anyPrice: 'TOUS',
+    under: (x) => `MOINS DE ${x}`,
+    searchAll: (q) => `CHERCHER « ${q} » DANS TOUS LES ARTICLES`,
+  },
   item: {
     seller: 'VENDEUR',
+    added: (d) => `AJOUTÉ LE ${d}`,
     buyOn: 'ACHETER SUR KAKOBUY',
     note: 'Prix de l’annonce du vendeur, converti par Kakobuy. La livraison se paie à part, une fois ton colis arrivé à l’entrepôt.',
     eurNote: 'Les prix en € sont une estimation au taux de change du jour.',
@@ -954,16 +1103,20 @@ const fr: Messages = {
   },
   gate: {
     kicker: 'AVANT D’ACHETER',
-    title: 'PREMIÈRE FOIS SUR KAKOBUY ?',
-    body: `Kakobuy achète l’article en Chine et te l’envoie. Crée d’abord ton compte avec notre lien : les nouveaux comptes reçoivent plus de ${COUPON_VALUE} $ de coupons.`,
+    title: 'DEUX ÉTAPES POUR AVOIR CET ARTICLE',
+    body: `Crée d’abord un compte Kakobuy gratuit avec notre lien : les nouveaux comptes reçoivent plus de ${COUPON_VALUE} $ de coupons. Reviens ensuite ici et on ouvrira ton article.`,
     newHere: 'JE SUIS NOUVEAU · CRÉER MON COMPTE',
     newHereSub: `+ ${COUPON_VALUE} $ de coupons, puis reviens ici`,
     haveAccount: 'J’AI DÉJÀ UN COMPTE',
     howItWorks: 'COMMENT ÇA MARCHE (VIDÉO)',
     kickerDone: 'ÉTAPE SUIVANTE',
-    titleDone: 'COMPTE CRÉÉ ?',
+    titleDone: (item) => `COMPTE CRÉÉ ? OUVRE TON ARTICLE : ${item}`,
     bodyDone: 'Une fois inscrit dans l’autre onglet, ouvre l’article : il t’attend sur Kakobuy.',
-    openItem: 'OUVRIR L’ARTICLE',
+    yesOpen: () => 'OUI, OUVRIR MON ARTICLE',
+    notYet: 'PAS ENCORE, FINIR L’INSCRIPTION',
+    savedTitle: 'TON ARTICLE EST TOUJOURS LÀ',
+    finishSignup: 'FINIR L’INSCRIPTION',
+    signedUp: 'JE SUIS INSCRIT, OUVRIR L’ARTICLE',
   },
   whatsNew: {
     button: 'NOUVEAUTÉS DU SITE',
@@ -976,6 +1129,11 @@ const fr: Messages = {
     gotIt: 'COMPRIS',
     open: 'OUVRIR',
     cards: {
+      wishlist: { title: 'GAGNE TA WISHLIST', body: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).' },
+      sellers: { title: 'UNE PAGE PAR VENDEUR', body: 'Chaque vendeur a maintenant une photo et une page avec tous ses articles.' },
+      shipping: { title: 'ESTIMER LA LIVRAISON', body: 'Touche ce que tu commandes, choisis ton pays et vois combien coûtera le colis.' },
+      sort: { title: 'TRI PAR PRIX', body: 'Du moins cher au plus cher, l’inverse, ou seulement la gamme de prix que tu veux.' },
+      faq: { title: 'QUESTIONS ET RÉPONSES', body: 'Commande, livraison et retours, tout au même endroit.' },
       find: { title: 'TROUVE UNE PIÈCE', body: 'Nouveautés montre les trouvailles de la semaine. Le Catalogue contient tout, avec recherche et filtres.' },
       favs: { title: 'GARDE CE QUI TE PLAÎT', body: 'Touche le ♥ sur n’importe quel article pour le garder dans Mes favoris. Sans compte, sans inscription.' },
       shareFavs: { title: 'PARTAGE TES FAVORIS', body: 'Envoie toute ta liste en un seul lien. Tes potes peuvent l’ajouter à leurs favoris en un geste.' },
@@ -1052,13 +1210,32 @@ const ru: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('ru', n, ruForms('НОВЫЙ', 'НОВЫХ', 'НОВЫХ'))}`,
-    newTag: 'НОВОЕ',
     ariaNew: (label, n) => `${label}: новинок за неделю — ${n}`,
     ariaSaved: (label, n) => `${label}: сохранено — ${n}`,
-    navigate: 'НАВИГАЦИЯ',
-    confirm: 'ВЫБРАТЬ',
     mainMenu: 'Главное меню',
     slideshowAria: 'Открыть каталог',
+    more: 'Другие ссылки',
+    hubEvent: 'Выиграй вишлист до 31 декабря',
+    hubVote: 'Голосуй за свои грейлы',
+    live: 'РОЗЫГРЫШ ПОДАРКОВ',
+    eventAria: 'Идёт рождественский розыгрыш подарков',
+    savedCount: (n) => `Сохранено: ${n}`,
+    savedNone: 'Нажми на ♥',
+    newHere: 'Впервые здесь?',
+    newHereLead: 'Мы находим вещи. Ты покупаешь их на Kakobuy.',
+    steps: [
+      { title: 'НАЙДИ ВЕЩЬ', body: 'Новинки этой недели' },
+      { title: 'КУПИ НА KAKOBUY', body: 'Короткое видео, шаг за шагом' },
+      { title: 'ОФОРМИ ДОСТАВКУ', body: 'Узнай цену для своей страны' },
+    ],
+    shipping: 'ДОСТАВКА',
+    shippingSub: 'Узнать цену',
+    whatsNew: 'Что нового',
+    quickMenu: 'Быстрое меню',
+    barMenu: 'Меню',
+    barCommunity: 'Сообщество',
+    barSaved: 'Избранное',
+    barShipping: 'Доставка',
   },
   common: {
     menu: 'МЕНЮ',
@@ -1091,7 +1268,12 @@ const ru: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('ru', n)} ${plural('ru', n, ruForms('находка', 'находки', 'находок'))} с прямыми ссылками на Kakobuy${categories ? `, чаще всего ${categories}` : ''}. Новые вещи каждый день.`,
   },
-  sellers: { intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.' },
+  sellers: {
+    intro: 'Все продавцы в одном месте — каждый проверен, прежде чем попасть в ленту.',
+    more: 'ДРУГИЕ ПРОДАВЦЫ',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('ru', n)} ${plural('ru', n, ruForms('товар', 'товара', 'товаров'))} от ${seller} с прямыми ссылками на Kakobuy${categories ? `, в основном ${categories}` : ''}. Сначала новые.`,
+  },
   grid: {
     shuffle: 'ПЕРЕМЕШАТЬ',
     shuffleAria: 'Перемешать товары',
@@ -1153,8 +1335,26 @@ const ru: Messages = {
     findSeller: 'Найти продавца…',
     noMatch: (q) => `Ничего не найдено по запросу «${q}».`,
   },
+  tools: {
+    shippingCard: 'Сколько будет стоить доставка?',
+    faqCard: 'Вопросы и ответы',
+    estimate: 'РАССЧИТАТЬ ДОСТАВКУ',
+  },
+  sort: {
+    sort: 'СОРТИРОВКА',
+    price: 'ЦЕНА',
+    mixed: 'ВПЕРЕМЕШКУ',
+    hottest: 'САМЫЕ ПОПУЛЯРНЫЕ',
+    newest: 'СНАЧАЛА НОВЫЕ',
+    low: 'СНАЧАЛА ДЕШЁВЫЕ',
+    high: 'СНАЧАЛА ДОРОГИЕ',
+    anyPrice: 'ЛЮБАЯ',
+    under: (x) => `ДО ${x}`,
+    searchAll: (q) => `ИСКАТЬ «${q}» ПО ВСЕМ ТОВАРАМ`,
+  },
   item: {
     seller: 'ПРОДАВЕЦ',
+    added: (d) => `ДОБАВЛЕНО ${d}`,
     buyOn: 'КУПИТЬ НА KAKOBUY',
     note: 'Цена продавца, пересчитанная Kakobuy. Доставка оплачивается отдельно, когда посылка придёт на склад.',
     eurNote: 'Цены в € — примерный пересчёт по сегодняшнему курсу.',
@@ -1316,16 +1516,20 @@ const ru: Messages = {
   },
   gate: {
     kicker: 'ПЕРЕД ПОКУПКОЙ',
-    title: 'ВПЕРВЫЕ НА KAKOBUY?',
-    body: `Kakobuy выкупает товар в Китае и отправляет его тебе. Сначала создай аккаунт по нашей ссылке: новые аккаунты получают купоны на $${COUPON_VALUE}+.`,
+    title: 'ДВА ШАГА ДО ЭТОГО ТОВАРА',
+    body: `Сначала создай бесплатный аккаунт Kakobuy по нашей ссылке: новые аккаунты получают купоны на $${COUPON_VALUE}+. Потом вернись сюда, и мы откроем твой товар.`,
     newHere: 'Я НОВИЧОК · СОЗДАТЬ АККАУНТ',
     newHereSub: `+ купоны на $${COUPON_VALUE}+, потом вернись сюда`,
     haveAccount: 'У МЕНЯ УЖЕ ЕСТЬ АККАУНТ',
     howItWorks: 'КАК ЭТО РАБОТАЕТ (ВИДЕО)',
     kickerDone: 'СЛЕДУЮЩИЙ ШАГ',
-    titleDone: 'АККАУНТ ГОТОВ?',
+    titleDone: (item) => `АККАУНТ ГОТОВ? ОТКРОЙ СВОЙ ТОВАР: ${item}`,
     bodyDone: 'Когда зарегистрируешься в другой вкладке, открой товар: он будет ждать тебя на Kakobuy.',
-    openItem: 'ОТКРЫТЬ ТОВАР',
+    yesOpen: () => 'ДА, ОТКРЫТЬ МОЙ ТОВАР',
+    notYet: 'ЕЩЁ НЕТ, ЗАКОНЧИТЬ РЕГИСТРАЦИЮ',
+    savedTitle: 'ТВОЙ ТОВАР ВСЁ ЕЩЁ СОХРАНЁН',
+    finishSignup: 'ЗАКОНЧИТЬ РЕГИСТРАЦИЮ',
+    signedUp: 'АККАУНТ ГОТОВ, ОТКРЫТЬ ТОВАР',
   },
   whatsNew: {
     button: 'ЧТО НОВОГО',
@@ -1338,6 +1542,11 @@ const ru: Messages = {
     gotIt: 'ПОНЯТНО',
     open: 'ОТКРЫТЬ',
     cards: {
+      wishlist: { title: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ', body: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).' },
+      sellers: { title: 'СТРАНИЦЫ ПРОДАВЦОВ', body: 'У каждого продавца теперь есть картинка и страница со всеми его товарами.' },
+      shipping: { title: 'РАСЧЁТ ДОСТАВКИ', body: 'Отметь, что заказываешь, выбери страну и узнай, сколько будет стоить посылка.' },
+      sort: { title: 'СОРТИРОВКА ПО ЦЕНЕ', body: 'Сначала дешёвые, сначала дорогие или только нужный диапазон цен.' },
+      faq: { title: 'ВОПРОСЫ И ОТВЕТЫ', body: 'Заказ, доставка и возврат: всё в одном месте.' },
       find: { title: 'НАЙДИ ВЕЩЬ', body: 'В Новинках — находки этой недели. В Каталоге — всё сразу, с поиском и фильтрами.' },
       favs: { title: 'СОХРАНЯЙ ПОНРАВИВШЕЕСЯ', body: 'Нажми ♥ на любом товаре, чтобы сохранить его в Избранное. Без аккаунта и регистрации.' },
       shareFavs: { title: 'ДЕЛИСЬ ИЗБРАННЫМ', body: 'Отправь весь список одной ссылкой. Друзья смогут сохранить его к себе одним нажатием.' },
@@ -1414,13 +1623,32 @@ const pl: Messages = {
   },
   menu: {
     newBadge: (n) => `${n} ${plural('pl', n, plForms('NOWY', 'NOWE', 'NOWYCH'))}`,
-    newTag: 'NOWE',
     ariaNew: (label, n) => `${label}: nowości w tym tygodniu — ${n}`,
     ariaSaved: (label, n) => `${label}: zapisane — ${n}`,
-    navigate: 'NAWIGACJA',
-    confirm: 'WYBIERZ',
     mainMenu: 'Menu główne',
     slideshowAria: 'Otwórz katalog',
+    more: 'Więcej linków',
+    hubEvent: 'Wygraj wishlistę do 31 grudnia',
+    hubVote: 'Głosuj na swoje graile',
+    live: 'TRWA KONKURS',
+    eventAria: 'Trwa świąteczny konkurs z prezentami',
+    savedCount: (n) => `Zapisane: ${n}`,
+    savedNone: 'Kliknij ♥',
+    newHere: 'Pierwszy raz tutaj?',
+    newHereLead: 'My znajdujemy rzeczy. Ty kupujesz je na Kakobuy.',
+    steps: [
+      { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'Nowości z tego tygodnia' },
+      { title: 'KUP NA KAKOBUY', body: 'Krótki film, krok po kroku' },
+      { title: 'ZAMÓW WYSYŁKĘ', body: 'Sprawdź koszt dla swojego kraju' },
+    ],
+    shipping: 'WYSYŁKA',
+    shippingSub: 'Oblicz koszt',
+    whatsNew: 'Co nowego',
+    quickMenu: 'Szybkie menu',
+    barMenu: 'Menu',
+    barCommunity: 'Społeczność',
+    barSaved: 'Ulubione',
+    barShipping: 'Wysyłka',
   },
   common: {
     menu: 'MENU',
@@ -1453,7 +1681,12 @@ const pl: Messages = {
     brandIntro: (brand, n, categories) =>
       `${brand}: ${formatCount('pl', n)} ${plural('pl', n, plForms('znalezisko', 'znaleziska', 'znalezisk'))} z bezpośrednimi linkami do Kakobuy${categories ? `, głównie ${categories}` : ''}. Nowe rzeczy codziennie.`,
   },
-  sellers: { intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.' },
+  sellers: {
+    intro: 'Wszyscy sprzedawcy w jednym miejscu, każdy sprawdzony, zanim trafi do feedu.',
+    more: 'INNI SPRZEDAWCY',
+    pageIntro: (seller, n, categories) =>
+      `${formatCount('pl', n)} ${plural('pl', n, { one: 'produkt', few: 'produkty', many: 'produktów', other: 'produktu' })} od ${seller} z bezpośrednimi linkami Kakobuy${categories ? `, głównie ${categories}` : ''}. Najnowsze na początku.`,
+  },
   grid: {
     shuffle: 'WYMIESZAJ',
     shuffleAria: 'Wymieszaj produkty',
@@ -1515,8 +1748,26 @@ const pl: Messages = {
     findSeller: 'Szukaj sprzedawcy…',
     noMatch: (q) => `Brak wyników dla „${q}”.`,
   },
+  tools: {
+    shippingCard: 'Ile będzie kosztować wysyłka?',
+    faqCard: 'Pytania i odpowiedzi',
+    estimate: 'OBLICZ KOSZT WYSYŁKI',
+  },
+  sort: {
+    sort: 'SORTUJ',
+    price: 'CENA',
+    mixed: 'WYMIESZANE',
+    hottest: 'NAJPOPULARNIEJSZE',
+    newest: 'NAJNOWSZE',
+    low: 'CENA ROSNĄCO',
+    high: 'CENA MALEJĄCO',
+    anyPrice: 'DOWOLNA',
+    under: (x) => `PONIŻEJ ${x}`,
+    searchAll: (q) => `SZUKAJ „${q}” WE WSZYSTKICH`,
+  },
   item: {
     seller: 'SPRZEDAWCA',
+    added: (d) => `DODANO ${d}`,
     buyOn: 'KUP NA KAKOBUY',
     note: 'Cena z oferty sprzedawcy przeliczona przez Kakobuy. Za wysyłkę płacisz osobno, gdy paczka dotrze do magazynu.',
     eurNote: 'Ceny w € to szacunek według dzisiejszego kursu.',
@@ -1678,16 +1929,20 @@ const pl: Messages = {
   },
   gate: {
     kicker: 'ZANIM KUPISZ',
-    title: 'PIERWSZY RAZ NA KAKOBUY?',
-    body: `Kakobuy kupuje produkt w Chinach i wysyła go do ciebie. Najpierw załóż konto przez nasz link: nowe konta dostają kupony o wartości $${COUPON_VALUE}+.`,
+    title: 'DWA KROKI DO TEGO PRODUKTU',
+    body: `Najpierw załóż darmowe konto Kakobuy przez nasz link: nowe konta dostają kupony o wartości $${COUPON_VALUE}+. Potem wróć tutaj, a otworzymy twój produkt.`,
     newHere: 'JESTEM NOWY · ZAŁÓŻ KONTO',
     newHereSub: `+ kupony o wartości $${COUPON_VALUE}+, potem wróć tutaj`,
     haveAccount: 'MAM JUŻ KONTO',
     howItWorks: 'JAK TO DZIAŁA (WIDEO)',
     kickerDone: 'NASTĘPNY KROK',
-    titleDone: 'KONTO GOTOWE?',
+    titleDone: (item) => `KONTO GOTOWE? OTWÓRZ SWÓJ PRODUKT: ${item}`,
     bodyDone: 'Gdy zarejestrujesz się w drugiej karcie, otwórz produkt: będzie na ciebie czekał na Kakobuy.',
-    openItem: 'OTWÓRZ PRODUKT',
+    yesOpen: () => 'TAK, OTWÓRZ MÓJ PRODUKT',
+    notYet: 'JESZCZE NIE, DOKOŃCZ REJESTRACJĘ',
+    savedTitle: 'TWÓJ PRODUKT NADAL CZEKA',
+    finishSignup: 'DOKOŃCZ REJESTRACJĘ',
+    signedUp: 'MAM JUŻ KONTO, OTWÓRZ PRODUKT',
   },
   whatsNew: {
     button: 'CO NOWEGO',
@@ -1700,6 +1955,11 @@ const pl: Messages = {
     gotIt: 'ROZUMIEM',
     open: 'OTWÓRZ',
     cards: {
+      wishlist: { title: 'WYGRAJ SWOJĄ WISHLISTĘ', body: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).' },
+      sellers: { title: 'STRONY SPRZEDAWCÓW', body: 'Każdy sprzedawca ma teraz zdjęcie i stronę ze wszystkimi swoimi produktami.' },
+      shipping: { title: 'KOSZT WYSYŁKI', body: 'Zaznacz, co zamawiasz, wybierz kraj i zobacz, ile będzie kosztować paczka.' },
+      sort: { title: 'SORTOWANIE PO CENIE', body: 'Od najtańszych, od najdroższych albo tylko wybrany zakres cen.' },
+      faq: { title: 'PYTANIA I ODPOWIEDZI', body: 'Zamówienia, wysyłka i zwroty w jednym miejscu.' },
       find: { title: 'ZNAJDŹ COŚ DLA SIEBIE', body: 'W Nowościach są znaleziska z tego tygodnia. W Katalogu jest wszystko, z wyszukiwarką i filtrami.' },
       favs: { title: 'ZAPISUJ TO, CO LUBISZ', body: 'Kliknij ♥ przy dowolnym produkcie, żeby zapisać go w Ulubionych. Bez konta i bez rejestracji.' },
       shareFavs: { title: 'UDOSTĘPNIAJ ULUBIONE', body: 'Wyślij całą listę jednym linkiem. Znajomi zapiszą ją u siebie jednym kliknięciem.' },

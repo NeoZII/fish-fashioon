@@ -21,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
+import upscale
 from common import BUILDER, MAX_ID, ROOT, SLOTS, highest_id_ever, load, match, plain, product_number
 
 CATALOGUE = "https://www.fashionsea.online/api/catalogue"
@@ -32,6 +33,7 @@ SLOT = {
     **dict.fromkeys(["CAPS", "HATS"], "head"),
     **dict.fromkeys(["ACCESSORIES", "BAGS", "BACKPACKS", "BELTS", "GLOVES", "SCARVES", "JEWELLERY"], "extra"),
 }
+SIZE = 900  # long side of a finished picture
 PAIRS = {"shoes", "extra"}  # keep several separate shapes, not only the biggest
 
 
@@ -174,7 +176,7 @@ def model(im, pair):
     import numpy as np
     from rembg import new_session, remove
     from scipy import ndimage as nd
-    session = session or new_session("isnet-general-use")
+    session = session or new_session(os.environ.get("FIT_MODEL", "isnet-general-use"))
     al = np.asarray(remove(im, session=session, only_mask=True)).astype(np.float32) / 255
     parts, count = nd.label(al > 0.24)
     if not count:
@@ -194,20 +196,28 @@ def finish(rgb, al):
     solid = al > 0.97
     if solid.sum() < 500:
         return None
-    near = (al > 0) & ~solid
+    # Everything that isn't solid fabric takes the colour of the nearest fabric, so no background is left in the edge.
     idx = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True)
-    colour = rgb.copy()
-    colour[near] = rgb[idx[0][near], idx[1][near]]
+    colour = rgb[idx[0], idx[1]]
     ys, xs = np.where(al > 0.1)
-    box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
     out = Image.fromarray(colour).crop(box)
     A = Image.fromarray((al * 255).astype("uint8")).crop(box)
     m = max(out.size)
-    target = 900 if m > 900 else min(800, int(m * 1.6)) if m < 800 else m
-    if target != m:
-        size = tuple(max(1, round(v * target / m)) for v in out.size)
-        out, A = out.resize(size, Image.LANCZOS), A.resize(size, Image.LANCZOS)
-    out = out.filter(ImageFilter.UnsharpMask(1.3, 65 if m >= 800 else 95, 2))
+    small = m < SIZE * 0.95
+    smart = small and upscale.available()
+    target = SIZE if smart or not small else min(800, int(m * 1.6)) if m < 800 else m
+    size = tuple(max(1, round(v * target / m)) for v in out.size)
+    plain_out = out.resize(size, Image.LANCZOS)
+    if smart:
+        big = Image.blend(upscale.x4(out).resize(size, Image.LANCZOS), plain_out, 0.2)
+        out = upscale.restore(big.filter(ImageFilter.UnsharpMask(1.0, 35, 2)), out, A)
+        k = target / m
+        soft = nd.gaussian_filter(np.asarray(A.resize(size, Image.BICUBIC)).astype(np.float32) / 255, 0.35 * k)
+        A = Image.fromarray((np.clip((soft - 0.5) * min(k, 2.2) + 0.5, 0, 1) * 255).astype("uint8"))
+    else:
+        out = plain_out.filter(ImageFilter.UnsharpMask(1.3, 65 if m >= 800 else 95, 2))
+        A = A.resize(size, Image.LANCZOS)
     out.putalpha(A)
     return out
 

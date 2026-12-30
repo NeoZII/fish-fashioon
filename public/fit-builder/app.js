@@ -47,14 +47,21 @@ const picked = new Map, now = s => { const w = week(); let e = picked.get(s); if
 const pressed = (id, on, s, n) => `<button id="${id}" aria-pressed="${on}">${s}${n === undefined ? '' : ` <i>${n}</i>`}</button>`;
 
 // Pictures. The small one from the list stands in until the sharp one is there, so a piece lands at once.
-const imgs = new Map;
-function image(id) { const e = imgs.get(id); if (e) return e.im; get(id); return imgs.get(id)?.im || null; }
+// Only so many full pictures stay, so trying on hundreds of pieces doesn't run a phone out of memory. What a fit wears always stays.
+const imgs = new Map, maps = new Map, ROOM_PICS = matchMedia('(pointer:coarse)').matches ? 80e6 : 240e6; // bytes once decoded
+function used(id) { const e = imgs.get(id); if (e) { imgs.delete(id); imgs.set(id, e); } return e; } // the Map's order is oldest first
+function trim() {
+  const worn = new Set(st.fits.flatMap(f => f.items.map(i => i.id))), spare = []; let held = 0;
+  for (const [id, e] of imgs) if (e.sharp && P[id]?.s !== 'own') { const n = e.im.width * e.im.height * 4; held += n; if (!worn.has(id)) spare.push([id, n]); }
+  for (const [id, n] of spare) { if (held <= ROOM_PICS) break; imgs.delete(id); maps.delete(id); held -= n; }
+}
+function image(id) { const e = used(id); if (e) return e.im; get(id); return imgs.get(id)?.im || null; }
 function get(id) {
-  let e = imgs.get(id); if (e) return e.p;
+  let e = used(id); if (e) return e.p;
   e = {im: null, sharp: false}; imgs.set(id, e);
   const load = async src => { const m = new Image; m.src = src; await m.decode(); return m; };
   if (P[id].thumb !== P[id].src) load(P[id].thumb).then(m => { if (!e.sharp) { e.im = m; paint(); } }).catch(() => {});
-  e.p = (async () => { for (const wait of [0, 900]) { try { if (wait) await new Promise(r => setTimeout(r, wait)); e.im = await load(P[id].src); e.sharp = true; paint(); return; } catch {} } imgs.delete(id); })();
+  e.p = (async () => { for (const wait of [0, 900]) { try { if (wait) await new Promise(r => setTimeout(r, wait)); e.im = await load(P[id].src); e.sharp = true; trim(); paint(); return; } catch {} } imgs.delete(id); })();
   return e.p;
 }
 const intro = () => atEdge && pane === 'video' && (which === 'end' || st.open.on) ? which : null;
@@ -125,7 +132,6 @@ function select() {
   const {W, H, s, ox, oy} = frame(st.ratio, fit().L), h = i.w / P[i.id].r;
   e.style.cssText = `width:${i.w * s / W * 100}%;height:${h * s / H * 100}%;left:${(ox + (i.x - i.w / 2) * s) / W * 100}%;top:${(oy + (i.y - h / 2) * s) / H * 100}%;transform:rotate(${i.a}deg)`;
 }
-const maps = new Map;
 function solid(id, u, v) { // is there cloth at this point of the picture (0..1)?
   const im = image(id); if (!im || u < 0 || v < 0 || u > 1 || v > 1) return false; let m = maps.get(id);
   if (!m) { const w = 72, h = Math.max(8, Math.round(72 / P[id].r)), c = canvas(w, h), g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0, w, h); m = {w, h, d: g.getImageData(0, 0, w, h).data}; maps.set(id, m); }

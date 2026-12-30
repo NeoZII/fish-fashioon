@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { headers } from 'next/headers'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
 import { unpackAll } from '@/public/fit-builder/fit.js'
@@ -87,6 +88,28 @@ export async function builderPage(code: string, fit: SharedFit | null) {
   return html.replace(/<!-- share[^]*?<!-- \/share -->/, () => tags.join('\n'))
 }
 
+/**
+ * The cut-out of a piece. On Vercel the full pictures are not packed into the function (thousands of
+ * them pass its 250 MB limit), so they come from the site itself. The small one is the safety net.
+ */
+async function cutOut(id: string): Promise<Buffer> {
+  const file = `${id}.webp`
+  if (!process.env.VERCEL) return readFile(/* turbopackIgnore: true */ join(BUILDER, 'p', file))
+  try {
+    const asked = await headers()
+    const host = asked.get('host') ?? ''
+    // Previews need a sign-in: pass on the visitor's own, and only to this same deployment.
+    const own = process.env.VERCEL_ENV === 'preview' && [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].includes(host)
+    const url = own ? `https://${host}/fit-builder/p/${file}` : linkUrl(`/fit-builder/p/${file}`)
+    const res = await fetch(url, { headers: own ? { cookie: asked.get('cookie') ?? '' } : {}, signal: AbortSignal.timeout(5000), cache: 'no-store' })
+    if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) throw new Error(`${res.status}`)
+    return Buffer.from(await res.arrayBuffer())
+  } catch (e) {
+    console.warn('Fit picture:', id, e instanceof Error ? e.message : e)
+    return readFile(join(BUILDER, 't', file))
+  }
+}
+
 /** The clothes on their background, `size` pixels. */
 async function board(fit: SharedFit, w: number, h: number) {
   const P = await pieces()
@@ -101,7 +124,7 @@ async function board(fit: SharedFit, w: number, h: number) {
       .map(async (i) => {
         const pw = Math.max(1, Math.round(i.w * s))
         const ph = Math.max(1, Math.round(pw / P[i.id].r))
-        let im = sharp(join(BUILDER, 'p', `${i.id}.webp`)).resize(pw, ph, { fit: 'fill' }).ensureAlpha()
+        let im = sharp(await cutOut(i.id)).resize(pw, ph, { fit: 'fill' }).ensureAlpha()
         if (i.f) im = im.flop()
         // Flop and rotate in one pipeline run in sharp's own order, so turn it afterwards.
         const turned = await sharp(await im.png().toBuffer())

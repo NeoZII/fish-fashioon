@@ -103,9 +103,6 @@ def report(pieces):
     size = {d: sum(f.stat().st_size for f in (BUILDER / d).glob("*.webp")) / 1e6 for d in "pt"}
     print(f"{len(pieces)} pieces, p/ {size['p']:.0f} MB, t/ {size['t']:.0f} MB, "
           f"pieces.json {(BUILDER / 'pieces.json').stat().st_size / 1e3:.0f} KB, {len(errors)} errors, {len(warnings)} warnings")
-    if size["p"] > 150:
-        print("warning: the /fit/** share routes bundle p/ (next.config.mjs). Vercel's function limit is 250 MB: "
-              "set VERCEL_SUPPORT_LARGE_FUNCTIONS=1 on the project before deploying.")
     sys.exit(1 if errors else 0)
 
 

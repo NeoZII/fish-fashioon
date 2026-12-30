@@ -47,8 +47,9 @@ const nextConfig = {
     ]
   },
   // Files read from disk by the share-preview routes.
+  outputFileTracingExcludes: { '/fit/**': ['./public/fit-builder/p/**'] },
   outputFileTracingIncludes: {
-    '/fit/**': ['./assets/fonts/**', './public/fit-builder/index.html', './public/fit-builder/pieces.json', './public/fit-builder/p/**'],
+    '/fit/**': ['./assets/fonts/**', './public/fit-builder/index.html', './public/fit-builder/pieces.json', './public/fit-builder/t/**'],
     '/api/fit-prices': ['./public/fit-builder/pieces.json'],
     '/item/**': ['./assets/fonts/**'],
     '/list/**': ['./assets/fonts/**'],

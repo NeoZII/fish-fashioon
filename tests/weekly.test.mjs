@@ -16,14 +16,15 @@ test('the week changes on Monday', () => {
 })
 
 test('a big section shows other pieces each week, and every piece within half a year', () => {
-  for (const list of sections) {
+  const huge = [1030, 1041, 1500, 3000].map((n) => Array.from({ length: n }, (_, i) => ({ id: String(i + 1) })))
+  for (const list of [...sections, ...huge]) {
     const seen = new Set()
     for (let w = from; w < from + 26; w++) {
       const now = weekly(list, w).map((p) => p.id)
       assert.equal(new Set(now).size, now.length)
       if (list.length > 24) {
         const next = weekly(list, w + 1).map((p) => p.id)
-        assert.ok(now.length >= 12 && now.length <= 40, `${now.length} pieces`)
+        assert.ok(now.length >= 12 && now.length <= Math.max(40, list.length / 25), `${now.length} pieces`)
         assert.deepEqual(next.filter((id) => now.includes(id)), [])
       }
       now.forEach((id) => seen.add(id))

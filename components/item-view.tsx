@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import type { Product } from '@/lib/data'
 import { itemPath } from '@/lib/item-key'
-import { brandPath } from '@/lib/brand-path'
+import { brandName, brandPath } from '@/lib/brand-path'
 import { sellerPath } from '@/lib/sellers'
 import { onBuyClick } from '@/lib/buy-gate'
 import { categoryLabel } from '@/lib/i18n'
@@ -74,7 +74,7 @@ export function ItemView({
 
   return (
     <div className="relative min-h-dvh w-full overflow-hidden bg-background">
-      <div className="p3-stripes pointer-events-none absolute inset-0 opacity-40" />
+      <div className="p3-stripes pointer-events-none opacity-40" />
 
       <div className="sticky top-0 z-30 border-b border-border bg-background/95">
         <header className="flex items-center justify-between gap-4 px-4 py-3 md:px-10">
@@ -228,7 +228,7 @@ export function ItemView({
                     </div>
                     <div className="flex flex-1 flex-col gap-1 p-3">
                       <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                        {p.label || p.brand}
+                        {brandName(p)}
                       </span>
                       <span className="font-display text-sm italic leading-tight tracking-wide text-foreground line-clamp-2">
                         {p.title}

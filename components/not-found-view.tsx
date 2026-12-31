@@ -8,7 +8,7 @@ export function NotFoundView() {
   const t = useT()
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 overflow-hidden bg-background px-6 text-center">
-      <div className="p3-stripes pointer-events-none absolute inset-0 opacity-40" />
+      <div className="p3-stripes pointer-events-none opacity-40" />
       <h1 className="relative font-display text-5xl italic tracking-wide text-foreground md:text-7xl">
         {t.pageNotFound.title}
       </h1>

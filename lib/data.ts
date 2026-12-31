@@ -1,3 +1,4 @@
+import { OTHER_BRAND } from './brand-path'
 import { thumbUrl } from './image'
 
 export type ViewId =
@@ -31,11 +32,11 @@ export type Product = {
   link: string
   image: string
   category: string
-  /** Real brand (column F if it's a brand, else found in the title). '' if unknown. */
+  /** Real brand (column F if it's a brand, else found in the title). OTHER if unknown or tiny. */
   brand: string
   /** Style group from column F (ARCHIVE, JAPANESE, ASIAN BRANDS…). '' if none. */
   style: string
-  /** Small label's own name when its brand chip is a group (ASIAN BRANDS). */
+  /** Small label's own name when its brand chip is a group (ASIAN BRANDS, OTHER). */
   label?: string
   price: string
   seller: string
@@ -70,12 +71,14 @@ export const CATEGORIES = [
   'HATS',
   'SCARVES',
   'GLOVES',
+  'BOXERS',
   'BELTS',
   'BAGS',
   'BACKPACKS',
   'JEWELLERY',
   'TECH',
   'FIGURES',
+  'PLUSHIES',
   'ROOM DECOR',
   'TCG',
 ] as const
@@ -158,11 +161,13 @@ export function brandCounts(items: Product[]): Map<string, number> {
   return counts
 }
 
-/** Brand chips, biggest brands first. */
+/** Brand chips, biggest brands first, OTHER always last. */
 export function brandFilters(items: Product[]): string[] {
   const counts = brandCounts(items)
-  const sorted = Array.from(counts.keys()).sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))
-  return ['ALL', ...sorted]
+  const sorted = Array.from(counts.keys())
+    .filter((b) => b !== OTHER_BRAND)
+    .sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))
+  return ['ALL', ...sorted, ...(counts.has(OTHER_BRAND) ? [OTHER_BRAND] : [])]
 }
 
 /** Style chips (column F groups), biggest first, OTHER always last. */

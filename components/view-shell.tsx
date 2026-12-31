@@ -6,6 +6,7 @@ import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
 import { QuickBar } from '@/components/quick-bar'
 import { PrefsSwitch } from '@/components/prefs-switch'
+import { curtainCovers } from '@/lib/curtain-cover'
 import { useT } from '@/lib/prefs'
 import { cn } from '@/lib/utils'
 
@@ -52,11 +53,12 @@ export function ViewShell({
   const t = useT()
   // Decided once: dropping `instant` later (the catalogue has landed) must not replay the entrance.
   const [still] = useState(instant)
+  const [underCurtain] = useState(curtainCovers)
   const barClass = accent === 'fav' ? 'bg-fav' : accent === 'primary' ? 'bg-primary' : 'bg-secondary'
 
   return (
     <div className="relative min-h-dvh w-full overflow-hidden">
-      <div className="p3-stripes pointer-events-none absolute inset-0 opacity-40" />
+      <div className="p3-stripes pointer-events-none opacity-40" />
 
       {/* sticky header + optional toolbar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/95">
@@ -110,7 +112,7 @@ export function ViewShell({
       <main
         className={cn(
           'relative z-10 px-4 pb-28 pt-5 md:px-10 md:pb-24 md:pt-8',
-          !still && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-400',
+          !still && !underCurtain && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-400',
         )}
       >
         {children}

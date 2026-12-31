@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
-import { toggleFavourite, useFavourites } from '@/lib/favourites'
+import { toggleFavourite, useIsFavourite } from '@/lib/favourites'
 import { useT } from '@/lib/prefs'
 
 /** Heart toggle for one item. `variant="card"` is the round icon on product cards. */
@@ -17,9 +17,8 @@ export function FavouriteButton({
   variant?: 'card' | 'large'
   className?: string
 }) {
-  const { isFavourite } = useFavourites()
   const t = useT()
-  const saved = isFavourite(itemKey)
+  const saved = useIsFavourite(itemKey)
 
   const onClick = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -58,21 +57,18 @@ export function FavouriteButton({
       aria-pressed={saved}
       aria-label={label}
       title={saved ? t.fav.savedTip : t.fav.saveTip}
-      className={`flex size-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors ${
+      className={`flex size-9 items-center justify-center rounded-full transition-colors ${
         saved
           ? 'bg-fav text-white shadow-[0_0_16px_-2px_var(--color-fav)]'
           : 'bg-black/55 text-white hover:bg-black/75 hover:text-fav'
       } ${className}`}
     >
-      <motion.span
+      <span
         key={String(saved)}
-        initial={{ scale: saved ? 0.4 : 1 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 14 }}
-        className="inline-flex"
+        className={`inline-flex ${saved ? 'motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.8,0.64,1)]' : ''}`}
       >
         <Heart className="size-[18px]" fill={saved ? 'currentColor' : 'none'} aria-hidden />
-      </motion.span>
+      </span>
     </button>
   )
 }

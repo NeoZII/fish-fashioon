@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
+import { brandName } from '@/lib/brand-path'
 import type { Product } from '@/lib/data'
 import { useIsDesktop } from '@/hooks/use-is-desktop'
 import { thumbUrl } from '@/lib/image'
@@ -46,6 +47,8 @@ export function ProductSlideshow({
   useEffect(() => {
     if (!isDesktop || slides.length <= 1) return
     const id = window.setInterval(() => {
+      // In another window or tab: don't change photos nobody watches.
+      if (document.hidden || document.documentElement.hasAttribute('data-away')) return
       setIndex((prev) => (prev + 1) % slides.length)
     }, ADVANCE_MS)
     return () => window.clearInterval(id)
@@ -112,7 +115,7 @@ export function ProductSlideshow({
               style={{ skewX: 4 }}
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-                {current.seller || current.brand || t.common.seller}
+                {current.seller || brandName(current) || t.common.seller}
               </span>
               <span className="line-clamp-1 font-display text-2xl leading-none text-foreground 2xl:text-3xl">
                 {current.title}

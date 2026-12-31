@@ -18,7 +18,9 @@
  * new brand for every item at once, add a line to BRANDS.
  */
 
+import { OTHER_BRAND } from './brand-path'
 import { fixCategory } from './fix-category'
+import { EXACT_TITLES, spellOutLabel } from './title-labels'
 
 /** Column F values that are style groups, not brands. Value = label shown. */
 const STYLE_GROUPS: Record<string, string> = {
@@ -41,14 +43,14 @@ const BRANDS: [string, ...string[]][] = [
   // Archive / designer
   ['RICK OWENS', 'rick owens', 'rickowens', 'drkshdw', 'ro', 'rick'],
   ['BALENCIAGA', 'balenciaga', 'balenci', 'blcg'],
-  ['NUMBER (N)INE', 'number (n)ine', 'number nine', 'numbernine', 'number 9', 'n(n)'],
+  ['NUMBER (N)INE', 'number (n)ine', 'number nine', 'numbernine', 'number 9', 'n(n)', 'number(n)ine'],
   ['DIOR', 'dior homme', 'christian dior', 'dior'],
   ['UNDERCOVER', 'undercover', 'undercoverism', 'ucov'],
   ['MAISON MARGIELA', 'maison margiela', 'margiela', 'mm6'],
   ['CHROME HEARTS', 'chrome hearts', 'chromehearts', 'chrome', 'ch'],
   ['ERD', 'enfants riches deprimes', 'enfants riches', 'erd'],
   ['CHRISTIAN LOUBOUTIN', 'christian louboutin', 'louboutin'],
-  ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'd&g'],
+  ['DOLCE & GABBANA', 'dolce & gabbana', 'dolce and gabbana', 'dolce gabbana', 'dolce and gabanna', 'd&g'],
   ['RAF SIMONS', 'raf simons', 'ref simons', 'raf'],
   ['JUNYA WATANABE', 'junya watanabe', 'junya'],
   ['COMME DES GARCONS', 'comme des garcons', 'comme des garçons', 'cdg'],
@@ -67,7 +69,7 @@ const BRANDS: [string, ...string[]][] = [
   ['GUCCI', 'gucci'],
   ['PRADA', 'prada'],
   ['LOUIS VUITTON', 'louis vuitton', 'vuitton', 'lv'],
-  ['SAINT LAURENT', 'saint laurent', 'ysl'],
+  ['SAINT LAURENT', 'saint laurent', 'ysl', 'slp'],
   ['CELINE', 'celine'],
   ['GIVENCHY', 'givenchy'],
   ['BURBERRY', 'burberry'],
@@ -106,9 +108,21 @@ const BRANDS: [string, ...string[]][] = [
   ['DIESEL', 'diesel'],
   ['RALPH LAUREN', 'polo ralph lauren', 'ralph lauren', 'rl'],
   ["LEVI'S", "levi's", 'levis', 'levi'],
+  ['SAINT MXXXXXX', 'saint mxxxxxx'],
+  ['PALM ANGELS', 'palm angels'],
+  ['ABERCROMBIE', 'abercrombie'],
+  ['VIBRAM', 'vibram'],
+  ['LANVIN', 'lanvin'],
+  ['CALVIN KLEIN', 'calvin klein'],
+  ['ARMANI', 'emporio armani', 'giorgio armani', 'armani'],
+  ['Y/PROJECT', 'y/project', 'yproject', 'y project'],
+  ['ISABEL MARANT', 'isabel marant'],
+  ['VISVIM', 'visvim'],
+  ['BIRKENSTOCK', 'birkenstock'],
+  ['NEW ROCK', 'new rock', 'new rocks'],
   // Streetwear
   ['SUPREME', 'supreme'],
-  ['BAPE', 'a bathing ape', 'bape'],
+  ['BAPE', 'a bathing ape', 'bape', 'bapesta', 'bapestas', "bapesta's"],
   ['STUSSY', 'stussy', 'stüssy'],
   ['PALACE', 'palace skateboards'],
   ['CORTEIZ', 'corteiz', 'crtz'],
@@ -116,7 +130,7 @@ const BRANDS: [string, ...string[]][] = [
   ['HELLSTAR', 'hellstar'],
   ['SP5DER', 'sp5der', 'spider worldwide'],
   ['DENIM TEARS', 'denim tears'],
-  ['FEAR OF GOD', 'fear of god', 'fog essentials'],
+  ['FEAR OF GOD', 'fear of god', 'fog essentials', 'fog boxers'],
   ['STONE ISLAND', 'stone island'],
   ['CP COMPANY', 'c.p. company', 'cp company'],
   ["ARC'TERYX", "arc'teryx", 'arcteryx'],
@@ -138,12 +152,12 @@ const BRANDS: [string, ...string[]][] = [
   // Sneakers / sportswear
   ['NIKE', 'nike', 'air force', 'airforce', 'air max', 'dunk', 'shox'],
   ['JORDAN', 'air jordan', 'jordan'],
-  ['ADIDAS', 'adidas', 'yeezy', 'samba'],
+  ['ADIDAS', 'adidas', 'yeezy', 'yzy', 'samba'],
   ['NEW BALANCE', 'new balance'],
   ['ASICS', 'asics'],
   ['SALOMON', 'salomon'],
   ['CONVERSE', 'converse'],
-  ['VANS', 'vans'],
+  ['VANS', 'vans', 'old skool', 'ld skool'],
   ['TIMBERLAND', 'timberland'],
   ['DR. MARTENS', 'dr. martens', 'dr martens', 'doc martens'],
   ['UGG', 'ugg'],
@@ -201,7 +215,9 @@ const LABELS: [string, ...string[]][] = [
   ['IHF', 'ihf'],
   ['WANNA LAB', 'wanna lab', 'wannalab'],
   ['SHIBU', 'shibu'],
-  ['NO FAITH STUDIOS', 'no faith studios'],
+  ['NO FAITH STUDIOS', 'no faith studios', 'nfs'],
+  ['KTWO', 'ktwo', 'k-two'],
+  ['AKIMBO', 'akimbo'],
   ['STAREXCEEDEND', 'starexceedend', 'starexceedened', 'startexceedend'],
   ['VRROCK', 'vrrock', 'vrk'],
   ['VINKID', 'vinkid'],
@@ -231,7 +247,7 @@ const LABELS: [string, ...string[]][] = [
   ['WHOOWAP', 'whoowap'],
   ['H1C', 'h1c'],
   ['TYPE 2', 'type 2', 'type2'],
-  ['BLACK PEACE NOW', 'black peace now'],
+  ['BLACK PEACE NOW', 'black peace now', 'bpn'],
   ['1C34', '1c34'],
   ['ETHERIA', 'etheria'],
   ['PCCVISION', 'pccvision'],
@@ -239,11 +255,10 @@ const LABELS: [string, ...string[]][] = [
   ['UCANTBELIKEME', 'ucantbelikeme'],
   ['SECONART', 'seconart'],
   ['20471120', '20471120', 'hyoma'],
-  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast', 'b:b'],
+  ['BEAUTY:BEAST', 'beauty:beast', 'beauty beast', 'beauty;beast', 'b:b'],
   ['CHAI', 'chai'],
   ['VAMHRT', 'vamhrt', 'vmhr'],
   ['DUALPERSONALITY', 'dualpersonality'],
-  ['NFS', 'nfs'],
   ['LCE', 'lce'],
   ['4AM', '4am'],
   ['424', '424', 'fourtwofour'],
@@ -304,6 +319,31 @@ const LABELS: [string, ...string[]][] = [
   ['MOOPIE', 'moopie'],
   ['NIGHT LAB', 'night lab'],
   ['SNAPLOOK', 'snaplook'],
+  // Under IG BRANDS or JAPANESE BRANDS (see IG_LABELS and JAPANESE_LABELS)
+  ['MOWALOLA', 'mowalola'],
+  ['R13', 'r13'],
+  ['PALM HOLLYWOOD', 'palm hollywood'],
+  ['ANONYMOUS CLUB', 'anonymous club'],
+  ['ALEXANDER DIGENOVA', 'alexander digenova'],
+  ['SKYLRK', 'skylrk'],
+  ['JOSHUA JAMAL', 'joshua jamal'],
+  ['JUDDA', 'judda'],
+  ['NULLUS', 'nullus'],
+  ['WEST COAST CHOPPERS', 'west coast choppers'],
+  ['SWEAR LONDON', 'swear london'],
+  ['ALICE HOLLYWOOD', 'alice hollywood'],
+  ['PROTOCOL INDEX', 'protocol index'],
+  ['ENDLESS DENIM', 'endless denim'],
+  ['ROCK REVIVAL', 'rock revival'],
+  ['POLAR', 'polar big boy'],
+  ['UP IN FLAMES', 'up in flames'],
+  ['GARMS AFFILIATED', 'garms affiliated'],
+  ['WERKSTATT MUNCHEN', 'werkstatt munchen'],
+  ['MA+', 'ma+'],
+  ['POST ARCHIVE FACTION', 'post archive faction'],
+  ['CHRISTOPHER NEMETH', 'christopher nemeth'],
+  ['JIEDA', 'jieda'],
+  ['THE OLD CURIOSITY SHOP', 'the old curiosity shop'],
 ]
 
 /**
@@ -330,6 +370,7 @@ const JAPANESE_LABELS = new Set([
   'ALICE AUAA', '20471120', 'NE-NET', 'KMRII', 'BLACK PEACE NOW', 'NUTO', 'GUNDA', 'SHARE SPIRIT',
   'BLACKMEANS', 'H.NAOTO', 'COMME DES GARCONS', 'JUNYA WATANABE', 'YOHJI YAMAMOTO', 'JULIUS',
   'THE SOLOIST', 'KAPITAL', 'MASTERMIND JAPAN', 'HUMAN MADE', 'MIHARA YASUHIRO', 'NEIGHBORHOOD',
+  'VISVIM', 'JIEDA', 'THE OLD CURIOSITY SHOP',
 ])
 
 /** The one brand chip for small Instagram labels (badre's rule, 20 Dec 2026). */
@@ -344,6 +385,11 @@ const IG_LABELS = new Set([
   'JADED LONDON', 'GRAILZ', 'DROLAND MILLER', 'HCW', 'FORGETRAVEN', 'STERLING RUBY',
   'WHO DECIDES WAR', 'BRAVEST STUDIOS', 'ERL', 'SP5DER', 'HELLSTAR', 'CORTEIZ',
   'YORI SPORT', 'GREER STREET', 'FROM THE STREET', 'REVENGE',
+  'MOWALOLA', 'R13', 'PALM HOLLYWOOD', 'ANONYMOUS CLUB', 'ALEXANDER DIGENOVA', 'SKYLRK',
+  'JOSHUA JAMAL', 'JUDDA', 'NULLUS', 'WEST COAST CHOPPERS', 'SWEAR LONDON', 'ALICE HOLLYWOOD',
+  'PROTOCOL INDEX', 'ENDLESS DENIM', 'ROCK REVIVAL', 'POLAR', 'UP IN FLAMES', 'GARMS AFFILIATED',
+  'WERKSTATT MUNCHEN', 'MA+', 'POST ARCHIVE FACTION', 'CHRISTOPHER NEMETH',
+  'KTWO', 'AKIMBO',
 ])
 
 /** Names in LABELS that are really music merch: filed under the MERCH chip. */
@@ -351,8 +397,6 @@ const MERCH_LABELS = new Set(['1C34', 'FAKEMINK', 'DKNT', 'BLEOOD', 'KANKAN', 'V
 
 /** Anime names that are not brands: filed under the ANIME MERCH chip. */
 const ANIME_LABELS = new Set(['HATSUNE MIKU', 'DRAGON BALL', 'CHAINSAW MAN'])
-/** Names in LABELS that get no brand chip at all (style OTHER). */
-const NO_CHIP_LABELS = new Set(['NFS'])
 
 /** The one brand chip for small Asian labels (badre's rule, 20 Dec 2026). */
 export const ASIAN_BRANDS = 'ASIAN BRANDS'
@@ -368,11 +412,52 @@ const ASIAN_LABELS = new Set([
       !OWN_CHIP.has(name) &&
       !IG_LABELS.has(name) &&
       !JAPANESE_LABELS.has(name) &&
-      !MERCH_LABELS.has(name) &&
-      !NO_CHIP_LABELS.has(name),
+      !MERCH_LABELS.has(name),
   ),
   'THUG CLUB',
 ])
+
+/** Items whose title names no brand; recognised from their photo. Exact sheet titles. */
+const TITLE_BRANDS: Record<string, string> = {
+  'up short Logo Jorts - Indigo': 'UP IN FLAMES',
+  'ADisel Studded High Top Sneakers': 'ADIDAS',
+  'SAINT FRIENDS SHIRT': 'SAINT MXXXXXX',
+  'vintage okl': 'OAKLEY',
+  'FW15 Brown Mountain Cropped Slim Wizard Hoodie': 'RICK OWENS',
+  '(BEST) DOUBLE SKULL WHITE SWEATPANTS 1:1': 'NUMBER (N)INE',
+  'YL vintage long sleeve': 'SAINT LAURENT',
+  'vintage YL polo (2 COLORS)': 'SAINT LAURENT',
+  'Yellow vintage N polo': 'NIKE',
+  'OTHER Cub3d': 'GUCCI',
+  'Cub3d': 'GUCCI',
+  'Arti oversized short-sleeve T-shirt (14 colors)': 'ARTIEMASTER',
+  '26Fall Nikita Boxy Longsleeve & T-Shirt': 'ANN DEMEULEMEESTER',
+  'Waffle-Lined 1996 Slogan Print Boxy Zip Hoodie': 'ACNE STUDIOS',
+  'Heavyweight Crest Tracksuit - England Exclusive': 'DRAGONUNION',
+  'Heavyweight Crest Tracksuit - Italy Exclusive': 'DRAGONUNION',
+  'Heavyweight Crest Tracksuit - Japan Exclusive': 'DRAGONUNION',
+  'Heavyweight Crest Tracksuit - France Exclusive': 'DRAGONUNION',
+  'Heavyweight Crest Tracksuit - Brazil Exclusive': 'DRAGONUNION',
+}
+
+/** Items column F files under another brand than the one their title names. Exact sheet titles. */
+const COLUMN_F_FIXES: Record<string, string> = {
+  'Ripped Denim Rick Owens Ramones': 'RICK OWENS',
+  'RIck Owens Grinch Geos': 'RICK OWENS',
+  'BALMAIN Homme 14FW Leather Biker': 'BALMAIN',
+  'Ann Demeulemeester Waxed Jacket (Pre-sale)': 'ANN DEMEULEMEESTER',
+}
+
+/** Artists and bands: an unbranded item naming one goes under MERCH. */
+const ARTIST_RE =
+  /(?<![a-z0-9])(travis scott|playboi ?carti|osamason|nettspend|ken carson|vultures|donda|iammusic|opium yvl|kanye|my bloody valentine|mass of the fermenting dregs|bladee|drain gang|yung lean)(?![a-z0-9])/
+
+/** Series and characters: an unbranded item naming one goes under ANIME MERCH. */
+const ANIME_RE =
+  /(?<![a-z0-9])(one piece|demon slayer|jujutsu kaisen|naruto|spy x family|genshin impact|nendoroid|evangelion|lucky star|apothecary diaries|chiikawa|digimon|beyblades?|final fantasy|devil may cry|mewtwo|jstars|kof|nana shirt|code geass|nachoneko|rilakkuma|castle in the sky)(?![a-z0-9])/
+
+/** Sellers that only sell music and film merch. */
+const MERCH_SELLERS = new Set(['SAMPLEROOM'])
 
 export type BrandStyle = { brand: string; style: string; category?: string }
 
@@ -416,11 +501,28 @@ function brandFromCell(cell: string): string {
 // Those short aliases still count when the title starts with them ("CHE REST IN BASS MERCH").
 const START_RE = new RegExp(`^(${Array.from(CELL_ONLY).map(escape).join('|')})(?![a-z0-9])`)
 
-/** The first known brand named in a title, or ''. */
+/** The first known brand named in a title, or ''. Short label names ("VET", "nofaith") count. */
 export function brandFromTitle(title: string): string {
-  const folded = fold(title).trim()
+  if (Object.hasOwn(TITLE_BRANDS, title)) return TITLE_BRANDS[title]
+  const folded = fold(EXACT_TITLES[title] ?? spellOutLabel(title))
+    // "Undercover21Aw" → "undercover 21aw"
+    .replace(/(?<=[a-z])(?=\d{2}(?:ss|aw|fw)\b)/g, ' ')
+    .trim()
   const match = TITLE_RE.exec(folded) ?? START_RE.exec(folded)
   return match ? (ALIAS_TO_BRAND.get(match[1]) ?? '') : ''
+}
+
+const BIG_BRAND_RE = new RegExp(
+  `(?<![a-z0-9])(${BRANDS.flat()
+    .map(fold)
+    .sort((a, b) => b.length - a.length)
+    .map(escape)
+    .join('|')})(?![a-z0-9])`,
+)
+
+/** Whether a title names any brand of the BRANDS list anywhere, short nicknames ("RO") included. */
+export function namesBigBrand(title: string): boolean {
+  return BIG_BRAND_RE.test(fold(title))
 }
 
 /** Work out the brand and style of one sheet row. */
@@ -437,7 +539,7 @@ const BRAND_GROUPS = new Set(['MERCH', 'ANIME MERCH', 'FOOTBALL MERCH'])
 const CATEGORY_GROUPS = new Set(['ROOM DECOR', 'TCG'])
 
 export function brandAndStyle(title: string, columnF: string, realBrand: string): BrandStyle {
-  const f = columnF.replace(/\s+/g, ' ').trim().toUpperCase()
+  const f = (COLUMN_F_FIXES[title] ?? columnF).replace(/\s+/g, ' ').trim().toUpperCase()
   if (BRAND_GROUPS.has(f)) return { brand: brandFromCell(realBrand) || f, style: '' }
   if (CATEGORY_GROUPS.has(f))
     return { brand: brandFromCell(realBrand) || brandFromTitle(title), style: '', category: f }
@@ -503,7 +605,15 @@ const BRAND_STYLE: Record<string, string> = {
   FYREDWRLD: 'IG BRANDS',
   GRAILZ: 'IG BRANDS',
   'NO FAITH STUDIOS': 'IG BRANDS',
+  KTWO: 'IG BRANDS',
+  AKIMBO: 'IG BRANDS',
 }
+
+/** A brand with this many items or fewer goes under the OTHER brand chip. */
+const SMALL_BRAND_MAX = 2
+
+/** Brand chips that are groups themselves: never moved to OTHER, however small. */
+const GROUP_CHIPS = new Set([JAPANESE_BRANDS, IG_BRANDS, ASIAN_BRANDS, ...BRAND_GROUPS])
 
 /** Style chip for items that end up with no style at all. */
 export const OTHER_STYLE = 'OTHER'
@@ -550,6 +660,14 @@ export function applyBrands(raw: unknown): unknown {
     if (!counts || counts.size !== 1) continue
     const [[brand, n]] = Array.from(counts)
     if (n >= 2 && LABEL_NAMES.has(brand)) r.brand = brand
+  }
+
+  // Music and anime merch without a brand of its own.
+  for (const r of rows) {
+    if (r.brand || r.style) continue
+    const title = fold(text(r.title))
+    if (MERCH_SELLERS.has(text(r.seller).toUpperCase()) || ARTIST_RE.test(title)) r.brand = 'MERCH'
+    else if (ANIME_RE.test(title)) r.brand = 'ANIME MERCH'
   }
 
   // Unbranded JAPANESE / IG BRANDS items are filed under that group's brand
@@ -600,9 +718,6 @@ export function applyBrands(raw: unknown): unknown {
     } else if (MERCH_LABELS.has(r.brand)) {
       r.brand = 'MERCH'
       r.style = OTHER_STYLE
-    } else if (NO_CHIP_LABELS.has(r.brand)) {
-      r.brand = ''
-      r.style = OTHER_STYLE
     } else if (JAPANESE_LABELS.has(r.brand)) {
       r.label = r.brand
       r.brand = JAPANESE_BRANDS
@@ -616,6 +731,17 @@ export function applyBrands(raw: unknown): unknown {
     } else if (!r.brand && r.style === 'ASIAN BRANDS') {
       r.brand = ASIAN_BRANDS
     }
+  }
+
+  // OTHER chip (badre's rule, 31 Dec 2026): items without a brand, and brands
+  // with only 1 or 2 items, which keep their name in `label`. A brand gets its
+  // own chip back by itself once a third item is added.
+  const sizes = new Map<string, number>()
+  for (const r of rows) sizes.set(r.brand, (sizes.get(r.brand) ?? 0) + 1)
+  for (const r of rows as (BrandStyle & { label?: string })[]) {
+    if (r.brand && (GROUP_CHIPS.has(r.brand) || sizes.get(r.brand)! > SMALL_BRAND_MAX)) continue
+    if (r.brand) r.label = r.brand
+    r.brand = OTHER_BRAND
   }
   return rows
 }

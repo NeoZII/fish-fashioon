@@ -1,20 +1,24 @@
 'use client'
 
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Check, Flag, Flame, Shuffle, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
+import { curtainCovers } from '@/lib/curtain-cover'
 import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
 import { PageLink } from '@/components/page-link'
 import { Portal } from '@/components/portal'
+import { brandName } from '@/lib/brand-path'
 import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
 import { FavouriteButton } from '@/components/favourite-button'
 import { categoryLabel, type Messages } from '@/lib/i18n'
-import { usePriceFormatter, useT, type DisplayPrice } from '@/lib/prefs'
+import { usePriceFormatter, useT } from '@/lib/prefs'
 
 const BATCH_SIZE = 16
+/** Cards per block the browser can skip as a whole (.product-group in globals.css). Fills whole rows of 2, 3 and 4. */
+const GROUP_SIZE = 48
 
 type Accent = 'primary' | 'secondary' | 'fav'
 const ACCENT = {
@@ -158,7 +162,6 @@ export function ProductGrid({
   cardHeading?: 'h2' | 'h3'
 }) {
   const t = useT()
-  const formatPrice = usePriceFormatter()
   const { rank } = useTrending()
   // Shuffled order (only when shuffleItems). Unshuffled grids use `items` as
   // they are, so they render on the server too: week pages, shared lists and
@@ -239,20 +242,25 @@ export function ProductGrid({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
-        {shown.map((item, i) => (
-          <ProductCard
-            key={`${shuffleKey}-${item.id}`}
-            product={item}
-            index={i % BATCH_SIZE}
-            instant={instant && i < BATCH_SIZE}
-            Heading={cardHeading}
-            accent={accent}
-            t={t}
-            price={formatPrice(item.price)}
-            trendingRank={rank.get(item.key)}
-            onReport={() => setReportTarget(item)}
-          />
+      <div className="flex flex-col gap-3 md:gap-5">
+        {Array.from({ length: Math.ceil(shown.length / GROUP_SIZE) }, (_, g) => (
+          <div key={g} className="product-group grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
+            {shown.slice(g * GROUP_SIZE, (g + 1) * GROUP_SIZE).map((item, n) => {
+              const i = g * GROUP_SIZE + n
+              return (
+                <ProductCard
+                  key={`${shuffleKey}-${item.id}`}
+                  product={item}
+                  index={i % BATCH_SIZE}
+                  instant={instant && i < BATCH_SIZE}
+                  Heading={cardHeading}
+                  accent={accent}
+                  trendingRank={rank.get(item.key)}
+                  onReport={setReportTarget}
+                />
+              )
+            })}
+          </div>
         ))}
       </div>
 
@@ -302,14 +310,25 @@ export function ProductGrid({
   )
 }
 
-const TILT_SPRING = { stiffness: 220, damping: 18 }
+/** The card leans towards a moving mouse. Straight on the element: no React work, nothing running at rest. */
+function tilt(e: React.PointerEvent<HTMLElement>) {
+  // Scrolling moves cards under a still mouse; only a moving one counts.
+  if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return
+  const el = e.currentTarget
+  const rect = el.getBoundingClientRect()
+  const px = (e.clientX - rect.left) / rect.width - 0.5
+  const py = (e.clientY - rect.top) / rect.height - 0.5
+  el.style.transform = `perspective(1000px) rotateX(${(-py * 8).toFixed(1)}deg) rotateY(${(px * 8).toFixed(1)}deg)`
+}
+function untilt(e: React.PointerEvent<HTMLElement>) {
+  e.currentTarget.style.transform = ''
+}
 
-function ProductCard({
+/** Remembered (memo): "Load more" draws the new cards only, not the ones already there. */
+const ProductCard = memo(function ProductCard({
   product,
   index,
   accent,
-  t,
-  price,
   trendingRank,
   instant,
   Heading,
@@ -318,139 +337,111 @@ function ProductCard({
   product: Product
   index: number
   accent: Accent
-  t: Messages
-  price: DisplayPrice
   /** 1-based rank in Trending (shown as a flame badge for the top ones). */
   trendingRank?: number
   instant: boolean
   Heading: 'h2' | 'h3'
-  onReport: () => void
+  onReport: (product: Product) => void
 }) {
-  const ref = useRef<HTMLDivElement>(null)
-  // Mouse tilt runs on motion values: no React re-render per mouse move.
-  const tiltX = useMotionValue(0)
-  const tiltY = useMotionValue(0)
-  const rotateX = useSpring(tiltX, TILT_SPRING)
-  const rotateY = useSpring(tiltY, TILT_SPRING)
-
-  const handleMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const px = (e.clientX - rect.left) / rect.width - 0.5
-    const py = (e.clientY - rect.top) / rect.height - 0.5
-    tiltX.set(-py * 8)
-    tiltY.set(px * 8)
-  }
-  const resetTilt = () => {
-    tiltX.set(0)
-    tiltY.set(0)
-  }
+  const t = useT()
+  const price = usePriceFormatter()(product.price)
+  const [underCurtain] = useState(curtainCovers)
 
   const tagClass = ACCENT[accent].tag
   const priceClass = ACCENT[accent].price
   const mainPrice = price.main ?? (price.cny ? null : price.raw)
 
   return (
-    <motion.div
-      initial={instant ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] }}
-      style={{ perspective: 1000 }}
+    // Flat on purpose: with 3D layers inside the card (preserve-3d,
+    // translateZ), Chrome misses taps on BUY further down the page.
+    <div
+      onPointerMove={tilt}
+      onPointerLeave={untilt}
+      className={`product-card group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card ${instant || underCurtain ? '' : 'product-card-in'}`}
+      style={{ animationDelay: `${Math.min(index, 8) * 25}ms` }}
     >
-      {/* Flat on purpose: with 3D layers inside the card (preserve-3d,
-          translateZ), Chrome misses taps on BUY further down the page. */}
-      <motion.div
-        ref={ref}
-        onPointerMove={handleMove}
-        onPointerLeave={resetTilt}
-        style={{ rotateX, rotateY }}
-        className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card"
-      >
-        <div className="relative aspect-[4/5] overflow-hidden">
-          <PageLink
-            href={itemPath(product)}
-            aria-label={t.grid.viewAria(product.title)}
-            className="absolute inset-0 z-0"
-          />
-          <ProductImage
-            src={product.image}
-            alt={product.title}
-            // First row loads immediately; the rest only as they scroll into view.
-            loading={index < 4 ? 'eager' : 'lazy'}
-            // Already in the HTML: fetch the photos on screen before the scripts.
-            fetchPriority={instant && index < 2 ? 'high' : undefined}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />
+      <div className="relative aspect-[4/5] overflow-hidden">
+        <PageLink
+          href={itemPath(product)}
+          aria-label={t.grid.viewAria(product.title)}
+          className="absolute inset-0 z-0"
+        />
+        <ProductImage
+          src={product.image}
+          alt={product.title}
+          // First row loads immediately; the rest only as they scroll into view.
+          loading={index < 4 ? 'eager' : 'lazy'}
+          // Already in the HTML: fetch the photos on screen before the scripts.
+          fetchPriority={instant && index < 2 ? 'high' : undefined}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />
+        <span
+          className={`pointer-events-none absolute left-2 top-2 skew-x-[-8deg] px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.2em] ${tagClass}`}
+        >
+          {categoryLabel(t, product.category)}
+        </span>
+        {trendingRank !== undefined && trendingRank <= BADGE_TOP && (
           <span
-            className={`pointer-events-none absolute left-2 top-2 skew-x-[-8deg] px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.2em] ${tagClass}`}
+            className="pointer-events-none absolute left-2 top-8 flex skew-x-[-8deg] items-center gap-1 bg-orange-500 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.15em] text-black"
+            title={t.trending.hot}
           >
-            {categoryLabel(t, product.category)}
+            <Flame className="size-3" fill="currentColor" strokeWidth={0} aria-hidden />#{trendingRank}
+            <span className="sr-only"> {t.trending.hot}</span>
           </span>
-          {trendingRank !== undefined && trendingRank <= BADGE_TOP && (
-            <span
-              className="pointer-events-none absolute left-2 top-8 flex skew-x-[-8deg] items-center gap-1 bg-orange-500 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.15em] text-black"
-              title={t.trending.hot}
-            >
-              <Flame className="size-3" fill="currentColor" strokeWidth={0} aria-hidden />#{trendingRank}
-              <span className="sr-only"> {t.trending.hot}</span>
-            </span>
-          )}
-          <FavouriteButton itemKey={product.key} title={product.title} className="absolute right-2 top-2 z-10" />
-          <button
-            type="button"
-            onClick={onReport}
-            aria-label={t.grid.reportAria(product.title)}
-            title={t.grid.reportTitle}
-            className="absolute right-3 top-12 z-10 flex size-7 items-center justify-center rounded-full bg-black/55 text-white/70 transition-colors before:absolute before:-inset-x-2 before:-bottom-3 before:-top-1 before:content-[''] hover:bg-black/75 hover:text-white"
-          >
-            <Flag className="size-3.5" />
-          </button>
-        </div>
+        )}
+        <FavouriteButton itemKey={product.key} title={product.title} className="absolute right-2 top-2 z-10" />
+        <button
+          type="button"
+          onClick={() => onReport(product)}
+          aria-label={t.grid.reportAria(product.title)}
+          title={t.grid.reportTitle}
+          className="absolute right-3 top-12 z-10 flex size-7 items-center justify-center rounded-full bg-black/55 text-white/70 transition-colors before:absolute before:-inset-x-2 before:-bottom-3 before:-top-1 before:content-[''] hover:bg-black/75 hover:text-white"
+        >
+          <Flag className="size-3.5" />
+        </button>
+      </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            {product.label || product.brand}
-          </span>
-          <Heading className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
-            <PageLink href={itemPath(product)} className="hover:text-primary">
-              {product.title}
-            </PageLink>
-          </Heading>
-          {/* Phones/small tablets: price line, then a full-width BUY (prices in €
-              and longer BUY labels don't fit side by side in a half-width card). */}
-          <div className="mt-auto flex flex-col gap-2.5 pt-3 md:flex-row md:items-end md:justify-between md:gap-2">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 leading-none md:flex-1 md:flex-col md:items-start md:gap-0">
-              {mainPrice && (
-                <span className={`font-mono text-sm font-semibold tabular-nums md:truncate md:text-base ${priceClass}`}>
-                  {mainPrice}
-                </span>
-              )}
-              {price.cny && (
-                <span className="font-mono text-[11px] tabular-nums text-muted-foreground md:mt-1 md:max-w-full md:truncate">
-                  {price.cny}
-                </span>
-              )}
-            </div>
-            <a
-              href={product.link || '#'}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              onClick={(e) => onBuyClick(e, product)}
-              className="flex min-h-[40px] skew-x-[-8deg] items-center justify-center gap-1 bg-foreground px-4 py-2 font-mono text-[11px] font-bold tracking-[0.2em] text-background transition-colors hover:bg-primary hover:text-primary-foreground md:shrink-0"
-              aria-label={t.grid.buyAria(product.title)}
-            >
-              {t.common.buy}
-              <ArrowUpRight className="size-3.5" />
-            </a>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          {brandName(product)}
+        </span>
+        <Heading className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
+          <PageLink href={itemPath(product)} className="hover:text-primary">
+            {product.title}
+          </PageLink>
+        </Heading>
+        {/* Phones/small tablets: price line, then a full-width BUY (prices in €
+            and longer BUY labels don't fit side by side in a half-width card). */}
+        <div className="mt-auto flex flex-col gap-2.5 pt-3 md:flex-row md:items-end md:justify-between md:gap-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 leading-none md:flex-1 md:flex-col md:items-start md:gap-0">
+            {mainPrice && (
+              <span className={`font-mono text-sm font-semibold tabular-nums md:truncate md:text-base ${priceClass}`}>
+                {mainPrice}
+              </span>
+            )}
+            {price.cny && (
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground md:mt-1 md:max-w-full md:truncate">
+                {price.cny}
+              </span>
+            )}
           </div>
+          <a
+            href={product.link || '#'}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            onClick={(e) => onBuyClick(e, product)}
+            className="flex min-h-[40px] skew-x-[-8deg] items-center justify-center gap-1 bg-foreground px-4 py-2 font-mono text-[11px] font-bold tracking-[0.2em] text-background transition-colors hover:bg-primary hover:text-primary-foreground md:shrink-0"
+            aria-label={t.grid.buyAria(product.title)}
+          >
+            {t.common.buy}
+            <ArrowUpRight className="size-3.5" />
+          </a>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   )
-}
+})
 
 function ReportModal({
   t,

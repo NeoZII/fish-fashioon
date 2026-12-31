@@ -1,4 +1,4 @@
-import { brandSlug } from './brand-path'
+import { brandSlug, OTHER_BRAND } from './brand-path'
 import type { Product } from './data'
 
 /** Address of a seller's page: "YI TONG EYES" -> /seller/yi-tong-eyes. */
@@ -22,7 +22,8 @@ export type SellerSummary = {
 /** Values of a field, most common first. */
 function ranked(items: Product[], field: 'brand' | 'category'): [string, number][] {
   const counts = new Map<string, number>()
-  for (const item of items) if (item[field]) counts.set(item[field], (counts.get(item[field]) ?? 0) + 1)
+  for (const item of items)
+    if (item[field] && !(field === 'brand' && item.brand === OTHER_BRAND)) counts.set(item[field], (counts.get(item[field]) ?? 0) + 1)
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 

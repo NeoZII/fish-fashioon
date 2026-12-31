@@ -1,3 +1,4 @@
+import { brandName } from './brand-path'
 import type { Product } from './data'
 import { itemPath } from './item-key'
 import { parsePrice } from './price'
@@ -46,7 +47,7 @@ export function productJsonLd(item: Product): Record<string, unknown> {
     name: item.title,
     url,
     ...(item.image ? { image: [item.image] } : {}),
-    ...(item.brand ? { brand: { '@type': 'Brand', name: item.label || item.brand } } : {}),
+    ...(brandName(item) ? { brand: { '@type': 'Brand', name: brandName(item) } } : {}),
     ...(item.category ? { category: item.category } : {}),
     ...(price
       ? {

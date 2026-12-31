@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
-import { cleanLink, cleanPrice, KAKOBUY_AFFCODE } from './clean-catalogue'
+import { cleanLink, cleanPrice, cleanProduct, KAKOBUY_AFFCODE } from './clean-catalogue'
 import type { Product } from './data'
+import { itemKey } from './item-key'
 import { parsePriceNumbers } from './money'
 
 /**
@@ -29,7 +30,15 @@ const REVALIDATE = 300
 /** After a failed read, wait this long before trying again. */
 const RETRY_AFTER_MS = 5 * 60 * 1000
 
-type Row = { title: string; link: string; storeLink: string; storePrice: string }
+type Row = {
+  link: string
+  image: string
+  /** Item keys this row can have in the catalogue (see cleanCatalogue): its own, or a later colourway's. */
+  key: string
+  colourwayKey: string
+  storeLink: string
+  storePrice: string
+}
 type SecondSheet = { on: boolean; start: number; end: number; rows: Row[] }
 
 /** Minimal CSV reader: quoted cells, doubled quotes, line breaks inside cells. */
@@ -98,17 +107,25 @@ function parseItems(csv: string): Row[] {
   const title = column('title')
   const link = column('link')
   const price = column('price')
+  const image = column('image')
   const normalLink = column('normal link')
   const normalPrice = column('normal price')
   return body.flatMap((r) => {
-    const row = {
-      title: normalTitle(r[title] ?? ''),
-      link: cleanLink(r[normalLink]),
-      storeLink: storeLinkFrom(r[link]),
-      storePrice: cleanPrice(r[price]),
-    }
-    const replaced = cleanLink(r[link]) !== row.link && row.storePrice !== cleanPrice(r[normalPrice])
-    return row.link && row.storeLink && replaced && numbers(row.storePrice).usd ? [row] : []
+    const normal = cleanProduct({ title: r[title], link: r[normalLink], image: r[image] }, 0)
+    const storeLink = storeLinkFrom(r[link] ?? '')
+    const storePrice = cleanPrice(r[price])
+    if (!normal || !storeLink || !numbers(storePrice).usd) return []
+    if (cleanLink(r[link]) === normal.link || storePrice === cleanPrice(r[normalPrice])) return []
+    return [
+      {
+        link: normal.link,
+        image: normal.image,
+        key: normal.key,
+        colourwayKey: itemKey(normal.link, `${normal.title}|${normal.image}`),
+        storeLink,
+        storePrice,
+      },
+    ]
   })
 }
 
@@ -116,8 +133,6 @@ function parseItems(csv: string): Row[] {
 function numbers(price: string) {
   return parsePriceNumbers(/[¥￥$€]/.test(price) ? price : `¥${price.replace(/[^\d.,]/g, '')}`)
 }
-
-const normalTitle = (title: string) => title.replace(/\s+/g, ' ').trim().toLowerCase()
 
 async function fetchTab(id: string, gid: string): Promise<string> {
   const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`, {
@@ -136,7 +151,7 @@ const cachedSecondSheet = unstable_cache(
     const [settings, items] = await Promise.all([fetchTab(id, SETTINGS_GID), fetchTab(id, ITEMS_GID)])
     return { ...parseSettings(settings), rows: parseItems(items) }
   },
-  ['second-sheet-v1'],
+  ['second-sheet-v2'],
   { revalidate: REVALIDATE },
 )
 
@@ -182,14 +197,17 @@ function withStoreLinks(items: Product[], rows: Row[]): Product[] {
   const byLink = new Map<string, Row[]>()
   for (const row of rows) byLink.set(row.link, [...(byLink.get(row.link) ?? []), row])
   // One link can hold several items (a shop page with different products), so
-  // the title decides. A renamed item still matches if its link is used once.
+  // the key (made from the sheet's own link and title) decides, then the photo.
+  // A renamed item still matches if its link is used once.
   const uses = new Map<string, number>()
   for (const item of items) uses.set(item.link, (uses.get(item.link) ?? 0) + 1)
   return items.map((item) => {
     const matches = byLink.get(item.link)
     if (!matches) return item
     const row =
-      matches.find((r) => r.title === normalTitle(item.title)) ??
+      matches.find((r) => r.colourwayKey === item.key) ??
+      matches.find((r) => r.key === item.key && r.image === item.image) ??
+      matches.find((r) => r.key === item.key) ??
       (matches.length === 1 && uses.get(item.link) === 1 ? matches[0] : undefined)
     return row ? { ...item, link: row.storeLink, price: storePriceText(row.storePrice, item.price) } : item
   })

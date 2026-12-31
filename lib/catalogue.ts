@@ -1,9 +1,11 @@
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { unstable_cache } from 'next/cache'
 import { type Product } from './data'
+import { fixCategoriesByPhoto } from './category-fixes'
 import { cleanCatalogue } from './clean-catalogue'
 import { applyBrands } from './brands'
 import { applySecondSheet } from './second-sheet'
+import { tidyTitles } from './tidy-title'
 
 /**
  * Live Google Apps Script deployment feeding the catalogue. Columns in order:
@@ -29,8 +31,12 @@ export const CATALOGUE_REVALIDATE = 300
  */
 let lastGood: Product[] = []
 
-/** Coerce the raw sheet rows into clean, typed products (see clean-catalogue.ts). */
-export const normalizeCatalogue = (raw: unknown) => cleanCatalogue(applyBrands(raw))
+/**
+ * Coerce the raw sheet rows into clean, typed products (see clean-catalogue.ts).
+ * Titles are tidied last: item keys and brands come from the sheet's own title.
+ */
+export const normalizeCatalogue = (raw: unknown) =>
+  tidyTitles(fixCategoriesByPhoto(cleanCatalogue(applyBrands(raw))))
 
 /** One request to the sheet, never cached by Next.js itself (see below). */
 async function fetchSheet(timeoutMs: number): Promise<Product[]> {
@@ -64,7 +70,7 @@ const packedCatalogue = unstable_cache(
     if (!items.length) throw new Error('Sheet returned no items')
     return gzipSync(JSON.stringify(items)).toString('base64')
   },
-  ['sheet-catalogue-gzip-v2'],
+  ['sheet-catalogue-gzip-v8'],
   { revalidate: CATALOGUE_REVALIDATE },
 )
 

@@ -1133,6 +1133,7 @@ const fr: Messages = {
     FIGURES: 'FIGURINES',
     'ROOM DECOR': 'DÉCO',
     BOXERS: 'BOXERS',
+    PLUSHIES: 'PELUCHES',
   },
 }
 
@@ -1530,6 +1531,7 @@ const ru: Messages = {
     FIGURES: 'ФИГУРКИ',
     'ROOM DECOR': 'ДЕКОР',
     BOXERS: 'БОКСЕРЫ',
+    PLUSHIES: 'ПЛЮШЕВЫЕ ИГРУШКИ',
   },
 }
 
@@ -1927,6 +1929,7 @@ const pl: Messages = {
     FIGURES: 'FIGURKI',
     'ROOM DECOR': 'DEKORACJE',
     BOXERS: 'BOKSERKI',
+    PLUSHIES: 'PLUSZAKI',
   },
 }
 

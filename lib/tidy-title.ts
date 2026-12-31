@@ -1,4 +1,5 @@
 import type { Product } from './data'
+import { EXACT_TITLES, spellOutLabel } from './title-labels'
 import { TITLE_WORDS } from './title-words'
 
 /**
@@ -83,6 +84,8 @@ function balance(title: string): string {
 }
 
 export function tidyTitle(raw: string, label = ''): string {
+  if (Object.hasOwn(EXACT_TITLES, raw)) return EXACT_TITLES[raw]
+
   let t = raw
     .replace(/[（【]/g, ' (')
     .replace(/[）】]/g, ') ')
@@ -131,6 +134,8 @@ export function tidyTitle(raw: string, label = ''): string {
     .replace(/[A-Za-z]+/g, (w) => (Object.hasOwn(TYPOS, w.toLowerCase()) ? TYPOS[w.toLowerCase()] : w))
     .replace(/\b(?:T|t)[ -](?:S|s)hirt(s?)\b/g, 'T-Shirt$1')
     .replace(/\bZip[ -]?[Uu]p\b/g, 'Zip-Up')
+    // "Zip-Up hoodie" → "Zip-Up Hoodie"
+    .replace(/(?<=[A-Z][\p{L}-]* )(hoodie|sweatpants|beanie)$/u, capital)
     // Season codes: "Fw05" → "FW05", "21Aw" → "21AW"
     .replace(/\b(?:(?:ss|aw|fw)\d{2}|\d{2}(?:ss|aw|fw))\b/gi, (s) => s.toUpperCase())
     .replace(/\b(\d+)(ST|ND|RD|TH)\b/g, (_, n: string, end: string) => n + end.toLowerCase())
@@ -144,7 +149,7 @@ export function tidyTitle(raw: string, label = ''): string {
     .replace(/\s+/g, ' ')
     .replace(/[\s/,;:\-–]+$/, '')
     .trim()
-  return t || raw
+  return spellOutLabel(t || raw)
 }
 
 /** Last step on the server, once every item has its key, brand and style. */

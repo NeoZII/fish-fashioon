@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { preload } from 'react-dom'
 import { cache } from 'react'
 import { Experience } from '@/components/experience'
@@ -89,7 +89,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BrandPage({ params }: Props) {
   const { slug } = await params
   const found = await findBrand(decodeURIComponent(slug))
-  if (!found) notFound()
+  if (!found) {
+    // A small label shown under a group chip (/brand/ugg) opens that group. Not
+    // permanent: it gets its own page back once it has enough items.
+    const wanted = decodeURIComponent(slug)
+    const filed = (await getCatalogue()).find((i) => i.label && brandSlug(i.label) === wanted)
+    if (filed) redirect(brandPath(filed.brand))
+    notFound()
+  }
   preload(CATALOGUE_ENDPOINT, { as: 'fetch', crossOrigin: 'anonymous' })
   // The newest products are in the HTML too, so they show before the whole
   // catalogue has downloaded.

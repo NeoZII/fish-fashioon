@@ -8,6 +8,7 @@ import type { Product } from '@/lib/data'
 import { ProductImage } from '@/components/product-image'
 import { PageLink } from '@/components/page-link'
 import { Portal } from '@/components/portal'
+import { brandName } from '@/lib/brand-path'
 import { itemPath } from '@/lib/item-key'
 import { onBuyClick } from '@/lib/buy-gate'
 import { BADGE_TOP, useTrending } from '@/lib/trending'
@@ -403,7 +404,7 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex flex-1 flex-col gap-1 p-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          {product.label || product.brand}
+          {brandName(product)}
         </span>
         <Heading className="font-display text-base italic leading-tight tracking-wide text-foreground text-balance">
           <PageLink href={itemPath(product)} className="hover:text-primary">

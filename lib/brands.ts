@@ -18,6 +18,7 @@
  * new brand for every item at once, add a line to BRANDS.
  */
 
+import { OTHER_BRAND } from './brand-path'
 import { fixCategory } from './fix-category'
 import { EXACT_TITLES, spellOutLabel } from './title-labels'
 
@@ -214,7 +215,9 @@ const LABELS: [string, ...string[]][] = [
   ['IHF', 'ihf'],
   ['WANNA LAB', 'wanna lab', 'wannalab'],
   ['SHIBU', 'shibu'],
-  ['NO FAITH STUDIOS', 'no faith studios'],
+  ['NO FAITH STUDIOS', 'no faith studios', 'nfs'],
+  ['KTWO', 'ktwo', 'k-two'],
+  ['AKIMBO', 'akimbo'],
   ['STAREXCEEDEND', 'starexceedend', 'starexceedened', 'startexceedend'],
   ['VRROCK', 'vrrock', 'vrk'],
   ['VINKID', 'vinkid'],
@@ -256,7 +259,6 @@ const LABELS: [string, ...string[]][] = [
   ['CHAI', 'chai'],
   ['VAMHRT', 'vamhrt', 'vmhr'],
   ['DUALPERSONALITY', 'dualpersonality'],
-  ['NFS', 'nfs'],
   ['LCE', 'lce'],
   ['4AM', '4am'],
   ['424', '424', 'fourtwofour'],
@@ -387,6 +389,7 @@ const IG_LABELS = new Set([
   'JOSHUA JAMAL', 'JUDDA', 'NULLUS', 'WEST COAST CHOPPERS', 'SWEAR LONDON', 'ALICE HOLLYWOOD',
   'PROTOCOL INDEX', 'ENDLESS DENIM', 'ROCK REVIVAL', 'POLAR', 'UP IN FLAMES', 'GARMS AFFILIATED',
   'WERKSTATT MUNCHEN', 'MA+', 'POST ARCHIVE FACTION', 'CHRISTOPHER NEMETH',
+  'KTWO', 'AKIMBO',
 ])
 
 /** Names in LABELS that are really music merch: filed under the MERCH chip. */
@@ -394,8 +397,6 @@ const MERCH_LABELS = new Set(['1C34', 'FAKEMINK', 'DKNT', 'BLEOOD', 'KANKAN', 'V
 
 /** Anime names that are not brands: filed under the ANIME MERCH chip. */
 const ANIME_LABELS = new Set(['HATSUNE MIKU', 'DRAGON BALL', 'CHAINSAW MAN'])
-/** Names in LABELS that get no brand chip at all (style OTHER). */
-const NO_CHIP_LABELS = new Set(['NFS'])
 
 /** The one brand chip for small Asian labels (badre's rule, 20 Dec 2026). */
 export const ASIAN_BRANDS = 'ASIAN BRANDS'
@@ -411,8 +412,7 @@ const ASIAN_LABELS = new Set([
       !OWN_CHIP.has(name) &&
       !IG_LABELS.has(name) &&
       !JAPANESE_LABELS.has(name) &&
-      !MERCH_LABELS.has(name) &&
-      !NO_CHIP_LABELS.has(name),
+      !MERCH_LABELS.has(name),
   ),
   'THUG CLUB',
 ])
@@ -423,6 +423,8 @@ const TITLE_BRANDS: Record<string, string> = {
   'ADisel Studded High Top Sneakers': 'ADIDAS',
   'SAINT FRIENDS SHIRT': 'SAINT MXXXXXX',
   'vintage okl': 'OAKLEY',
+  'FW15 Brown Mountain Cropped Slim Wizard Hoodie': 'RICK OWENS',
+  '(BEST) DOUBLE SKULL WHITE SWEATPANTS 1:1': 'NUMBER (N)INE',
   'YL vintage long sleeve': 'SAINT LAURENT',
   'vintage YL polo (2 COLORS)': 'SAINT LAURENT',
   'Yellow vintage N polo': 'NIKE',
@@ -603,7 +605,15 @@ const BRAND_STYLE: Record<string, string> = {
   FYREDWRLD: 'IG BRANDS',
   GRAILZ: 'IG BRANDS',
   'NO FAITH STUDIOS': 'IG BRANDS',
+  KTWO: 'IG BRANDS',
+  AKIMBO: 'IG BRANDS',
 }
+
+/** A brand with this many items or fewer goes under the OTHER brand chip. */
+const SMALL_BRAND_MAX = 2
+
+/** Brand chips that are groups themselves: never moved to OTHER, however small. */
+const GROUP_CHIPS = new Set([JAPANESE_BRANDS, IG_BRANDS, ASIAN_BRANDS, ...BRAND_GROUPS])
 
 /** Style chip for items that end up with no style at all. */
 export const OTHER_STYLE = 'OTHER'
@@ -708,9 +718,6 @@ export function applyBrands(raw: unknown): unknown {
     } else if (MERCH_LABELS.has(r.brand)) {
       r.brand = 'MERCH'
       r.style = OTHER_STYLE
-    } else if (NO_CHIP_LABELS.has(r.brand)) {
-      r.brand = ''
-      r.style = OTHER_STYLE
     } else if (JAPANESE_LABELS.has(r.brand)) {
       r.label = r.brand
       r.brand = JAPANESE_BRANDS
@@ -724,6 +731,17 @@ export function applyBrands(raw: unknown): unknown {
     } else if (!r.brand && r.style === 'ASIAN BRANDS') {
       r.brand = ASIAN_BRANDS
     }
+  }
+
+  // OTHER chip (badre's rule, 31 Dec 2026): items without a brand, and brands
+  // with only 1 or 2 items, which keep their name in `label`. A brand gets its
+  // own chip back by itself once a third item is added.
+  const sizes = new Map<string, number>()
+  for (const r of rows) sizes.set(r.brand, (sizes.get(r.brand) ?? 0) + 1)
+  for (const r of rows as (BrandStyle & { label?: string })[]) {
+    if (r.brand && (GROUP_CHIPS.has(r.brand) || sizes.get(r.brand)! > SMALL_BRAND_MAX)) continue
+    if (r.brand) r.label = r.brand
+    r.brand = OTHER_BRAND
   }
   return rows
 }

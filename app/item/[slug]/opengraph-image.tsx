@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
+import { brandName } from '@/lib/brand-path'
 import { findItemBySlug } from '@/lib/item-lookup'
 import { loadOgPhoto } from '@/lib/og-photo'
 import { parsePrice } from '@/lib/price'
@@ -49,7 +50,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   const title = clip(latinOnly(item?.title ?? 'Fashion Sea'), 72) || 'Fashion Sea find'
   const titleSize = title.length <= 24 ? 78 : title.length <= 44 ? 64 : 52
-  const brand = latinOnly(item?.label || item?.brand || '')
+  const brand = latinOnly(item ? brandName(item) : '')
   const category = latinOnly(item?.category ?? '')
   const price = item ? parsePrice(item.price) : { usd: '', cny: null }
   const usd = /\d/.test(price.usd) ? price.usd : ''

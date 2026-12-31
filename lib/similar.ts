@@ -1,3 +1,4 @@
+import { brandName } from './brand-path'
 import type { Product } from './data'
 
 /**
@@ -15,7 +16,7 @@ export function similarItems(items: Product[], item: Product, limit = 8): Produc
     .map((p) => ({
       p,
       at: ts(p),
-      score: (p.brand && p.brand === item.brand && p.label === item.label ? 2 : 0) + (p.seller && p.seller === item.seller ? 1 : 0),
+      score: (brandName(p) && p.brand === item.brand && p.label === item.label ? 2 : 0) + (p.seller && p.seller === item.seller ? 1 : 0),
     }))
     .sort((a, b) => b.score - a.score || b.at - a.at)
     .map(({ p }) => p)

@@ -5,6 +5,7 @@
  */
 const SHORT_LABELS: [RegExp, string][] = [
   [/^nofaith(?: studios)?(?=\s)/i, 'No Faith Studios'],
+  [/^NFS(?=\s)/, 'No Faith Studios'],
   [/^Ann(?=\s)(?!\s+Demeul)/, 'Ann Demeulemeester'],
   [/^VET(?=\s)/, 'Vetements'],
   [/^Raf(?=\s)(?!\s+Simons)/, 'Raf Simons'],

@@ -67,7 +67,7 @@ const packedCatalogue = unstable_cache(
     if (!items.length) throw new Error('Sheet returned no items')
     return gzipSync(JSON.stringify(items)).toString('base64')
   },
-  ['sheet-catalogue-gzip-v3'],
+  ['sheet-catalogue-gzip-v4'],
   { revalidate: CATALOGUE_REVALIDATE },
 )
 

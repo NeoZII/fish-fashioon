@@ -73,6 +73,7 @@ export type WhatsNewCard =
   | 'links'
   | 'trending'
   | 'weekly'
+  | 'fit'
 
 export type Messages = {
   /** Big menu labels and section titles. */
@@ -111,6 +112,8 @@ export type Messages = {
   }
   common: {
     menu: string
+    /** Phones: the button that shows there is more below. */
+    scroll: string
     back: string
     all: string
     category: string
@@ -254,16 +257,17 @@ export type Messages = {
   /** Sign-up button on the offer page. */
   offerSignup: string
   community: {
-    /** Community Hub (/community): intro under the title. */
-    intro: string
-    /** Hub tiles: the live one, and the placeholder for what comes next. */
-    /** Shown while the event runs (lib/wishlist-event.ts). */
-    wishTile: string
-    wishTileSub: string
+    /** Community Hub (/community): the Fit Builder at the top. */
+    fitTile: string
+    fitTileSub: string
+    fitCta: string
+    fitHint: string
+    openFit: (name: string) => string
+    /** Tiles below it; the wishlist one shows while the event runs. */
     icTile: string
     icTileSub: string
-    soonTile: string
-    soonTileSub: string
+    wishTile: string
+    wishTileSub: string
     /** Interest Checks Vote tutorial. */
     icTitle: string
     icIntro: string
@@ -313,6 +317,19 @@ export type Messages = {
     copyAria: (code: string) => string
   }
   /** A favourites list someone shared (/list/…). */
+  /** "Buy this fit": every piece of a fit from the Fit Builder. */
+  buyFit: {
+    title: string
+    titleMany: (n: number) => string
+    fitN: (n: number) => string
+    unnamed: string
+    pieces: (n: number) => string
+    noShipping: string
+    gone: (n: number) => string
+    unavailable: string
+    instead: string
+    change: string
+  }
   shared: {
     title: string
     lead: (n: number) => string
@@ -431,6 +448,7 @@ const en: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'SCROLL FOR MORE',
     back: 'BACK',
     all: 'ALL',
     category: 'CATEGORY',
@@ -592,13 +610,15 @@ const en: Messages = {
   },
   offerSignup: 'Create your Kakobuy account',
   community: {
-    intro: 'Where the Fashion Sea community decides what comes next. Pick a section to start.',
+    fitTile: 'BUILD A FIT FROM THE FINDS',
+    fitTileSub: 'Drag the pieces, see the total, then save the picture or turn your fits into a video.',
+    fitCta: 'START BUILDING',
+    fitHint: 'Tap a fit to open it and make it yours.',
+    openFit: (name) => `Open the fit "${name}" in the Fit Builder`,
+    icTile: 'VOTE FOR YOUR GRAILS',
+    icTileSub: 'Enough votes and the seller makes the piece.',
     wishTile: 'WIN YOUR WISHLIST',
     wishTileSub: 'Post your fit and your wishlist in the Discord. 3 winners get up to €50 by PayPal. Ends Dec 31, 20:00 (Brussels).',
-    icTile: 'INTEREST CHECKS VOTE',
-    icTileSub: 'Vote for your grails so the sellers make them',
-    soonTile: 'MORE SOON',
-    soonTileSub: 'New community sections are on the way',
     icTitle: 'INTEREST CHECKS VOTE',
     icIntro: 'Before a seller makes a piece, they post an interest check. If enough people vote, it gets made. Your vote decides which grails come next.',
     join: 'Join the Fashion Sea Discord',
@@ -655,6 +675,18 @@ const en: Messages = {
     tapToCopy: 'TAP TO COPY',
     copied: 'COPIED!',
     copyAria: (code) => `Copy the code ${code}`,
+  },
+  buyFit: {
+    title: 'BUY THIS FIT',
+    titleMany: (n) => `BUY THESE ${n} FITS`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'The full fit',
+    pieces: (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
+    noShipping: 'Shipping is not included.',
+    gone: (n) => (n === 1 ? '1 piece is unavailable and not counted.' : `${n} pieces are unavailable and not counted.`),
+    unavailable: 'Not available right now',
+    instead: 'Similar pieces',
+    change: 'CHANGE THIS FIT',
   },
   shared: {
     title: 'SHARED LIST',
@@ -734,6 +766,7 @@ const en: Messages = {
       links: { title: 'LINKS CHECKED EVERY WEEK', body: 'Every Kakobuy link gets checked each week, so dead ones are cleaned out fast.' },
       trending: { title: 'WHAT’S TRENDING', body: 'See the finds people tap BUY on the most this week, updated all day.' },
       weekly: { title: 'WEEKLY DROPS', body: 'Every week’s new finds on one page, also posted in the Discord every Sunday.' },
+      fit: { title: 'FIT BUILDER', body: 'Build outfits from the finds, save them as a picture or a video, and share a link to your fit.' },
     },
   },
   categories: {},
@@ -791,6 +824,7 @@ const fr: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'FAIS DÉFILER',
     back: 'RETOUR',
     all: 'TOUS',
     category: 'CATÉGORIE',
@@ -956,13 +990,15 @@ const fr: Messages = {
   },
   offerSignup: 'Crée ton compte Kakobuy',
   community: {
-    intro: 'Là où la communauté Fashion Sea décide de la suite. Choisis une section pour commencer.',
+    fitTile: 'COMPOSE TA TENUE AVEC LES FINDS',
+    fitTileSub: 'Déplace les pièces, vois le total, puis enregistre l’image ou fais une vidéo de tes tenues.',
+    fitCta: 'COMMENCER',
+    fitHint: 'Touche une tenue pour l’ouvrir et la modifier.',
+    openFit: (name) => `Ouvrir la tenue « ${name} » dans le Fit Builder`,
+    icTile: 'VOTE POUR TES GRAILS',
+    icTileSub: 'Avec assez de votes, le vendeur produit la pièce.',
     wishTile: 'GAGNE TA WISHLIST',
     wishTileSub: 'Poste ta tenue et ta wishlist sur le Discord. 3 gagnants reçoivent jusqu’à 50 € par PayPal. Fin le 31 décembre à 20 h (Bruxelles).',
-    icTile: 'VOTES INTEREST CHECKS',
-    icTileSub: 'Vote pour tes grails pour que les vendeurs les produisent',
-    soonTile: 'BIENTÔT PLUS',
-    soonTileSub: 'D’autres sections communauté arrivent',
     icTitle: 'VOTES INTEREST CHECKS',
     icIntro: 'Avant de produire une pièce, un vendeur publie un interest check. S’il y a assez de votes, elle est produite. Ton vote décide des prochains grails.',
     join: 'Rejoindre le Discord Fashion Sea',
@@ -1019,6 +1055,18 @@ const fr: Messages = {
     tapToCopy: 'TOUCHE POUR COPIER',
     copied: 'COPIÉ !',
     copyAria: (code) => `Copier le code ${code}`,
+  },
+  buyFit: {
+    title: 'ACHÈTE CE FIT',
+    titleMany: (n) => `ACHÈTE CES ${n} FITS`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'Le fit complet',
+    pieces: (n) => `${n} ${n < 2 ? 'pièce' : 'pièces'}`,
+    noShipping: 'Livraison non comprise.',
+    gone: (n) => (n === 1 ? '1 pièce est indisponible et n’est pas comptée.' : `${n} pièces sont indisponibles et ne sont pas comptées.`),
+    unavailable: 'Indisponible pour le moment',
+    instead: 'Pièces similaires',
+    change: 'MODIFIER CE FIT',
   },
   shared: {
     title: 'LISTE PARTAGÉE',
@@ -1098,6 +1146,7 @@ const fr: Messages = {
       links: { title: 'LIENS VÉRIFIÉS CHAQUE SEMAINE', body: 'Chaque lien Kakobuy est vérifié toutes les semaines, pour enlever vite ceux qui sont morts.' },
       trending: { title: 'LES TENDANCES', body: 'Vois les trouvailles les plus achetées de la semaine, mises à jour toute la journée.' },
       weekly: { title: 'NOUVEAUTÉS DE LA SEMAINE', body: 'Toutes les trouvailles de la semaine sur une seule page, aussi postées sur le Discord chaque dimanche.' },
+      fit: { title: 'FIT BUILDER', body: 'Compose des tenues avec les finds, enregistre-les en image ou en vidéo et partage un lien vers ta tenue.' },
     },
   },
   categories: {
@@ -1191,6 +1240,7 @@ const ru: Messages = {
   },
   common: {
     menu: 'МЕНЮ',
+    scroll: 'ЛИСТАЙ ВНИЗ',
     back: 'НАЗАД',
     all: 'ВСЕ',
     category: 'КАТЕГОРИЯ',
@@ -1354,13 +1404,15 @@ const ru: Messages = {
   },
   offerSignup: 'Создай аккаунт Kakobuy',
   community: {
-    intro: 'Здесь сообщество Fashion Sea решает, что будет дальше. Выбери раздел, чтобы начать.',
+    fitTile: 'СОБЕРИ ОБРАЗ ИЗ НАХОДОК',
+    fitTileSub: 'Двигай вещи, смотри сумму, сохраняй картинку или делай видео из своих образов.',
+    fitCta: 'НАЧАТЬ',
+    fitHint: 'Нажми на образ, чтобы открыть его и изменить под себя.',
+    openFit: (name) => `Открыть образ «${name}» в Fit Builder`,
+    icTile: 'ГОЛОСУЙ ЗА СВОИ ГРЕЙЛЫ',
+    icTileSub: 'Наберётся достаточно голосов — продавец сделает вещь.',
     wishTile: 'ВЫИГРАЙ СВОЙ ВИШЛИСТ',
     wishTileSub: 'Выложи свой образ и вишлист в Discord. 3 победителя получат до 50 € на PayPal. До 31 декабря, 20:00 (Брюссель).',
-    icTile: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
-    icTileSub: 'Голосуй за свои грейлы, чтобы продавцы их сделали',
-    soonTile: 'СКОРО ЕЩЁ',
-    soonTileSub: 'Новые разделы сообщества уже в пути',
     icTitle: 'ГОЛОСОВАНИЕ ЗА INTEREST CHECKS',
     icIntro: 'Прежде чем сделать вещь, продавец публикует interest check. Если голосов достаточно, её делают. Твой голос решает, какие грейлы появятся следующими.',
     join: 'Вступить в Discord Fashion Sea',
@@ -1417,6 +1469,18 @@ const ru: Messages = {
     tapToCopy: 'НАЖМИ, ЧТОБЫ СКОПИРОВАТЬ',
     copied: 'СКОПИРОВАНО!',
     copyAria: (code) => `Скопировать код ${code}`,
+  },
+  buyFit: {
+    title: 'КУПИТЬ ЭТОТ ОБРАЗ',
+    titleMany: (n) => `КУПИТЬ ОБРАЗЫ (${n})`,
+    fitN: (n) => `Образ ${n}`,
+    unnamed: 'Весь образ',
+    pieces: (n) => `Вещей: ${n}`,
+    noShipping: 'Доставка не включена.',
+    gone: (n) => `Нет в наличии и не посчитано: ${n}.`,
+    unavailable: 'Сейчас нет в наличии',
+    instead: 'Похожие вещи',
+    change: 'ИЗМЕНИТЬ ОБРАЗ',
   },
   shared: {
     title: 'ОБЩИЙ СПИСОК',
@@ -1496,6 +1560,7 @@ const ru: Messages = {
       links: { title: 'ССЫЛКИ ПРОВЕРЯЮТСЯ КАЖДУЮ НЕДЕЛЮ', body: 'Каждую неделю все ссылки Kakobuy проверяются, и нерабочие быстро убираются.' },
       trending: { title: 'ЧТО В ТРЕНДЕ', body: 'Смотри, на какие находки чаще всего нажимают «КУПИТЬ» на этой неделе. Обновляется весь день.' },
       weekly: { title: 'НОВИНКИ НЕДЕЛИ', body: 'Все новинки недели на одной странице, а по воскресеньям — пост в Discord.' },
+      fit: { title: 'FIT BUILDER', body: 'Собирай образы из находок, сохраняй их картинкой или видео и делись ссылкой на свой образ.' },
     },
   },
   categories: {
@@ -1589,6 +1654,7 @@ const pl: Messages = {
   },
   common: {
     menu: 'MENU',
+    scroll: 'PRZEWIŃ W DÓŁ',
     back: 'WSTECZ',
     all: 'WSZYSTKO',
     category: 'KATEGORIA',
@@ -1752,13 +1818,15 @@ const pl: Messages = {
   },
   offerSignup: 'Załóż konto Kakobuy',
   community: {
-    intro: 'Tu społeczność Fashion Sea decyduje, co będzie dalej. Wybierz sekcję, żeby zacząć.',
+    fitTile: 'ZŁÓŻ OUTFIT ZE ZNALEZISK',
+    fitTileSub: 'Przesuwaj rzeczy, sprawdzaj sumę, a potem zapisz zdjęcie albo zrób wideo ze swoich outfitów.',
+    fitCta: 'ZACZNIJ',
+    fitHint: 'Kliknij outfit, aby go otworzyć i zmienić po swojemu.',
+    openFit: (name) => `Otwórz outfit „${name}” w Fit Builderze`,
+    icTile: 'GŁOSUJ NA SWOJE GRAILE',
+    icTileSub: 'Przy wystarczającej liczbie głosów sprzedawca zrobi tę rzecz.',
     wishTile: 'WYGRAJ SWOJĄ WISHLISTĘ',
     wishTileSub: 'Wrzuć swój outfit i wishlistę na Discorda. 3 zwycięzców dostanie do 50 € przez PayPal. Do 31 grudnia, 20:00 (Bruksela).',
-    icTile: 'GŁOSOWANIE NA INTEREST CHECKI',
-    icTileSub: 'Głosuj na swoje graile, żeby sprzedawcy je zrobili',
-    soonTile: 'WIĘCEJ WKRÓTCE',
-    soonTileSub: 'Nowe sekcje społeczności są w drodze',
     icTitle: 'GŁOSOWANIE NA INTEREST CHECKI',
     icIntro: 'Zanim sprzedawca zrobi rzecz, publikuje interest check. Jeśli zbierze dość głosów, rzecz powstaje. Twój głos decyduje, jakie graile będą następne.',
     join: 'Dołącz do Discorda Fashion Sea',
@@ -1815,6 +1883,18 @@ const pl: Messages = {
     tapToCopy: 'DOTKNIJ, ABY SKOPIOWAĆ',
     copied: 'SKOPIOWANO!',
     copyAria: (code) => `Skopiuj kod ${code}`,
+  },
+  buyFit: {
+    title: 'KUP TEN FIT',
+    titleMany: (n) => `KUP TE FITY (${n})`,
+    fitN: (n) => `Fit ${n}`,
+    unnamed: 'Cały fit',
+    pieces: (n) => `Liczba rzeczy: ${n}`,
+    noShipping: 'Wysyłka nie jest wliczona.',
+    gone: (n) => `Niedostępne i niewliczone: ${n}.`,
+    unavailable: 'Teraz niedostępne',
+    instead: 'Podobne rzeczy',
+    change: 'ZMIEŃ TEN FIT',
   },
   shared: {
     title: 'UDOSTĘPNIONA LISTA',
@@ -1894,6 +1974,7 @@ const pl: Messages = {
       links: { title: 'LINKI SPRAWDZANE CO TYDZIEŃ', body: 'Co tydzień sprawdzamy każdy link do Kakobuy, żeby szybko usuwać te, które nie działają.' },
       trending: { title: 'CO JEST NA CZASIE', body: 'Zobacz znaleziska, przy których najczęściej klika się KUP w tym tygodniu. Aktualizowane przez cały dzień.' },
       weekly: { title: 'NOWOŚCI TYGODNIA', body: 'Wszystkie nowe znaleziska z tygodnia na jednej stronie, w każdą niedzielę także na Discordzie.' },
+      fit: { title: 'FIT BUILDER', body: 'Składaj outfity ze znalezisk, zapisuj je jako zdjęcie lub wideo i udostępniaj link do swojego outfitu.' },
     },
   },
   categories: {

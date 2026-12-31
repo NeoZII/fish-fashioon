@@ -16,3 +16,8 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 
+
+# Fit Builder cut-out tools
+.fit-work/
+.fit-venv/
+__pycache__/

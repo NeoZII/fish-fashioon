@@ -21,6 +21,7 @@ import { isLandingPage } from '@/components/landing-tracker'
 import { FavouriteButton } from '@/components/favourite-button'
 import { FavouritesLink } from '@/components/favourites-link'
 import { PrefsSwitch } from '@/components/prefs-switch'
+import { ScrollCue } from '@/components/scroll-cue'
 
 /** "22 Dec 2026" in the visitor's language; null for missing or placeholder dates. */
 function addedDate(raw: string, lang: LocaleLang): string | null {
@@ -248,6 +249,7 @@ export function ItemView({
       </main>
 
       {/* phones: price + BUY always within thumb reach */}
+      <ScrollCue aboveBar />
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="flex min-w-0 flex-1 flex-col leading-none">
           {mainPrice && (

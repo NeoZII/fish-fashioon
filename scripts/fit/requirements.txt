@@ -1,0 +1,5 @@
+pillow>=11
+numpy
+scipy
+rembg[cpu]>=2.0.60
+torch>=2.5  # only for upscaling small photos; leave it out to use plain resizing

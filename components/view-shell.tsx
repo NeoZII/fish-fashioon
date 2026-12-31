@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { ShareButton } from '@/components/share-button'
 import { FavouritesLink } from '@/components/favourites-link'
+import { ScrollCue } from '@/components/scroll-cue'
 import { QuickBar } from '@/components/quick-bar'
 import { PrefsSwitch } from '@/components/prefs-switch'
 import { curtainCovers } from '@/lib/curtain-cover'
@@ -117,6 +118,7 @@ export function ViewShell({
       >
         {children}
       </main>
+      <ScrollCue aboveBar />
       <QuickBar />
     </div>
   )

@@ -8,7 +8,7 @@ import type { WhatsNewCard } from './i18n'
  * of changes, first-time visitors get a short tour of how the site works.
  * Bump RELEASE (and the card lists) to show it again after a future update.
  */
-export const RELEASE = '2026-12-27'
+export const RELEASE = '2026-12-30'
 
 const SEEN_KEY = 'fs:whats-new'
 
@@ -22,9 +22,10 @@ const RETURNING_KEYS = [
   'fs:visited',
 ]
 
-export const CARDS_NEW: WhatsNewCard[] = ['find', 'trending', 'favs', 'buy', 'codes', 'weekly', 'prefs', 'shareFavs']
+export const CARDS_NEW: WhatsNewCard[] = ['find', 'fit', 'trending', 'favs', 'buy', 'codes', 'weekly', 'prefs', 'shareFavs']
 /** 'wishlist' is left out once the event is over. */
 export const CARDS_RETURNING: WhatsNewCard[] = [
+  'fit',
   'wishlist',
   'shipping',
   'sellers',
@@ -48,6 +49,7 @@ export const CARD_TARGET: Partial<Record<WhatsNewCard, Exclude<ViewId, 'menu'>>>
   codes: 'manifesto',
   search: 'archive',
   items: 'archive',
+  fit: 'community',
   sellers: 'sellers',
   wishlist: 'community',
   sort: 'archive',

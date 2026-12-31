@@ -67,7 +67,7 @@ export const SECTION_META: Record<Exclude<ViewId, 'menu' | 'countdown'>, Section
   },
   community: {
     title: 'Community Hub',
-    description: 'Vote on interest checks and help decide which grails the sellers make next: step-by-step guide to voting on the Fashion Sea Discord.',
+    description: 'Build outfits from the finds in the Fit Builder, vote on interest checks to decide which grails the sellers make next, and join the Fashion Sea Discord.',
   },
   favourites: {
     title: 'My Favourites',

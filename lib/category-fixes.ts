@@ -149,6 +149,13 @@ const FIXES: [key: string, from: string, to: string][] = [
   ['18pneei0b1', 'SHOES', 'SLIDES'], // Balenciaga Birkenstocks
   ['0muywnl1ca', 'SHOES', 'SLIDES'], // LE LOSANGE Mohawk Horsehair Clogs
   ['1vxi1y0190', 'SHOES', 'SLIDES'], // No Faith Studios Black Leather Mules
+  ['1viijvp0jg', 'SWEATS', 'HOODIES'], // KLICK CLAK Heavyweight Purple Vampire Destroyed Sweatshirt
+  ['1vu3bzt141', 'SWEATS', 'HOODIES'], // KLICK CLAK Crystal Pink Graffiti Destroyed Sweatshirt
+  ['1xxl3qj085', 'SWEATS', 'HOODIES'], // KLICK CLAK Apple Green Pixel Dot Sweatshirt
+  ['1kj15cb1ne', 'SHOES', 'BOOTS'], // CCP 2687p 2.0
+  ['0gy9n6i0ry', 'LONGSLEEVES', 'SHIRTS'], // KLICK CLAK Washed Plaid Sleeve Layered Polo Long Sleeve
+  ['00jsc791eu', 'LONGSLEEVES', 'SHIRTS'], // KLICK CLAK Distressed Browser 3D Print Polo Long Sleeve
+  ['1qkoa1w157', 'SWEATERS', 'JACKETS'], // KLICK CLAK Knit Collar Harrington Padded Jacket
 ]
 
 const BY_KEY = new Map(FIXES.map(([key, from, to]) => [key, { from, to }]))

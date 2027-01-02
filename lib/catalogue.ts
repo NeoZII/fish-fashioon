@@ -4,6 +4,7 @@ import { type Product } from './data'
 import { fixCategoriesByPhoto } from './category-fixes'
 import { cleanCatalogue } from './clean-catalogue'
 import { applyBrands } from './brands'
+import { applySecondSheet } from './second-sheet'
 import { tidyTitles } from './tidy-title'
 
 /**
@@ -89,7 +90,7 @@ async function cachedCatalogue(): Promise<Product[]> {
  * server instance. The API route then answers 503 (never cached) and the
  * client retries, while the CDN keeps serving its last good copy.
  */
-export async function getCatalogue(): Promise<Product[]> {
+async function readCatalogue(): Promise<Product[]> {
   // Happy path: served from the Data Cache, so this is cheap on warm caches.
   // Keep the blocking window short so a hung upstream can't stall the render.
   try {
@@ -118,4 +119,9 @@ export async function getCatalogue(): Promise<Product[]> {
 
   console.log('[v0] getCatalogue: no data available yet')
   return []
+}
+
+/** The catalogue to show, with the second sheet's links and prices during its hours. */
+export async function getCatalogue(): Promise<Product[]> {
+  return applySecondSheet(await readCatalogue())
 }

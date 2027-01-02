@@ -8,7 +8,8 @@ import { parsePriceNumbers } from './money'
  * The second sheet: other Kakobuy listings for items that are already in the
  * catalogue, used instead of the normal ones during set hours of the day.
  *
- * Tab "Settings": Switch (ON/OFF), Start and End (Brussels time).
+ * Tab "Settings": Switch (ON/OFF), and up to two daily windows in Brussels
+ * time: Start and End, and optionally Start 2 and End 2.
  * Tab "Clothes Spreadsheet": a copy of the normal sheet, where the owner
  * replaces an item's link and price. Two hidden columns keep the normal link
  * and price, which tell what was replaced and which item the row belongs to.
@@ -39,7 +40,8 @@ type Row = {
   storeLink: string
   storePrice: string
 }
-type SecondSheet = { on: boolean; start: number; end: number; rows: Row[] }
+type Window = { start: number; end: number }
+type SecondSheet = { on: boolean; windows: Window[]; rows: Row[] }
 
 /** Minimal CSV reader: quoted cells, doubled quotes, line breaks inside cells. */
 function parseCsv(text: string): string[][] {
@@ -88,13 +90,15 @@ function storeLinkFrom(raw: string): string {
 }
 
 function parseSettings(csv: string): Omit<SecondSheet, 'rows'> {
-  const value = (name: string) => parseCsv(csv).find((r) => r[0]?.trim().toLowerCase() === name)?.[1]
-  const start = parseTime(value('start'))
-  const end = parseTime(value('end'))
-  const on = value('switch')?.trim().toUpperCase() === 'ON'
-  // A mistyped hour keeps the site on the normal links.
-  if (start === null || end === null) return { on: false, start: 0, end: 0 }
-  return { on, start, end }
+  const cells = parseCsv(csv)
+  const value = (name: string) => cells.find((r) => r[0]?.trim().toLowerCase() === name)?.[1]
+  // An empty or mistyped window is left out: the normal links show during it.
+  const windows = ['', ' 2'].flatMap((n) => {
+    const start = parseTime(value(`start${n}`))
+    const end = parseTime(value(`end${n}`))
+    return start === null || end === null || start === end ? [] : [{ start, end }]
+  })
+  return { on: value('switch')?.trim().toUpperCase() === 'ON', windows }
 }
 
 function parseItems(csv: string): Row[] {
@@ -151,7 +155,7 @@ const cachedSecondSheet = unstable_cache(
     const [settings, items] = await Promise.all([fetchTab(id, SETTINGS_GID), fetchTab(id, ITEMS_GID)])
     return { ...parseSettings(settings), rows: parseItems(items) }
   },
-  ['second-sheet-v2'],
+  ['second-sheet-v3'],
   { revalidate: REVALIDATE },
 )
 
@@ -169,15 +173,17 @@ async function readSecondSheet(): Promise<SecondSheet | null> {
   }
 }
 
-/** Whether `now` is within the hours; an end before the start runs past midnight. */
-function isOpen({ on, start, end }: SecondSheet, now: Date): boolean {
-  if (!on || start === end) return false
+/** Whether `now` is within one of the windows; an end before the start runs past midnight. */
+function isOpen({ on, windows }: SecondSheet, now: Date): boolean {
+  if (!on) return false
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .format(now)
     .split(':')
     .map(Number)
   const minutes = h * 60 + m
-  return start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end
+  return windows.some(({ start, end }) =>
+    start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end,
+  )
 }
 
 /**

@@ -17,7 +17,8 @@ import { parsePriceNumbers } from './money'
  * Only the buy link and the price change. The item keeps its key, so its page
  * address, favourites and Trending taps are the same in both. Link and price
  * always change together: a row where only one was replaced is skipped, so the
- * price shown is always the price of the listing that BUY opens.
+ * price shown is always the price of the listing that BUY opens. A store price
+ * far from the normal one is skipped too.
  *
  * Off unless SECOND_SHEET_ID is set in Vercel (the sheet's id or address; the
  * sheet must be viewable by anyone with the link). The id is not in the code
@@ -30,6 +31,9 @@ const TIME_ZONE = 'Europe/Brussels'
 const REVALIDATE = 300
 /** After a failed read, wait this long before trying again. */
 const RETRY_AFTER_MS = 5 * 60 * 1000
+/** A store price outside this range of the normal one is taken for a typing mistake. */
+const MIN_RATIO = 0.5
+const MAX_RATIO = 2.5
 
 type Row = {
   link: string
@@ -119,7 +123,11 @@ function parseItems(csv: string): Row[] {
     const storeLink = storeLinkFrom(r[link] ?? '')
     const storePrice = cleanPrice(r[price])
     if (!normal || !storeLink || !numbers(storePrice).usd) return []
-    if (cleanLink(r[link]) === normal.link || storePrice === cleanPrice(r[normalPrice])) return []
+    const usual = cleanPrice(r[normalPrice])
+    if (cleanLink(r[link]) === normal.link || storePrice === usual) return []
+    // Keeps a slip like 9777 for 377 off the site: the item stays normal.
+    const ratio = (numbers(storePrice).cny ?? 0) / (numbers(usual).cny ?? 0)
+    if (!(ratio >= MIN_RATIO && ratio <= MAX_RATIO)) return []
     return [
       {
         link: normal.link,
@@ -155,7 +163,7 @@ const cachedSecondSheet = unstable_cache(
     const [settings, items] = await Promise.all([fetchTab(id, SETTINGS_GID), fetchTab(id, ITEMS_GID)])
     return { ...parseSettings(settings), rows: parseItems(items) }
   },
-  ['second-sheet-v3'],
+  ['second-sheet-v4'],
   { revalidate: REVALIDATE },
 )
 
